@@ -129,7 +129,7 @@ fun MoneyPage() {
                 Line("Budgets", if (budgets.isEmpty()) "Set a limit for a category" else many(budgets.size, "category", "categories"), Icons.Rounded.DonutLarge, { nav.go("budgets") })
                 Line("Savings", if (savings.isEmpty()) "Put money aside for something" else many(savings.size, "savings goal"), Icons.Rounded.Savings, { nav.go("savings") })
                 Line("Lent and borrowed", if (open.isEmpty()) "Remember who owes whom" else "${open.size} open", Icons.Rounded.Handshake, { nav.go("loans") })
-                Line("Repeating payments", if (repeating.isEmpty()) "Rent, salary and subscriptions" else "Next: ${repeating.first().nextDay.short(today)}", Icons.Rounded.EventRepeat, { nav.go("repeating") })
+                Line("Repeating payments", if (repeating.isEmpty()) "Rent, salary and subscriptions" else "Next: ${repeating.first().nextDay.inside(today)}", Icons.Rounded.EventRepeat, { nav.go("repeating") })
                 Line("Investments", if (investments.isEmpty()) "Keep an eye on their value" else many(investments.size, "investment"), Icons.AutoMirrored.Rounded.TrendingUp, { nav.go("investments") })
             }
         }
@@ -197,7 +197,7 @@ fun RepeatingPage() {
     val list = remember { core.db.money().repeating() }.seen()
     Page("Repeating payments", add = { nav.go("repeating/new") }) {
         if (list?.isEmpty() == true) item { Empty(Icons.Rounded.EventRepeat, "Set once, recorded every time", "Lifemino writes these down by itself on the right day.", "Add one") { nav.go("repeating/new") } }
-        items(list.orEmpty(), { it.id }) { p -> Line(p.category.ifEmpty { MoneyKind.of(p.kind).title }, "${Recurrence.parse(p.recurrence)?.title} · next ${p.nextDay.short()}", if (p.kind == "income") Icons.Rounded.SouthWest else Icons.Rounded.NorthEast, { nav.go("repeating/${p.id}") }) { Text(Amounts.show(p.amount, p.currency), style = MaterialTheme.typography.titleSmall) } }
+        items(list.orEmpty(), { it.id }) { p -> Line(p.category.ifEmpty { MoneyKind.of(p.kind).title }, "${Recurrence.parse(p.recurrence)?.title} · next ${p.nextDay.inside()}", if (p.kind == "income") Icons.Rounded.SouthWest else Icons.Rounded.NorthEast, { nav.go("repeating/${p.id}") }) { Text(Amounts.show(p.amount, p.currency), style = MaterialTheme.typography.titleSmall) } }
     }
 }
 
@@ -274,7 +274,7 @@ fun SavingsPage() {
             Tile(onClick = { nav.go("saving/${s.id}") }) {
                 Row { Text(s.title, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium); if (saved >= s.target) Icon(Icons.Rounded.EmojiEvents, "Reached", tint = Orange) }
                 Bar(saved.divide(s.target, java.math.MathContext.DECIMAL32).toFloat(), Modifier.padding(vertical = 8.dp))
-                Quiet("${Amounts.show(saved, s.currency)} of ${Amounts.show(s.target, s.currency)}" + (s.targetDay?.let { " · by ${it.short()}" } ?: ""))
+                Quiet("${Amounts.show(saved, s.currency)} of ${Amounts.show(s.target, s.currency)}" + (s.targetDay?.let { " · by ${it.inside()}" } ?: ""))
             }
         }
     }
@@ -303,7 +303,7 @@ fun SavingPage(id: String) {
         val saved = list.map { it.amount }.total()
         item { Tile { Text(Amounts.show(saved, s.currency), style = MaterialTheme.typography.displaySmall); Quiet("of ${Amounts.show(s.target, s.currency)}"); Bar(saved.divide(s.target, java.math.MathContext.DECIMAL32).toFloat(), Modifier.padding(top = 14.dp))
             val rest = s.target - saved
-            if (s.targetDay != null && rest.signum() > 0) { val months = maxOf(1, java.time.temporal.ChronoUnit.MONTHS.between(LocalDate.now(), s.targetDay)); Quiet("${Amounts.show(rest.divide(BigDecimal(months), 2, java.math.RoundingMode.UP), s.currency)} a month would reach it by ${s.targetDay.short()}", Modifier.padding(top = 10.dp)) } } }
+            if (s.targetDay != null && rest.signum() > 0) { val months = maxOf(1, java.time.temporal.ChronoUnit.MONTHS.between(LocalDate.now(), s.targetDay)); Quiet("${Amounts.show(rest.divide(BigDecimal(months), 2, java.math.RoundingMode.UP), s.currency)} a month would reach it by ${s.targetDay.inside()}", Modifier.padding(top = 10.dp)) } } }
         item { Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { Button({ adding = 1 }, Modifier.weight(1f)) { Text("Put aside") }; OutlinedButton({ adding = -1 }, Modifier.weight(1f), enabled = saved.signum() > 0) { Text("Take out") } } }
         items(list, { it.id }) { c -> Line((if (c.amount.signum() > 0) "+" else "") + Amounts.show(c.amount, s.currency), c.day.short(), if (c.amount.signum() > 0) Icons.Rounded.SouthWest else Icons.Rounded.NorthEast) { IconButton({ actions.run({ actions.undo("Deleted") { core.store.save(c) } }) { core.store.deleteContribution(c.id) } }) { Icon(Icons.Rounded.Close, "Delete") } } }
     }
@@ -331,7 +331,7 @@ fun InvestmentsPage() {
                 Row { Text(i.name, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium); Text(Amounts.show(i.value, i.currency), style = MaterialTheme.typography.titleSmall) }
                 val percent = if (i.cost.signum() > 0) gain.multiply(BigDecimal(100)).divide(i.cost, 1, java.math.RoundingMode.HALF_EVEN).toPlainString() + "%" else ""
                 Text((if (gain.signum() >= 0) "+" else "") + Amounts.show(gain, i.currency) + " · $percent", style = MaterialTheme.typography.bodyMedium, color = if (gain.signum() >= 0) MaterialTheme.colorScheme.incoming else MaterialTheme.colorScheme.error)
-                Quiet("Value of ${i.valuedDay.short()}")
+                Quiet("Value of ${i.valuedDay.inside()}")
             }
         }
         item { Line("What if…?", "See how saving every month could add up", Icons.Rounded.Calculate, { nav.go("growth") }) }
@@ -389,7 +389,7 @@ fun LoansPage() {
                 val status = loan.status(repayments, today)
                 Tile(onClick = { nav.go("loan/${loan.id}") }) {
                     Row { Text(loan.person, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium); Text(Amounts.show(if (loan.settledDay == null) status.outstanding else loan.amount, loan.currency), style = MaterialTheme.typography.titleSmall) }
-                    if (loan.settledDay == null) { if (status.progress > 0) Bar(status.progress, Modifier.padding(vertical = 8.dp)); loan.dueDay?.let { if (it < today) Text("Was due ${it.short(today)}", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.tertiary) else Quiet("Due ${it.short(today)}") } } else Quiet("Settled ${loan.settledDay.short(today)}")
+                    if (loan.settledDay == null) { if (status.progress > 0) Bar(status.progress, Modifier.padding(vertical = 8.dp)); loan.dueDay?.let { if (it < today) Text("Was due ${it.inside(today)}", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.tertiary) else Quiet("Due ${it.inside(today)}") } } else Quiet("Settled ${loan.settledDay.inside(today)}")
                 }
             }
         }
@@ -406,9 +406,9 @@ fun LoanPage(id: String) {
         if (loan == null) { item { Empty(Icons.Rounded.SearchOff, "This is no longer here", "It may have been deleted.") }; return@Page }
         val status = loan.status(repayments, today)
         item { Tile {
-            Quiet(if (loan.settledDay != null) "Settled ${loan.settledDay.short(today)}" else if (loan.lent) "Still to come back" else "Still to pay back"); Text(Amounts.show(status.outstanding, loan.currency), style = MaterialTheme.typography.displaySmall); Bar(status.progress, Modifier.padding(vertical = 12.dp))
+            Quiet(if (loan.settledDay != null) "Settled ${loan.settledDay.inside(today)}" else if (loan.lent) "Still to come back" else "Still to pay back"); Text(Amounts.show(status.outstanding, loan.currency), style = MaterialTheme.typography.displaySmall); Bar(status.progress, Modifier.padding(vertical = 12.dp))
             Row { Figure(if (loan.lent) "You lent" else "You borrowed", loan.amount, loan.currency, Modifier.weight(1f)); if (status.interest.signum() > 0) Figure("Interest", status.interest, loan.currency, Modifier.weight(1f)); Figure("Paid back", status.repaid, loan.currency, Modifier.weight(1f)) }
-            Quiet(listOfNotNull("Since ${loan.startDay.short(today)}", loan.dueDay?.let { "due ${it.short(today)}" }).joinToString(" · "), Modifier.padding(top = 10.dp)); if (loan.notes.isNotEmpty()) Text(loan.notes, Modifier.padding(top = 8.dp))
+            Quiet(listOfNotNull("Since ${loan.startDay.inside(today)}", loan.dueDay?.let { "due ${it.inside(today)}" }).joinToString(" · "), Modifier.padding(top = 10.dp)); if (loan.notes.isNotEmpty()) Text(loan.notes, Modifier.padding(top = 8.dp))
         } }
         item { if (loan.settledDay == null) Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { Button({ paying = true }, Modifier.weight(1f)) { Text("Add a payment") }; OutlinedButton({ actions.run { core.store.save(loan.copy(settledDay = today)) } }, Modifier.weight(1f)) { Text("Settled") } } else OutlinedButton({ actions.run { core.store.save(loan.copy(settledDay = null)) } }, Modifier.fillMaxWidth()) { Text("Open it again") } }
         items(repayments, { it.id }) { r -> Line(Amounts.show(r.amount, loan.currency), r.day.short(today), Icons.Rounded.Payments) { IconButton({ actions.run({ actions.undo("Payment deleted") { core.store.save(r) } }) { core.store.deleteRepayment(r.id) } }) { Icon(Icons.Rounded.Close, "Delete payment") } } }

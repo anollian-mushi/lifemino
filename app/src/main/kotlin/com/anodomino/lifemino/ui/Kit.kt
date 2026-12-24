@@ -20,6 +20,7 @@ import androidx.compose.ui.*
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.*
@@ -84,6 +85,8 @@ fun LocalDate.short(today: LocalDate = LocalDate.now()): String = when (this) {
     today -> "Today"; today.plusDays(1) -> "Tomorrow"; today.minusDays(1) -> "Yesterday"
     else -> format(DateTimeFormatter.ofPattern(if (year == today.year) "EEE, d MMM" else "d MMM yyyy"))
 }
+/** The same inside a sentence: "since today". */
+fun LocalDate.inside(today: LocalDate = LocalDate.now()): String = short(today).let { if (this in today.minusDays(1)..today.plusDays(1)) it.lowercase() else it }
 fun LocalDate.long(): String = format(DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy"))
 fun LocalTime.short(): String = format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT))
 fun Instant.local(): LocalDateTime = atZone(ZoneId.systemDefault()).toLocalDateTime()
@@ -99,7 +102,7 @@ fun Page(
     title: String, back: Boolean = true, actions: @Composable RowScope.() -> Unit = {}, add: (() -> Unit)? = null, addText: String = "Add",
     bottom: (@Composable () -> Unit)? = null, scroll: LazyListState = rememberLazyListState(), under: (@Composable () -> Unit)? = null, content: LazyListScope.() -> Unit,
 ) = Frame(title, back, actions, add, addText, bottom, under) { padding ->
-    LazyColumn(Modifier.fillMaxSize().imePadding(), scroll, contentPadding = PaddingValues(16.dp, padding.calculateTopPadding() + 4.dp, 16.dp, padding.calculateBottomPadding() + if (add != null) 96.dp else 24.dp),
+    LazyColumn(Modifier.fillMaxSize().imePadding(), scroll, contentPadding = PaddingValues(16.dp + padding.calculateStartPadding(LocalLayoutDirection.current), padding.calculateTopPadding() + 4.dp, 16.dp + padding.calculateEndPadding(LocalLayoutDirection.current), padding.calculateBottomPadding() + if (add != null) 96.dp else 24.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp), content = content)
 }
 
@@ -119,7 +122,7 @@ fun Frame(title: String, back: Boolean, actions: @Composable RowScope.() -> Unit
             }
         },
         bottomBar = { bottom?.invoke() },
-        floatingActionButton = { if (add != null) ExtendedFloatingActionButton({ Text(addText) }, { Icon(Icons.Rounded.Add, null) }, add, containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary) },
+        floatingActionButton = { if (add != null) ExtendedFloatingActionButton({ Text(addText) }, { Icon(Icons.Rounded.Add, addText) }, add, containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary) },
         content = content,
     )
 }
@@ -129,7 +132,7 @@ fun Frame(title: String, back: Boolean, actions: @Composable RowScope.() -> Unit
 fun Form(title: String, save: String = "Save", onSave: () -> Unit, onDelete: (() -> Unit)? = null, deleteText: String = "Delete this?", content: @Composable ColumnScope.() -> Unit) {
     var asking by rememberSaveable { mutableStateOf(false) }
     Frame(title, true, actions = { if (onDelete != null) IconButton({ asking = true }) { Icon(Icons.Rounded.DeleteOutline, "Delete") } },
-        bottom = { Surface(Modifier.imePadding(), color = MaterialTheme.colorScheme.background) { Button(onSave, Modifier.navigationBarsPadding().padding(16.dp, 8.dp, 16.dp, 12.dp).fillMaxWidth().height(52.dp)) { Text(save, style = MaterialTheme.typography.titleMedium) } } }) { padding ->
+        bottom = { Surface(Modifier.imePadding(), color = MaterialTheme.colorScheme.background) { Button(onSave, Modifier.windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.displayCutout).only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)).padding(16.dp, 8.dp, 16.dp, 12.dp).fillMaxWidth().height(52.dp)) { Text(save, style = MaterialTheme.typography.titleMedium) } } }) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp, 4.dp, 16.dp, 24.dp), Arrangement.spacedBy(14.dp), content = content)
     }
     if (asking) Confirm(deleteText, "Delete", { asking = false }) { asking = false; onDelete!!() }

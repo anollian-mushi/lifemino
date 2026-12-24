@@ -60,8 +60,9 @@ Left out on purpose: AI, accounts, purchases, weather, online trivia, Anki files
   today's Play minimum; move to 37 before 1.0.
 - Ticking a task changes the screen at once. Saving, reminders and widgets follow. If saving fails, the
   tick goes back and the user is told.
-- Reminders are normally allowed to be a few minutes late. Exact ones use `SCHEDULE_EXACT_ALARM`, which
-  the user grants. `USE_EXACT_ALARM` is reserved by Google for alarm and calendar apps.
+- Exact reminders need `SCHEDULE_EXACT_ALARM`, which the user grants; the app explains this once. Without
+  it, Android usually delivers within ten minutes, but may take an hour while the phone sleeps.
+  `USE_EXACT_ALARM` is reserved by Google for alarm and calendar apps.
 - Only the next reminder is given to Android. When it rings, everything due is shown and the next is planned.
 - Reminders are planned again after a restart, an update and a change of time zone.
 - Photos come through Android's photo picker, which needs no permission. They are copied into the app,

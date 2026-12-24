@@ -124,7 +124,7 @@ fun PlanPage() {
                             Text(goal.title, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
                             if (goal.completedAt != null) Icon(Icons.Rounded.EmojiEvents, "Reached", tint = Orange)
                         }
-                        val parts = listOfNotNull(if (goal.completedAt != null) "Reached ${goal.completedAt.local().toLocalDate().short(today)}" else goal.targetDay?.let { "By ${it.short(today)}" }, goal.category.ifEmpty { null }, if (steps.isNotEmpty()) "$done of ${many(steps.size, "step")}" else null)
+                        val parts = listOfNotNull(if (goal.completedAt != null) "Reached ${goal.completedAt.local().toLocalDate().inside(today)}" else goal.targetDay?.let { "By ${it.inside(today)}" }, goal.category.ifEmpty { null }, if (steps.isNotEmpty()) "$done of ${many(steps.size, "step")}" else null)
                         if (parts.isNotEmpty()) Quiet(parts.joinToString(" · "))
                         if (steps.size in 1..14) Pips(done, steps.size, Modifier.padding(top = 10.dp)) else if (steps.isNotEmpty()) Bar(done.toFloat() / steps.size, Modifier.padding(top = 10.dp))
                     }
@@ -256,7 +256,7 @@ fun GoalPage(id: String) {
         if (goal == null) { item { Empty(Icons.Rounded.SearchOff, "This goal is no longer here", "It may have been deleted.") }; return@Page }
         item {
             Text(goal.title, style = MaterialTheme.typography.headlineMedium)
-            val parts = listOfNotNull(goal.targetDay?.let { "By ${it.short()}" }, goal.category.ifEmpty { null })
+            val parts = listOfNotNull(goal.targetDay?.let { "By ${it.inside()}" }, goal.category.ifEmpty { null })
             if (parts.isNotEmpty()) Quiet(parts.joinToString(" · "), Modifier.padding(top = 4.dp))
             if (goal.notes.isNotEmpty()) Text(goal.notes, Modifier.padding(top = 10.dp), style = MaterialTheme.typography.bodyLarge)
             if (steps.isNotEmpty()) Bar(Planner.progress(steps.count { it.completedAt != null }, steps.size, goal.completedAt != null), Modifier.padding(top = 16.dp))

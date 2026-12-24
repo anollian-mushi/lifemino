@@ -58,13 +58,12 @@ def welcome():
 def tasks():
     launch("task/new"); fill("What needs to be done?", "Buy milk")
     tap("Reminder"); allow(); see("OK")
-    fields = [n for n in screen() if n.cls.endswith("EditText")]
     shot("10-time-picker")
-    for node, value in zip(fields[-2:], ("11", "00")):
-        tap_at(*node.middle); shell("input keyevent 123 67 67"); write(value)
+    # Typing two digits for the hour moves on to the minutes by itself.
+    hour = min((n for n in screen() if n.cls.endswith("EditText") or n.text == "10"), key=lambda n: n.box[0]); tap_at(*hour.middle); write("11"); write("00")
     keyboard_away()
-    if find("AM", 1, exact=True): tap("AM", exact=True)
-    tap("OK", exact=True); allow(); see("11:00"); shot("11-task")
+    tap("OK", exact=True); allow(); see("On time, please?"); shot("11-on-time"); tap("Open settings"); time.sleep(2); shot("11-android-settings")
+    tap(lambda n: n.cls.endswith("Switch") or "alarms and reminders" in n.text.lower() and n.text.startswith("Allow")); back(); see("11:00"); shot("11-task")
     tap("Save", exact=True); see("Buy milk")
     launch("task/new"); fill("What needs to be done?", "Water the plants"); scroll_tap("Week", exact=True); scroll_to("Every week"); tap("Save", exact=True)
     see("Water the plants"); launch("plan"); see("Water the plants"); tap("Done: Water the plants"); shot("12-plan")
@@ -116,6 +115,13 @@ def diary():
     tap_at(*pictures[0].middle); see("Close"); time.sleep(1); shot("27-full-screen"); back()
     launch("look-back"); see("Your week"); shot("28-week")
 
+@step("Diary: a video from the gallery")
+def video():
+    launch("diary"); shell("screenrecord --time-limit 4 /sdcard/Movies/clip.mp4", timeout=60); shell("content call --method scan_volume --uri content://media --arg external_primary >/dev/null 2>&1"); time.sleep(2)
+    launch("write"); fill("One line is enough", "Moving pictures"); tap("Pictures", exact=True); time.sleep(3); shot("29-picker-video")
+    clip = see(lambda n: "Video" in n.desc and n.box[1] > 500, 10); tap_at(*clip.middle); tap(lambda n: n.text.startswith("Add") or n.text == "Done", 8); see("Remove picture", 20); tap("Keep it", exact=True)
+    launch("diary"); tap("Moving pictures"); tap("Video", exact=True); see("Close"); time.sleep(2); shot("29-video-playing"); back(2)
+
 @step("Diary lock")
 def lock():
     shell("locksettings set-pin 1234"); launch("settings"); scroll_tap("Lock the diary"); time.sleep(2); shot("30-lock-question"); pin()
@@ -161,7 +167,7 @@ def learn():
 def films():
     shell("cmd connectivity airplane-mode enable"); time.sleep(2)
     launch("film-search"); see("Find a film"); time.sleep(3); shot("60-browse"); fill("Title, director or actor", "amelie"); time.sleep(2); shot("61-search")
-    launch("film-search"); fill("Title, director or actor", "titanic 1997"); tap(lambda n: n.text == "Titanic", 10)
+    launch("films"); launch("film-search"); time.sleep(1); node = see(lambda n: n.cls.endswith("EditText")); tap_at(*node.middle); shell("input keyevent 123 " + "67 " * 12); write("titanic 1997"); keyboard_away(); tap(lambda n: n.text == "Titanic", 10)
     see("To watch"); tap("4 stars"); time.sleep(1); tap("Watched", exact=True); see("When did you watch it?"); tap("Save", exact=True); time.sleep(1); shot("62-film")
     launch("film-own"); fill("Title", "Family wedding"); fill("Year", "2019"); tap("Save", exact=True); see("Family wedding"); launch("films"); see("Family wedding"); shot("63-films"); tap("Watched", exact=True); see("Titanic"); tap("Ideas", exact=True); time.sleep(3); shot("64-ideas")
     launch("film-settings"); see("TMDB key"); shell("cmd connectivity airplane-mode disable")
@@ -185,24 +191,32 @@ def backup():
     tap("USE THIS FOLDER"); tap("ALLOW"); scroll_tap("Copy new files"); fill("Password", "secret2"); fill("Password again", "secret2"); tap("Continue", exact=True)
     see("copied", 60); shot("84-copied")
     names = shell("ls '/sdcard/Documents/Safe/Lifemino Media'"); print("   ", names.replace("\n", " ")[:300])
-    if names.count(".locked") != 3 or ".part" in names: raise Failed("expected three locked files: " + names)
+    if names.count(".locked") != 4 or ".part" in names: raise Failed("expected four locked files: " + names)
 
 @step("Everything lost, then restored")
 def restore():
     shell(f"pm clear {PKG}"); launch(); see("Welcome to Lifemino", 25); scroll_tap("Begin"); time.sleep(1)
-    launch("backup"); tap("Restore", exact=True); time.sleep(3); shot("85-open"); tap(lambda n: n.text.startswith("Lifemino-") and n.text.endswith(".lifemino"), 15)
+    launch("backup"); tap("Restore", exact=True); time.sleep(3)
+    if not find(lambda n: n.text.startswith("Lifemino-"), 2): tap("Show roots", 5); tap(lambda n: n.text in ("Downloads", "Download"), 5); time.sleep(1)
+    shot("85-open"); tap(lambda n: n.text.startswith("Lifemino-") and n.text.endswith(".lifemino"), 15)
     see("This backup has a password", 20); fill("Password", "wrong00"); tap("Open", exact=True); see("That was not the right password", 30)
     node = see(lambda n: n.cls.endswith("EditText")); tap_at(*node.middle); shell("input keyevent 123 " + "67 " * 10); write("secret1"); keyboard_away(); tap("Open", exact=True)
     see("Restore this backup?", 40); shot("86-restore"); tap("Replace", exact=True); see("Everything is back", 40)
     scroll_tap("Choose a folder"); time.sleep(2); node = find("Safe", 2)
     if node is None: tap("Documents", 5); node = see("Safe")
     if not find("USE THIS FOLDER", 1) or node: tap_at(*node.middle); time.sleep(1)
-    tap("USE THIS FOLDER"); tap("ALLOW"); scroll_tap("Bring back"); see("Password of this folder"); fill("Password", "secret2"); tap("Continue", exact=True); see("3 files brought back", 60); shot("87-back")
+    tap("USE THIS FOLDER"); tap("ALLOW"); scroll_tap("Bring back"); see("Password of this folder"); fill("Password", "secret2"); tap("Continue", exact=True); see("4 files brought back", 60); shot("87-back")
     launch("diary"); see("A walk by the lake"); shot("88-diary-restored"); launch("money"); see("82,499.50"); launch("plan"); see("Water the plants"); launch("today"); see("Neema")
 
 @step("Evening reminder on a day without an entry")
 def evening():
-    launch("settings"); scroll_tap("Evening reminder"); allow(); see("8:30"); shot("90-settings"); shell("input keyevent 3"); clock("122520292026.50")
+    launch("settings"); scroll_tap("Evening reminder"); allow(); see("8:30"); shot("90-settings"); shell("input keyevent 3"); time.sleep(1)
+    # A restart of the phone removes all alarms. Lifemino must set its own again.
+    shell(f"am force-stop {PKG}")
+    if f"*walarm*:{PKG}.RING" in shell("dumpsys alarm | grep 'tag='"): raise Failed("the alarm should be gone by now")
+    shell(f"am broadcast -a android.intent.action.BOOT_COMPLETED --include-stopped-packages -p {PKG}"); time.sleep(4)
+    if f"*walarm*:{PKG}.RING" not in shell("dumpsys alarm | grep 'tag='"): raise Failed("no alarm after a restart")
+    clock("122520292026.50")
     for _ in range(20):
         if "Your diary" in shell("dumpsys notification --noredact | grep android.title"): break
         time.sleep(2)
@@ -215,8 +229,12 @@ def widgets():
         launch("widgets"); tap(name, exact=True); time.sleep(2)
         if name == "Today": shot("93-pin")
         tap(lambda n: n.text.lower() in ("add to home screen", "add automatically", "add"), 10); time.sleep(1.5)
-    shell("input keyevent 3"); time.sleep(4); shot("94-home")
-    if not find(lambda n: "Water the plants" in n.text or "Nothing is due" in n.text or "Tap to write" in n.text, 6): shell("input swipe 900 1200 150 1200 300"); time.sleep(3); shot("95-home-2"); see(lambda n: "Nothing is due" in n.text or "Tap to write" in n.text or "Water" in n.text, 6)
+    shell("input keyevent 3"); time.sleep(4); shot("94-home"); wanted = {"Water the plants or nothing due": lambda n: "Water the plants" in n.text or "Nothing is due" in n.text, "diary": lambda n: n.text == "Tap to write", "quote": lambda n: n.text.startswith("“")}
+    for page in range(4):
+        if page: shell("input swipe 150 1500 950 1500 200" if page < 3 else "input swipe 950 1500 150 1500 200"); time.sleep(2); shot(f"95-home-{page}")
+        nodes = screen(); wanted = {name: test for name, test in wanted.items() if not any(test(n) for n in nodes)}
+        if not wanted: return
+    raise Failed("widgets not seen: " + ", ".join(wanted))
 
 @step("Install the next version over it: nothing is lost")
 def update():

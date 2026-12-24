@@ -56,6 +56,8 @@ class LocalSettings(context: Context) {
     var diaryLocked: Boolean by flag("diaryLock")
     /** Whether the widget may show the diary's words. */
     var memoryOnWidget: Boolean by flag("memoryWidget")
+    /** Whether the question about exact times was asked. It is asked only once. */
+    var askedExact: Boolean by flag("askedExact")
     var remindersSince: Long
         get() = prefs.getLong("remindersSince", 0L); set(value) = prefs.edit { putLong("remindersSince", value) }
     var lastBackup: Instant?

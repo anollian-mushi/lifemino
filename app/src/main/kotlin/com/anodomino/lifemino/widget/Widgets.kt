@@ -27,8 +27,8 @@ private val quiet = ColorProvider(Color(0xFF544F73), Color(0xFFC0BADD))
 private val accent = ColorProvider(Orange, Orange)
 
 @Composable
-private fun Card(context: Context, route: String, content: @Composable () -> Unit) = Column(
-    GlanceModifier.fillMaxSize().appWidgetBackground().cornerRadius(22.dp).background(back).padding(14.dp).clickable(actionStartActivity(Links.intent(context, route)))) { content() }
+private fun Card(context: Context, route: String, centred: Boolean = false, content: @Composable () -> Unit) = Column(
+    GlanceModifier.fillMaxSize().appWidgetBackground().cornerRadius(22.dp).background(back).padding(14.dp).clickable(actionStartActivity(Links.intent(context, route))), verticalAlignment = if (centred) Alignment.CenterVertically else Alignment.Top) { content() }
 
 @Composable private fun Title(text: String) = Column { Text(text, style = TextStyle(front, 15.sp, FontWeight.Bold)); Box(GlanceModifier.padding(vertical = 6.dp)) { Box(GlanceModifier.width(28.dp).height(3.dp).cornerRadius(2.dp).background(accent)) {} } }
 @Composable private fun Body(text: String, lines: Int = 4, size: TextUnit = 14.sp) = Text(text, maxLines = lines, style = TextStyle(front, size))
@@ -82,7 +82,7 @@ class QuoteWidget : Widget() {
     override suspend fun load(core: Core): @Composable (Context) -> Unit {
         val settings = core.settings.now()
         val quote = Quote.ofTheDay(if (settings.showReflect && settings.scripture) Quote.scripture else Quote.everyday, LocalDate.now(), 120)
-        return { context -> Card(context, "today") { Body("“${quote.text}”", 5, 15.sp); Box(GlanceModifier.padding(top = 6.dp)) { Small(quote.source, 2) } } }
+        return { context -> Card(context, "today", centred = true) { Body("“${quote.text}”", 5, 15.sp); Box(GlanceModifier.padding(top = 6.dp)) { Small(quote.source, 2) } } }
     }
 }
 

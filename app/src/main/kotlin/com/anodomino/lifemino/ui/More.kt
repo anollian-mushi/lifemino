@@ -96,7 +96,7 @@ fun SettingsPage() {
         if (s.showMoney) { item { Heading("Money") }; item { Tile { Toggle("Amounts on the money widget", "Anyone who sees your home screen could read them", s.moneyOnWidget, flag("moneyWidget")) } } }
         item { Heading("Reminders") }
         if (!Notifications.allowed(context)) item { Line("Notifications are off", "Reminders stay silent until you allow them", Icons.Rounded.NotificationsOff, { runCatching { context.startActivity(Intent(Android.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Android.EXTRA_APP_PACKAGE, context.packageName)) } }) }
-        if (!Alarms.canBeExact(context)) item { Line("Allow exact times", "Without this, Android may show a reminder some minutes late", Icons.Rounded.Alarm, { runCatching { context.startActivity(Intent(Android.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:${context.packageName}"))) } }) }
+        if (!Alarms.canBeExact(context)) item { Line("Allow exact times", "Without this, Android may show a reminder up to an hour late", Icons.Rounded.Alarm, { openExactSettings(context) }) }
         if (Notifications.allowed(context) && Alarms.canBeExact(context)) item { Line("Reminders are ready", "Notifications and exact times are allowed", Icons.Rounded.NotificationsActive) }
         item { Line("Backup", null, Icons.Rounded.Backup, { nav.go("backup") }) }
     }

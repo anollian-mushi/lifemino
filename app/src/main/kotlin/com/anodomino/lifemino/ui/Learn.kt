@@ -117,7 +117,7 @@ fun CardListPage() {
     val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri -> if (uri != null) actions.run({ actions.say("Saved") }) { core.backup.writeTo(uri, ("\uFEFF" + Csv.text(core.db.learn().allCards().map { listOf(it.front, it.back) })).encodeToByteArray()) } }
     Page("Flashcards", add = { nav.go("card/new") }, actions = { IconButton({ open.launch(arrayOf("text/*", "application/octet-stream", "application/vnd.ms-excel")) }) { Icon(Icons.Rounded.FileOpen, "Add cards from a text file") }; IconButton({ save.launch("Lifemino-cards.csv") }) { Icon(Icons.Rounded.IosShare, "Save cards as a file") } }) {
         item { Input(search, { search = it }, "Search") }
-        items(cards.orEmpty().filter { TextSearch.matches(search, it.front, it.back) }, { it.id }) { c -> Line(c.front, c.back + (c.dueDay?.let { " · back ${it.short()}" } ?: " · new"), onClick = { nav.go("card/${c.id}") }) }
+        items(cards.orEmpty().filter { TextSearch.matches(search, it.front, it.back) }, { it.id }) { c -> Line(c.front, c.back + (c.dueDay?.let { " · back ${it.inside()}" } ?: " · new"), onClick = { nav.go("card/${c.id}") }) }
     }
 }
 private fun java.io.InputStream.readNBytesCompat(limit: Int): ByteArray { val out = java.io.ByteArrayOutputStream(); val buffer = ByteArray(1 shl 16); while (true) { val n = read(buffer); if (n < 0) return out.toByteArray(); out.write(buffer, 0, n); if (out.size() > limit) throw InputProblem("This file is too large.") } }

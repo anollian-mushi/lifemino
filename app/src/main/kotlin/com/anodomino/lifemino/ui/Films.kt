@@ -90,7 +90,7 @@ fun FilmsPage() {
                 val last = viewings.groupBy { it.filmId }.mapValues { e -> e.value.maxOf { it.day } }
                 val list = films.filter { it.id in last || it.stars != null || it.favourite }.sortedByDescending { last[it.id] ?: LocalDate.MIN }
                 if (list.isEmpty()) item { Empty(Icons.Rounded.Movie, "Your film diary", "Mark a film as watched, give it stars and write a line about it.", "Find a film") { nav.go("film-search") } }
-                items(list, { it.id }) { film -> FilmRow(film, last[film.id]?.let { "Watched ${it.short()}" }, pictures[film.id]) { nav.go("film/${film.id}") } }
+                items(list, { it.id }) { film -> FilmRow(film, last[film.id]?.let { "Watched ${it.inside()}" }, pictures[film.id]) { nav.go("film/${film.id}") } }
             }
             FilmTab.IDEAS -> {
                 if (trending.isNotEmpty()) item { TmdbRow("Popular this week", trending) }; if (coming.isNotEmpty()) item { TmdbRow("Coming to cinemas", coming) }
@@ -167,8 +167,9 @@ fun FilmPage(id: String) {
             if (film.directors.isNotEmpty()) { Quiet("Directed by", Modifier.padding(top = 10.dp)); Text(film.directors.names().joinToString(", ")) }
             if (picture != null) TextButton({ actions.run { core.store.setPicture(film, null) } }, contentPadding = PaddingValues(0.dp)) { Text("Remove my picture") } } } }
         item { Row(Modifier.fillMaxWidth().padding(top = 6.dp), Arrangement.spacedBy(8.dp)) {
-            FilledTonalButton({ actions.run { core.store.save(film.copy(watchlist = !film.watchlist)) } }, Modifier.weight(1f)) { Icon(if (film.watchlist) Icons.Rounded.BookmarkAdded else Icons.Rounded.BookmarkAdd, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(if (film.watchlist) "On my list" else "To watch") }
-            Button({ watched = true }, Modifier.weight(1f)) { Icon(Icons.Rounded.Visibility, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Watched") }
+            val big = LocalDensity.current.fontScale > 1.25f
+            FilledTonalButton({ actions.run { core.store.save(film.copy(watchlist = !film.watchlist)) } }, Modifier.weight(1f), contentPadding = PaddingValues(8.dp)) { if (!big) { Icon(if (film.watchlist) Icons.Rounded.BookmarkAdded else Icons.Rounded.BookmarkAdd, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)) }; Text(if (film.watchlist) "On my list" else "To watch", maxLines = 1) }
+            Button({ watched = true }, Modifier.weight(1f), contentPadding = PaddingValues(8.dp)) { if (!big) { Icon(Icons.Rounded.Visibility, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)) }; Text("Watched", maxLines = 1) }
             IconToggleButton(film.favourite, { actions.run { core.store.save(film.copy(favourite = it)) } }) { Icon(if (film.favourite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder, "Favourite", tint = if (film.favourite) Orange else LocalContentColor.current) } } }
         item { Row(Modifier.fillMaxWidth(), Arrangement.Center) { for (n in 1..5) IconButton({ actions.run { core.store.save(film.copy(stars = if (film.stars == n) null else n)) } }, Modifier.size(56.dp)) { Icon(if ((film.stars ?: 0) >= n) Icons.Rounded.Star else Icons.Rounded.StarBorder, many(n, "star"), Modifier.size(38.dp), tint = if ((film.stars ?: 0) >= n) Orange else MaterialTheme.colorScheme.outline) } } }
         item { if (film.review.isNotEmpty()) Tile(onClick = { review = film.review }) { Quiet("What you thought"); Text(film.review, Modifier.padding(top = 4.dp), style = MaterialTheme.typography.bodyLarge) } else TextButton({ review = "" }) { Icon(Icons.Rounded.Edit, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Write a line about it") } }

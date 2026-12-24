@@ -131,8 +131,18 @@ fun rememberPermission(permission: String, refused: String, then: () -> Unit): (
 
 @Composable
 fun rememberNotificationRequest(): () -> Unit {
-    if (Build.VERSION.SDK_INT < 33) return {}
-    return rememberPermission(Manifest.permission.POST_NOTIFICATIONS, "Reminders stay silent until you allow notifications in Android's settings.") {}
+    val core = LocalCore.current
+    val context = LocalContext.current
+    var asking by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    val exact = { if (!com.anodomino.lifemino.work.Alarms.canBeExact(context) && !core.local.askedExact) { core.local.askedExact = true; asking = true } }
+    if (asking) AlertDialog({ asking = false }, { Button({ asking = false; openExactSettings(context) }) { Text("Open settings") } }, dismissButton = { TextButton({ asking = false }) { Text("Not now") } }, title = { Text("On time, please?") },
+        text = { Text("Android may show reminders up to an hour late. To get them on the minute, allow “Alarms & reminders” for Lifemino.") })
+    if (Build.VERSION.SDK_INT < 33) return exact
+    return rememberPermission(Manifest.permission.POST_NOTIFICATIONS, "Reminders stay silent until you allow notifications in Android's settings.", exact)
+}
+
+fun openExactSettings(context: Context) {
+    if (Build.VERSION.SDK_INT >= 31) runCatching { context.startActivity(android.content.Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, android.net.Uri.parse("package:${context.packageName}"))) }
 }
 
 object Place {
