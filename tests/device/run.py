@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Uses the finished app on a phone from the first start to a restored backup, and takes pictures."""
-import os, sys, time, traceback
+import os, re, sys, time, traceback
 sys.path.insert(0, os.path.dirname(__file__))
 from phone import *
 
@@ -59,9 +59,7 @@ def tasks():
     launch("task/new"); fill("What needs to be done?", "Buy milk")
     tap("Reminder"); allow(); see("OK")
     shot("10-time-picker")
-    # Typing two digits for the hour moves on to the minutes by itself.
-    hour = min((n for n in screen() if n.cls.endswith("EditText") or n.text == "10"), key=lambda n: n.box[0]); tap_at(*hour.middle); write("11"); write("00")
-    keyboard_away()
+    tap(lambda n: n.desc.startswith("11 ") or n.desc.startswith("11 o"), 6); time.sleep(1); shot("10-minutes")
     tap("OK", exact=True); allow(); see("On time, please?"); shot("11-on-time"); tap("Open settings"); time.sleep(2); shot("11-android-settings")
     tap(lambda n: n.cls.endswith("Switch") or "alarms and reminders" in n.text.lower() and n.text.startswith("Allow")); back(); see("11:00"); shot("11-task")
     tap("Save", exact=True); see("Buy milk")
@@ -213,9 +211,10 @@ def evening():
     launch("settings"); scroll_tap("Evening reminder"); allow(); see("8:30"); shot("90-settings"); shell("input keyevent 3"); time.sleep(1)
     # A restart of the phone removes all alarms. Lifemino must set its own again.
     shell(f"am force-stop {PKG}")
-    if f"*walarm*:{PKG}.RING" in shell("dumpsys alarm | grep 'tag='"): raise Failed("the alarm should be gone by now")
+    alarms = lambda: [l for l in shell("dumpsys alarm").splitlines() if re.search(r"#\d+: Alarm\{.* " + re.escape(PKG) + r"\}", l)]
+    if alarms(): raise Failed("the alarm should be gone by now")
     shell(f"am broadcast -a android.intent.action.BOOT_COMPLETED --include-stopped-packages -p {PKG}"); time.sleep(4)
-    if f"*walarm*:{PKG}.RING" not in shell("dumpsys alarm | grep 'tag='"): raise Failed("no alarm after a restart")
+    if not alarms(): raise Failed("no alarm after a restart")
     clock("122520292026.50")
     for _ in range(20):
         if "Your diary" in shell("dumpsys notification --noredact | grep android.title"): break
@@ -229,7 +228,7 @@ def widgets():
         launch("widgets"); tap(name, exact=True); time.sleep(2)
         if name == "Today": shot("93-pin")
         tap(lambda n: n.text.lower() in ("add to home screen", "add automatically", "add"), 10); time.sleep(1.5)
-    shell("input keyevent 3"); time.sleep(4); shot("94-home"); wanted = {"Water the plants or nothing due": lambda n: "Water the plants" in n.text or "Nothing is due" in n.text, "diary": lambda n: n.text == "Tap to write", "quote": lambda n: n.text.startswith("“")}
+    shell("input keyevent 3"); time.sleep(4); shot("94-home"); wanted = {"today": lambda n: "Nothing is due" in n.text or "Choir practice" in n.text, "diary": lambda n: n.text == "Tap to write", "quote": lambda n: (n.text + n.desc).startswith("“")}
     for page in range(4):
         if page: shell("input swipe 150 1500 950 1500 200" if page < 3 else "input swipe 950 1500 150 1500 200"); time.sleep(2); shot(f"95-home-{page}")
         nodes = screen(); wanted = {name: test for name, test in wanted.items() if not any(test(n) for n in nodes)}

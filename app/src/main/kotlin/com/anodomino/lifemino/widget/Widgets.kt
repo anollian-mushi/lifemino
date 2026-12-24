@@ -27,12 +27,19 @@ private val quiet = ColorProvider(Color(0xFF544F73), Color(0xFFC0BADD))
 private val accent = ColorProvider(Orange, Orange)
 
 @Composable
-private fun Card(context: Context, route: String, centred: Boolean = false, content: @Composable () -> Unit) = Column(
+private fun Card(context: Context, route: String, centred: Boolean = false, content: @Composable ColumnScope.() -> Unit) = Column(
     GlanceModifier.fillMaxSize().appWidgetBackground().cornerRadius(22.dp).background(back).padding(14.dp).clickable(actionStartActivity(Links.intent(context, route))), verticalAlignment = if (centred) Alignment.CenterVertically else Alignment.Top) { content() }
 
 @Composable private fun Title(text: String) = Column { Text(text, style = TextStyle(front, 15.sp, FontWeight.Bold)); Box(GlanceModifier.padding(vertical = 6.dp)) { Box(GlanceModifier.width(28.dp).height(3.dp).cornerRadius(2.dp).background(accent)) {} } }
 @Composable private fun Body(text: String, lines: Int = 4, size: TextUnit = 14.sp) = Text(text, maxLines = lines, style = TextStyle(front, size))
 @Composable private fun Small(text: String, lines: Int = 1) = Text(text, maxLines = lines, style = TextStyle(quiet, 12.sp))
+
+/** Words in the largest size that fits. [taken] is the height that the rest of the widget needs. */
+@Composable private fun ColumnScope.Big(context: Context, text: String, taken: Int) {
+    val density = context.resources.displayMetrics.density
+    val picture = QuotePicture.draw(context, text, ((LocalSize.current.width.value - 28) * density).toInt(), ((LocalSize.current.height.value - taken) * density).toInt())
+    Image(ImageProvider(picture), text, GlanceModifier.fillMaxWidth().defaultWeight(), ContentScale.Fit, ColorFilter.tint(front))
+}
 
 abstract class Widget : GlanceAppWidget() {
     override val sizeMode = SizeMode.Exact
@@ -55,7 +62,7 @@ class TodayWidget : Widget() {
                 val rows = ((LocalSize.current.height.value - 60) / 22).toInt().coerceIn(1, 12)
                 val lines = plans.map { "${it.startAt.local().toLocalTime().short()}  ${it.title}" } + tasks.map { "○  ${it.title}" }
                 if (lines.isEmpty()) Small("Nothing is due today", 2)
-                lines.take(if (lines.size > rows) rows - 1 else rows).forEach { Box(GlanceModifier.padding(vertical = 2.dp)) { Body(it, 1) } }
+                lines.take(if (lines.size > rows) rows - 1 else rows).forEach { Box(GlanceModifier.padding(vertical = 2.dp)) { Body(it, if (lines.size <= 2) 2 else 1, if (lines.size <= 3) 17.sp else 14.sp) } }
                 if (lines.size > rows) Small("${lines.size - rows + 1} more")
             }
         }
@@ -72,8 +79,8 @@ class DiaryWidget : Widget() {
         // The day's own question could name a film or task, so the widget asks a general one.
         val question = DiaryQuestions.of(today, DayFacts())
         return { context ->
-            if (entry != null) Card(context, "entry/${entry.id}") { Title(memory.label); Body(entry.text.ifEmpty { "A moment without words" }, 5) }
-            else Card(context, "write") { Title(if (written) "You kept something today" else "Your diary"); Body(if (written) "Add another moment?" else question, 4, 16.sp); Small("Tap to write") }
+            if (entry != null) Card(context, "entry/${entry.id}") { Title(memory.label); Big(context, entry.text.ifEmpty { "A moment without words" }.let { if (it.length > 140) it.take(140).substringBeforeLast(' ') + "…" else it }, 76) }
+            else Card(context, "write") { Title(if (written) "You kept something today" else "Your diary"); Big(context, if (written) "Add another moment?" else question, 96); Small("Tap to write") }
         }
     }
 }
@@ -82,7 +89,35 @@ class QuoteWidget : Widget() {
     override suspend fun load(core: Core): @Composable (Context) -> Unit {
         val settings = core.settings.now()
         val quote = Quote.ofTheDay(if (settings.showReflect && settings.scripture) Quote.scripture else Quote.everyday, LocalDate.now(), 120)
-        return { context -> Card(context, "today", centred = true) { Body("“${quote.text}”", 5, 15.sp); Box(GlanceModifier.padding(top = 6.dp)) { Small(quote.source, 2) } } }
+        return { context ->
+            // The quote takes all the room there is, in the largest size that fits.
+            Card(context, "today", centred = true) {
+                Big(context, "“${quote.text}”", 52)
+                Row(GlanceModifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(GlanceModifier.width(18.dp).height(3.dp).cornerRadius(2.dp).background(accent)) {}
+                    Spacer(GlanceModifier.width(8.dp)); Small(quote.source)
+                }
+            }
+        }
+    }
+}
+
+/** Widgets cannot use a font of their own, so the words are drawn as a picture. Its words stay readable for screen readers. */
+object QuotePicture {
+    fun draw(context: Context, text: String, width: Int, height: Int): android.graphics.Bitmap {
+        val w = width.coerceIn(120, 2000); val h = height.coerceIn(60, 2000)
+        val density = context.resources.displayMetrics.density
+        val paint = android.text.TextPaint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = android.graphics.Color.WHITE; typeface = androidx.core.content.res.ResourcesCompat.getFont(context, com.anodomino.lifemino.R.font.fraunces) }
+        fun layout(size: Float) = paint.run { textSize = size; android.text.StaticLayout.Builder.obtain(text, 0, text.length, this, w).setLineSpacing(0f, 1.05f).setIncludePad(false)
+            .setBreakStrategy(android.text.Layout.BREAK_STRATEGY_BALANCED).setHyphenationFrequency(android.text.Layout.HYPHENATION_FREQUENCY_NONE).build() }
+        val longest = text.split(' ').maxBy { it.length }
+        fun fits(size: Float) = layout(size).height <= h && paint.measureText(longest) <= w
+        var small = 11 * density; var large = 44 * density
+        while (large - small > 1) { val middle = (small + large) / 2; if (fits(middle)) small = middle else large = middle }
+        val layout = layout(small)
+        return android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888).also { picture ->
+            android.graphics.Canvas(picture).run { translate(0f, maxOf(0f, (h - layout.height) / 2f)); layout.draw(this) }
+        }
     }
 }
 

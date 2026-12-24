@@ -259,7 +259,10 @@ fun TimeInput(label: String, time: LocalTime?, required: Boolean = false, none: 
     if (open) {
         val start = time ?: LocalTime.of(LocalTime.now().hour, 0)
         val state = rememberTimePickerState(start.hour, start.minute)
-        AlertDialog({ open = false }, { TextButton({ onChange(LocalTime.of(state.hour, state.minute)); open = false }) { Text("OK") } }, dismissButton = { TextButton({ open = false }) { Text("Cancel") } }, text = { androidx.compose.material3.TimeInput(state) })
+        var typing by rememberSaveable { mutableStateOf(false) }
+        AlertDialog({ open = false }, { TextButton({ onChange(LocalTime.of(state.hour, state.minute)); open = false }) { Text("OK") } },
+            dismissButton = { Row { TextButton({ typing = !typing }) { Text(if (typing) "Clock" else "Type") }; TextButton({ open = false }) { Text("Cancel") } } },
+            title = { Text(label) }, text = { Column(Modifier.verticalScroll(rememberScrollState()).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) { if (typing) androidx.compose.material3.TimeInput(state) else TimePicker(state) } })
     }
 }
 

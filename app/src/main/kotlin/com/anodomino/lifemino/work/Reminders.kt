@@ -108,11 +108,11 @@ object Alarms {
         // Without a reminder, wake up shortly after midnight for repeating payments, widgets and the next days.
         val midnight = LocalDate.now().plusDays(1).atTime(0, 5).atZone(ZoneId.systemDefault()).toInstant()
         val moment = (if (at != null && at < midnight) at else midnight).toEpochMilli()
-        if (canBeExact(context)) manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, moment, intent)
+        val second = PendingIntent.getBroadcast(context, 1, Intent(context, ReminderReceiver::class.java).setAction(ReminderReceiver.RING), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        if (canBeExact(context)) { manager.cancel(second); manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, moment, intent) }
         else {
             // The first works even while the phone sleeps deeply but may be an hour late, the second comes within ten minutes.
             manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, moment, intent)
-            val second = PendingIntent.getBroadcast(context, 1, Intent(context, ReminderReceiver::class.java).setAction(ReminderReceiver.RING), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
             manager.setWindow(AlarmManager.RTC_WAKEUP, moment, 10 * 60_000L, second)
         }
     }

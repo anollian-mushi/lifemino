@@ -228,9 +228,9 @@ val privacyText = listOf(
 fun AboutPage() { var licence by rememberSaveable { mutableStateOf(false) }; val context = LocalContext.current
     Page("About") {
         item { Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) { Surface(shape = MaterialTheme.shapes.extraLarge, color = Navy) { Image(painterResource(R.drawable.brand_lockup), "AnoDomino, beyond the limits", Modifier.padding(24.dp).size(150.dp, 140.dp)) }; Text("Lifemino", Modifier.padding(top = 14.dp), style = MaterialTheme.typography.headlineLarge); Quiet("Version ${BuildConfig.VERSION_NAME} · © 2026 AnoDomino") } }
-        item { Heading("Thanks to"); Text("Film facts: Wikidata, free for everyone (CC0).\n\nQuotes: public-domain texts, compared word for word with Project Gutenberg. Bible verses: Douay-Rheims.\n\nHeadings: Bricolage Grotesque by the Bricolage Grotesque Project Authors, under the SIL Open Font License 1.1.\n\nBuilt with Kotlin, Jetpack Compose, Room, Glance and Coil, under the Apache License 2.0.") }
-        item { TextButton({ licence = !licence }) { Text(if (licence) "Hide the font licence" else "Show the font licence") } }
-        if (licence) item { Quiet(remember { context.assets.open("licences/bricolage-ofl.txt").use { it.readBytes().decodeToString() } }) }
+        item { Heading("Thanks to"); Text("Film facts: Wikidata, free for everyone (CC0).\n\nQuotes: public-domain texts, compared word for word with Project Gutenberg. Bible verses: Douay-Rheims.\n\nHeadings: Bricolage Grotesque by the Bricolage Grotesque Project Authors, and quotes on the widget: Fraunces by The Fraunces Project Authors, both under the SIL Open Font License 1.1.\n\nBuilt with Kotlin, Jetpack Compose, Room, Glance and Coil, under the Apache License 2.0.") }
+        item { TextButton({ licence = !licence }) { Text(if (licence) "Hide the font licences" else "Show the font licences") } }
+        if (licence) item { Quiet(remember { listOf("bricolage", "fraunces").joinToString("\n\n") { name -> context.assets.open("licences/$name-ofl.txt").use { it.readBytes().decodeToString() } } }) }
     }
 }
 
