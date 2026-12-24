@@ -1,42 +1,38 @@
 # Lifemino: plan
 
-Status: proposal of 24 December 2026, waiting for the owner's go-ahead. No app code exists yet.
-**D** = decided by the owner. **P** = proposed here, not confirmed.
+Version 1.0.0 contains everything below. **D** = decided by the owner. **P** = chosen while building.
 
 Lifemino is a private life app for Android: tasks, money, learning, diary, films and reflection in
 one place, on the phone, without an account. (D)
 
-## 1. Versions
+## 1. What is in 1.0.0
 
-| Version | Contents |
+The owner asked for one complete app instead of small versions (D).
+
+| Section | Contents |
 |---|---|
-| **0.1, first installable** | Today page; tasks, planner and goals; diary with text, photos, mood and lock; both backups |
-| 0.2 | Money: transactions, budgets, savings, investments, lent and borrowed. Diary: voice, video, place, weekly look back, widgets |
-| 0.3 | Learning: notes, flashcards, quizzes, packs |
-| 0.4 | Films, from a list inside the app; optional TMDB link for users with their own key |
-| 0.5 | Reflection and prayer, optional and off at first |
-| 1.0 | Public release |
+| Today | Tasks, plans, question of the day, a memory, practices, money, cards, a quote |
+| Plan | Tasks with reminders, repetition, priority and category; day planner; goals with steps |
+| Diary | Text, mood, photos, videos, voice notes, place, lock, evening reminder, memories, weekly look back, search |
+| Money | Transactions, budgets, savings, investments, lent and borrowed, repeating payments, spreadsheet export |
+| Learn | Notes, subjects, flashcards, quizzes, five packs, cards from a text file |
+| Films | Offline list from Wikidata, watchlist, stars, reviews, viewings, suggestions, own films and pictures, optional TMDB key |
+| Reflect | Off at first. Practices, gratitude, intentions, thoughts, optional Bible verses |
+| Everywhere | Four widgets, reminders, light and dark mode, both backups |
 
-All of this is P, except that every area is included in the end (D). The hand-over suggested money
-before the diary. I put the diary first because it is what makes Lifemino different, and because
-money depends on an open question about the Play account (section 7).
-
-**0.1 is finished when** the owner's test phone, a Pixel 7, can: install it from Google Play's
-internal test; add, repeat and tick tasks with reminders; plan a day; add a diary entry with one line
-or one photo; lock the diary; make both backups; and restore them on an emptied app.
-
-Not in 0.1: money, learning, films, widgets, voice, video, place, AI, accounts, purchases.
-**0.1 has no internet permission**, so Android itself guarantees that it sends nothing.
+Left out on purpose: AI, accounts, purchases, weather, online trivia, Anki files, film nights.
+**Internet** is used only with the user's own TMDB key.
 
 ## 2. Design
 
-- Bottom bar: **Today, Plan, Diary, Money, More**. Learn, Films and Reflect are under More. Until
-  Money exists, its place stays out; nothing shows an empty promise. Plain names, no "Ano" prefix (D).
+- Bottom bar: **Today, Plan, Diary, Money, More**. Learn, Films and Reflect are under More. Sections
+  can be hidden. Plain names, no "Ano" prefix (D).
+- The domino is the sign of the app: dates stand on a tile with a line, and dots show progress.
 - Colours: navy `#130E43`, orange `#E5941F`, indigo `#2E2590`. Orange is not used for text on white;
   its contrast is only 2.5. Light and dark mode from the start.
 - The company logo is used only as cut from the owner's artwork, letters never separated from the
-  panel (D). Lifemino needs its own icon; I will propose one with 0.1.
-- English first, with all text in resource files so that translations can follow.
+  panel (D). Lifemino has its own icon: a domino with three dots and a heart.
+- English only for now. The texts are in the Kotlin files and must be moved to resource files before a translation.
 - Text scaling, TalkBack labels and 48 dp touch targets are part of "done" for each screen.
 
 ### Diary
@@ -53,19 +49,20 @@ Not in 0.1: money, learning, films, widgets, voice, video, place, AI, accounts, 
 
 ## 3. Architecture
 
-| Module | Contents | Rule |
+| Part | Contents | Rule |
 |---|---|---|
 | `core` | Rules: repetition, reminders, money, scheduling, backup format | Plain Kotlin, no Android |
-| `data` | Room database, media files, backup reading and writing | The only module that writes user data |
-| `app` | Compose screens, notifications, widgets | Talks to `data` through stores that check, save and report failure |
+| `app`: `data` | Room database, media files, backups, film list, TMDB | Every change goes through `Store`, which checks and saves |
+| `app`: `ui`, `work`, `widget` | Compose screens, reminders, widgets | |
 
-- Kotlin, Compose with Material 3, Room 3, WorkManager, later Glance. No analytics or ads libraries.
+- Kotlin, Compose with Material 3, Room 3, Glance and Coil. No analytics or ads libraries.
 - Oldest Android: 9 (API 28). Compiled against 37.1, which current Compose requires. Target API 36,
   today's Play minimum; move to 37 before 1.0.
 - Ticking a task changes the screen at once. Saving, reminders and widgets follow. If saving fails, the
   tick goes back and the user is told.
 - Reminders are normally allowed to be a few minutes late. Exact ones use `SCHEDULE_EXACT_ALARM`, which
   the user grants. `USE_EXACT_ALARM` is reserved by Google for alarm and calendar apps.
+- Only the next reminder is given to Android. When it rings, everything due is shown and the next is planned.
 - Reminders are planned again after a restart, an update and a change of time zone.
 - Photos come through Android's photo picker, which needs no permission. They are copied into the app,
   so that deleting the original does not empty the diary.
@@ -84,13 +81,8 @@ decimals comes from Java's currency list, because AnoLife gives every unknown cu
 Every record has `id` (UUID text), `createdAt` and `updatedAt`. Days are text (`2026-12-24`), moments
 are UTC milliseconds, amounts are decimal text with a currency code.
 
-| Version | Tables |
-|---|---|
-| 0.1 | `task` (priority, category, due day, reminder, repetition, next occurrence), `activity`, `goal`, `milestone`, `diary_entry` (day, moment, text, mood, question answered), `media` (entry, type, SHA-256, size, position, description) |
-| 0.2 | `money_transaction`, `repeating_payment`, `budget`, `saving`, `contribution`, `investment`, `loan`, `repayment`; place fields on `diary_entry` |
-| 0.3 | `subject`, `note`, `card`, `review`, `quiz`, `question`, `attempt`, `study_session` |
-| 0.4 | `film` (Wikidata number, own copy of title and year, or added by hand), `viewing`, `film_list` |
-| 0.5 | `reflection`, `practice`, `practice_day` |
+The tables are defined in `app/src/main/kotlin/com/anodomino/lifemino/data/Entities.kt`, and each published
+version in `app/schemas`. A published schema file is never changed.
 
 - Totals never mix currencies. A starting balance is not income. Loans are neither income nor expense.
 - Every change gets a new database version, a saved schema file and a test that upgrades from **every**
@@ -99,10 +91,10 @@ are UTC milliseconds, amounts are decimal text with a currency code.
   to save a copy of the file.
 - The film list is a separate read-only database shipped with the app. Updating it cannot touch user data.
 
-### Films (0.4)
+### Films
 
-Wikidata, CC0, is the source for everybody, without a key or account (D). About 129,000 films have three or more Wikipedia links; the final cut depends on
-the size of the file, which has not been measured. Search ignores accents and always shows the year.
+Wikidata, CC0, is the source for everybody, without a key or account (D). About 129,000 films have three or more Wikipedia links; all of them are in the list,
+and every film from Tanzania, Kenya and Uganda. Search ignores accents and always shows the year.
 Missing directors are left blank or shown in another language, never guessed. No posters: title cards
 drawn by the app, or the user's own picture.
 
@@ -139,8 +131,10 @@ Two separate backups (D). Users choose where they go through Android's file pick
 
 ### Normal backup: `Lifemino-2026-12-24-201500.lifemino`
 
-- One JSON file: `format` (`lifemino.backup`), `version`, `createdAt`, `appVersion`, then one list per
-  table, the settings, and the **list** of media files (hash, size, type) without their contents.
+- One JSON file: `format` (`lifemino.backup`), `version`, `createdAt`, `appVersion` and the rows of every
+  table, including the settings and the **list** of media files, without their contents.
+- `version` is the version of the database. An older backup is put into a separate database of its own
+  version and upgraded by the same migrations as the app, so there is only one way to upgrade.
 - Contains the diary's words (D). A password is therefore offered first; continuing without one
   needs a clear confirmation, because the file would be readable by anyone who has it.
 - With a password: AES-256-GCM, key from PBKDF2-SHA256 with 600,000 rounds and a random salt, as in
@@ -153,11 +147,11 @@ Two separate backups (D). Users choose where they go through Android's file pick
 - With a password, each file is encrypted in blocks, so that long videos do not fill the memory. Names
   are then derived with the key and give nothing away.
 - Something deleted in the app stays in the folder until the user chooses "Clean up".
-- Either backup can be restored first. Until the media arrive, entries show "photo not restored yet".
+- The normal backup is restored first. Until the media arrive, entries show "Not restored yet".
 
 ### Rules for both
 
-1. Write to a temporary file, close it, read it back and compare. Only then report success.
+1. Read the file back after writing and compare. Only then report success.
 2. Before a restore, check everything: format, version, unique ids, values and links between records.
 3. Make a safety copy of the current data first, then replace everything in one database transaction.
 4. Read every older version. Refuse a newer one with "please update Lifemino".
@@ -184,8 +178,8 @@ installs, a Compose app with a Room 3 database builds, and one screen test and o
 used: Android Gradle plugin 9.5.3, Gradle 9.8.0, Kotlin 2.4.21, KSP 2.3.16, Compose BOM 2026.12.00,
 Room 3.0.3, Robolectric 4.18.1.
 
-**Known limits:** the container has no hardware virtualisation, so there is no usable emulator in it.
-GitHub Actions has not been tried in this repository; proving it is the first building step. Maven
+**Known limits:** the development container has no hardware virtualisation, so there is no usable emulator in it.
+The emulator runs on GitHub Actions. Maven
 Central refused the container's downloads for a while (error 429); Google's public mirror worked.
 
 ## 7. Google Play
@@ -200,7 +194,7 @@ Read on Google's own pages on 24 December 2026:
 | [Financial features](https://support.google.com/googleplay/android-developer/answer/13849271) | Every app fills in this form, even without such features | Describe a private notebook that moves no money |
 | [Loans](https://support.google.com/googleplay/android-developer/answer/9876821) | The rules are for apps that lend or arrange loans. Recording one's own loans is not mentioned | Call it "Lent and borrowed"; keep loan wording out of the store page |
 | [Health](https://support.google.com/googleplay/android-developer/answer/14738291) | Every app fills in this form. Stress management and mental health count as health features | Mood stays a simple diary label: no scores, advice or health claims |
-| [Data safety](https://support.google.com/googleplay/android-developer/answer/10787469) | Always required. Data handled only on the phone need not be declared as collected | "No data collected" for 0.1. Check again when the TMDB link sends searches to TMDB |
+| [Data safety](https://support.google.com/googleplay/android-developer/answer/10787469) | Always required. Data handled only on the phone need not be declared as collected | Nothing is sent to AnoDomino. With a user's own key, film searches go to TMDB: describe this in the form |
 | [Privacy policy](https://support.google.com/googleplay/android-developer/answer/10144311) | Always required, in Play Console and inside the app | Needs a public web page |
 | [Photos](https://support.google.com/googleplay/android-developer/answer/14115180) | Broad photo access only for apps that need it | Use the photo picker |
 
@@ -211,18 +205,16 @@ of these. But its policy defines the term as anything "related to the management
 which could be read to include a budget book. I found no page that settles it. Google also recommends an
 organisation account for commercial activity, while allowing personal accounts to earn money.
 
-Proposal: ask Play support in writing before 0.2 is built. If AnoDomino is a registered business, an
-organisation account would remove the doubt, and the 12-tester rule applies only to personal
-accounts. If Google says no to a personal account, 0.1 is unaffected because it has no money section.
+The owner asks Google in writing before the public release (D). The section can be hidden, but not yet left out of a version.
 
 ### Steps
 
 1. Owner: create the app in Play Console. The proposed permanent id is `com.anodomino.lifemino`; it cannot
    be changed after the first upload.
-2. Signing: Google keeps the app key (Play App Signing). The upload key is stored as a GitHub secret, with
-   an offline copy kept by the owner. Neither ever goes into chat or the repository.
-3. Internal test for the Pixel 7 from 0.1 on. Installing files directly is avoided: they would carry
-   another signature, so changing to the Play version later would mean uninstalling and losing data.
+2. Signing: the key is kept by the owner, outside the repository, in two safe places.
+3. The first APK is installed directly and signed with AnoDomino's own key. If Google Play then signs with
+   another key, the Play version cannot be installed over it. To avoid this, choose **"use my own key"** in
+   Play App Signing and upload this same key. Otherwise: make both backups, uninstall, install, restore.
 4. Privacy policy page, forms, content rating, store texts and pictures.
 5. Closed test with the testers, once money and learning are in; collect feedback, which Google asks about.
 6. Apply for production; release to a small share of users first.
@@ -246,12 +238,7 @@ ads. TMDB must be asked first (section 4). Accounts that earn money show their f
 | TMDB | Non-commercial only | Only with the user's own key, see section 4 |
 | Open-Meteo | Non-commercial only | Not used |
 
-## 10. Open questions
+## 10. Open points
 
-For the owner now:
-
-1. Is AnoDomino a registered business? (Section 7)
-2. Is 0.1 right with tasks and diary first, and money in 0.2?
-
-Later: address of the privacy page; which languages after English; the testers; whether the optional
-section should offer several faiths or only neutral practices; whether films need online updates.
+- Google: does the money section need an organisation account? The owner asks before the public release (D).
+- Address of a public privacy page; languages after English; the testers; whether films need online updates.

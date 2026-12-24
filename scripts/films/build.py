@@ -48,8 +48,9 @@ def genre(text):
             "animated": "animation", "documentary": "documentary", "musical": "music", "children's": "children", "family": "family", "crime": "crime"}.get(text, text)
 
 genres = defaultdict(list)
-for film, text in rows("genres"):
-    name = genre(text)
+names = {item: text for item, text in rows("genrenames")}
+for film, item in rows("genreids"):
+    name = genre(names.get(item, ""))
     if name and "|" not in name and len(name) < 30 and name not in genres[film]: genres[film].append(name)
 count = defaultdict(int)
 for names in genres.values():
