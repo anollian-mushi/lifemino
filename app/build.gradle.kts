@@ -15,6 +15,7 @@ val signing = Properties().apply {
 }
 fun secret(environment: String, property: String): String? =
     System.getenv(environment)?.takeIf { it.isNotBlank() } ?: signing.getProperty(property)
+val appVersion = Properties().apply { rootProject.file("version.properties").inputStream().use { load(it) } }
 val keyFile = secret("LIFEMINO_KEYSTORE", "storeFile")?.let { rootProject.file(it) }?.takeIf { it.exists() }
 
 android {
@@ -26,8 +27,8 @@ android {
         minSdk = 28
         targetSdk = 36
         // The numbers can be raised for the test that installs one version over another.
-        versionCode = (project.findProperty("lifemino.versionCode") as String?)?.toInt() ?: 1
-        versionName = "1.0.0"
+        versionCode = (project.findProperty("lifemino.versionCode") as String?)?.toInt() ?: appVersion.getProperty("versionCode").trim().toInt()
+        versionName = appVersion.getProperty("versionName").trim()
         // TMDB can be left out of a version with -Plifemino.tmdb=false.
         buildConfigField("boolean", "TMDB", (project.findProperty("lifemino.tmdb") ?: "true").toString())
     }

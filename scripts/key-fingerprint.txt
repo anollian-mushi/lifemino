@@ -1,0 +1,2 @@
+# SHA-256 of the public certificate that Lifemino is signed with. It is no secret.
+0c4baa93edd954380164e36c44f79ab18030b7c9d8f4e11e0e32d8c0e0341396
