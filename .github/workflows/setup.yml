@@ -1,0 +1,45 @@
+name: setup.sh and setup.bat
+
+# Builds with the owner's scripts on a real Mac and on Windows, with a key made only for this test.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, development]
+    paths: ['setup.sh', 'setup.bat', 'scripts/Setup.java', '.github/workflows/setup.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    env:
+      LIFEMINO_KEYSTORE_PASSWORD: only-for-this-test
+      LIFEMINO_KEYSTORE: ${{ github.workspace }}/../test-key.jks
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - name: Make a throwaway key
+        shell: bash
+        run: keytool -genkeypair -storetype PKCS12 -keystore ../test-key.jks -alias lifemino -keyalg RSA -keysize 2048 -validity 30 -dname "CN=Test" -storepass "$LIFEMINO_KEYSTORE_PASSWORD"
+      - name: The wrong key is refused
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = Windows ]; then cmd //c "setup.bat --apk" > refused.txt 2>&1 && exit 1; else ./setup.sh --apk > refused.txt 2>&1 && exit 1; fi
+          cat refused.txt; grep "not the key" refused.txt; rm refused.txt
+      - name: setup.sh
+        if: runner.os == 'macOS'
+        run: ./setup.sh --both --test-key
+      - name: setup.bat
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: setup.bat --both --test-key
+      - name: Both files are there, and no project file was changed
+        shell: bash
+        run: ls -la output; test "$(ls output | wc -l)" -eq 2; test -z "$(git status --porcelain)"

@@ -15,6 +15,7 @@ import java.util.zip.*;
  *   (nothing)            asks what to build; Enter takes the usual answer
  *   --apk --aab --both   builds without asking; the password comes from LIFEMINO_KEYSTORE_PASSWORD
  *   --install            builds the APK and puts it on the connected phone
+ *   --test-key           for automatic tests only: accepts another key and marks the files with TEST
  *
  * A build changes no file that git knows, so the next "git pull" is never refused.
  */
@@ -25,7 +26,7 @@ class Setup {
     static final Path KEY_FOLDER = HOME.resolve("Lifemino-key");
     static final String PLATFORM = "platforms/android-37.1";
     static final BufferedReader IN = new BufferedReader(new InputStreamReader(System.in));
-    static boolean asking = true;
+    static boolean asking = true, testKey = false;
 
     static class Stop extends RuntimeException { Stop(String text) { super(text); } }
 
@@ -38,6 +39,7 @@ class Setup {
         if (!Files.exists(ROOT.resolve("settings.gradle.kts"))) throw new Stop("Please start this from the Lifemino folder.");
         String choice = args.stream().filter(a -> List.of("--apk", "--aab", "--both", "--install").contains(a)).findFirst().map(a -> a.substring(2)).orElse(null);
         asking = choice == null;
+        testKey = args.contains("--test-key");
 
         title("Lifemino: build the app");
         Path sdk = findSdk();
@@ -79,8 +81,8 @@ class Setup {
 
         Path output = Files.createDirectories(ROOT.resolve("output"));
         Path apkFile = null, aabFile = null;
-        if (apk) apkFile = keep("app/build/outputs/apk/release/app-release.apk", output.resolve("Lifemino-" + name + "-" + code + ".apk"));
-        if (aab) aabFile = keep("app/build/outputs/bundle/release/app-release.aab", output.resolve("Lifemino-" + name + "-" + code + ".aab"));
+        if (apk) apkFile = keep("app/build/outputs/apk/release/app-release.apk", output.resolve("Lifemino-" + (testKey ? "TEST-" : "") + name + "-" + code + ".apk"));
+        if (aab) aabFile = keep("app/build/outputs/bundle/release/app-release.aab", output.resolve("Lifemino-" + (testKey ? "TEST-" : "") + name + "-" + code + ".aab"));
         if (aab) Files.writeString(key.resolveSibling("last-aab.txt"), String.valueOf(code));
 
         title("Finished");
@@ -187,6 +189,7 @@ class Setup {
         if (certificate == null) throw new Stop("This file holds no key named lifemino.");
         String mine = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(certificate.getEncoded()));
         String known = Files.readString(ROOT.resolve("scripts/key-fingerprint.txt")).lines().filter(l -> !l.startsWith("#")).findFirst().orElse("").strip();
+        if (testKey) { System.out.println("  TEST KEY: this result must not be given to anybody."); return; }
         if (!mine.equals(known)) throw new Stop("This is not the key that Lifemino was signed with before. The result could not be installed over the old app, so nothing was built.");
         ok("It is the right key");
     }
