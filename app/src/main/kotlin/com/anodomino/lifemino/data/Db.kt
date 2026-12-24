@@ -177,3 +177,6 @@ abstract class Db : RoomDatabase() {
     @Upsert suspend fun save(setting: Setting)
     @Query("DELETE FROM setting WHERE name = :name") suspend fun delete(name: String)
 }
+
+/** Runs everything in [block] or nothing of it. */
+suspend fun <T> Db.withWriteTransactionOf(block: suspend () -> T): T = withWriteTransaction { block() }

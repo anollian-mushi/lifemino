@@ -1,0 +1,268 @@
+{
+ "id": "history",
+ "title": "Tanzanian and African history",
+ "summary": "From the first human footprints to independence and union.",
+ "symbol": "globe.europe.africa",
+ "lessons": [
+  {
+   "title": "The deep past",
+   "text": "East Africa holds some of the oldest traces of humankind. At Laetoli in northern Tanzania, footprints about 3.6 million years old show early relatives of humans walking upright. At nearby Olduvai Gorge, Mary Leakey found a skull in 1959 that made the site famous.\n\nMuch later, trading towns grew along the coast. Kilwa Kisiwani became rich from gold and ivory between the 13th and 16th centuries. The traveller Ibn Battuta visited in 1331 and praised it. Its ruins are a World Heritage Site."
+  },
+  {
+   "title": "Colonial rule and resistance",
+   "text": "At the Berlin Conference of 1884–85, European powers agreed on rules for claiming Africa. No African ruler took part.\n\nGermany took control of what became German East Africa. Chief Mkwawa of the Hehe defeated a German force at Lugalo in 1891 and resisted until 1898. From 1905 to 1907 many peoples in the south rose together in the Maji Maji uprising, set off partly by forced cotton growing. Its suppression and the famine that followed killed very many people.\n\nAfter the First World War most of the territory went to Britain and was called Tanganyika."
+  },
+  {
+   "title": "Independence and union",
+   "text": "Julius Nyerere helped found the party TANU on 7 July 1954. Tanganyika became independent on 9 December 1961 without a war, and a republic one year later with Nyerere as president.\n\nZanzibar became independent in December 1963. A revolution on 12 January 1964 overthrew the sultan. On 26 April 1964 the two countries united, and the name Tanzania joins both of theirs.\n\nThe Arusha Declaration of 1967 set out ujamaa, a socialism based on family and community. Nyerere stepped down in 1985, one of the few African leaders of his time to leave office by choice."
+  },
+  {
+   "title": "Africa’s great states",
+   "text": "Aksum, in today’s Ethiopia and Eritrea, traded across the Red Sea and adopted Christianity in the 4th century. Great Zimbabwe was built in stone between the 11th and 15th centuries. In 1324 Mansa Musa of Mali travelled to Mecca with so much gold that his journey became famous.\n\nIn 1896 Ethiopia under Menelik II defeated Italy at Adwa and stayed independent. Ghana became independent in 1957, and 17 African countries followed in 1960 alone."
+  }
+ ],
+ "cards": [
+  {
+   "front": "Where in Tanzania are footprints about 3.6 million years old?",
+   "back": "Laetoli"
+  },
+  {
+   "front": "Who found the famous Olduvai Gorge skull in 1959?",
+   "back": "Mary Leakey"
+  },
+  {
+   "front": "Which island town in southern Tanzania grew rich from the gold trade?",
+   "back": "Kilwa Kisiwani"
+  },
+  {
+   "front": "Which famous traveller visited Kilwa in 1331?",
+   "back": "Ibn Battuta"
+  },
+  {
+   "front": "What happened at the Berlin Conference (1884–85)?",
+   "back": "European powers agreed on rules for claiming parts of Africa."
+  },
+  {
+   "front": "Which chief of the Hehe defeated a German force at Lugalo in 1891?",
+   "back": "Chief Mkwawa"
+  },
+  {
+   "front": "What was the Maji Maji uprising?",
+   "back": "A large revolt against German rule in the south of today’s Tanzania, 1905–1907."
+  },
+  {
+   "front": "Which spirit medium inspired the Maji Maji uprising?",
+   "back": "Kinjikitile Ngwale"
+  },
+  {
+   "front": "What does “maji” in Maji Maji mean?",
+   "back": "Water. Fighters believed that sacred water would protect them from bullets."
+  },
+  {
+   "front": "What was mainland Tanzania called under British rule?",
+   "back": "Tanganyika"
+  },
+  {
+   "front": "When was TANU founded?",
+   "back": "7 July 1954"
+  },
+  {
+   "front": "When did Tanganyika become independent?",
+   "back": "9 December 1961"
+  },
+  {
+   "front": "Who was the first president of Tanganyika and later Tanzania?",
+   "back": "Julius Nyerere"
+  },
+  {
+   "front": "What happened in Zanzibar on 12 January 1964?",
+   "back": "The Zanzibar Revolution overthrew the sultan."
+  },
+  {
+   "front": "When did Tanganyika and Zanzibar unite?",
+   "back": "26 April 1964"
+  },
+  {
+   "front": "Who was the first president of Zanzibar after the revolution?",
+   "back": "Abeid Karume"
+  },
+  {
+   "front": "What did the Arusha Declaration of 1967 set out?",
+   "back": "Ujamaa: socialism and self-reliance."
+  },
+  {
+   "front": "What does “ujamaa” literally suggest?",
+   "back": "Familyhood, or extended family."
+  },
+  {
+   "front": "Which party was formed in 1977 from TANU and the Afro-Shirazi Party?",
+   "back": "Chama Cha Mapinduzi (CCM)"
+  },
+  {
+   "front": "Which country did Tanzania fight in 1978–79?",
+   "back": "Uganda, ruled by Idi Amin"
+  },
+  {
+   "front": "When did Nyerere step down as president?",
+   "back": "1985"
+  },
+  {
+   "front": "Who followed Nyerere as president of Tanzania?",
+   "back": "Ali Hassan Mwinyi"
+  },
+  {
+   "front": "In which city are the headquarters of the East African Community?",
+   "back": "Arusha"
+  },
+  {
+   "front": "Which kingdom in today’s Ethiopia and Eritrea adopted Christianity in the 4th century?",
+   "back": "Aksum"
+  },
+  {
+   "front": "Which ruler of Mali made a famous pilgrimage to Mecca in 1324?",
+   "back": "Mansa Musa"
+  },
+  {
+   "front": "What was Great Zimbabwe?",
+   "back": "A large stone-built city, at its height between the 11th and 15th centuries."
+  },
+  {
+   "front": "What happened at Adwa in 1896?",
+   "back": "Ethiopia under Menelik II defeated an invading Italian army."
+  },
+  {
+   "front": "Which country south of the Sahara became independent in March 1957?",
+   "back": "Ghana, led by Kwame Nkrumah"
+  },
+  {
+   "front": "Why is 1960 called the Year of Africa?",
+   "back": "17 African countries became independent that year."
+  },
+  {
+   "front": "Where was the Organisation of African Unity founded in 1963?",
+   "back": "Addis Ababa, Ethiopia"
+  },
+  {
+   "front": "Which organisation replaced the OAU in 2002?",
+   "back": "The African Union"
+  },
+  {
+   "front": "In which year was Nelson Mandela released from prison?",
+   "back": "1990"
+  }
+ ],
+ "quiz": [
+  {
+   "prompt": "When did Tanganyika become independent?",
+   "answer": "9 December 1961",
+   "wrong": [
+    "26 April 1964",
+    "12 January 1964",
+    "7 July 1954"
+   ]
+  },
+  {
+   "prompt": "Which two countries formed Tanzania?",
+   "answer": "Tanganyika and Zanzibar",
+   "wrong": [
+    "Tanganyika and Uganda",
+    "Zanzibar and Kenya",
+    "Rwanda and Tanganyika"
+   ]
+  },
+  {
+   "prompt": "Against whom was the Maji Maji uprising?",
+   "answer": "Germany",
+   "wrong": [
+    "Britain",
+    "Portugal",
+    "Italy"
+   ]
+  },
+  {
+   "prompt": "Which site is known for footprints about 3.6 million years old?",
+   "answer": "Laetoli",
+   "wrong": [
+    "Kilwa Kisiwani",
+    "Bagamoyo",
+    "Great Zimbabwe"
+   ]
+  },
+  {
+   "prompt": "What did Kilwa Kisiwani mainly trade?",
+   "answer": "Gold and ivory",
+   "wrong": [
+    "Tea and coffee",
+    "Oil and coal",
+    "Silk and paper"
+   ]
+  },
+  {
+   "prompt": "Who defeated Italy at Adwa in 1896?",
+   "answer": "Ethiopia",
+   "wrong": [
+    "Egypt",
+    "Sudan",
+    "Somalia"
+   ]
+  },
+  {
+   "prompt": "Which declaration set out ujamaa?",
+   "answer": "The Arusha Declaration",
+   "wrong": [
+    "The Dodoma Declaration",
+    "The Berlin Agreement",
+    "The Lagos Plan"
+   ]
+  },
+  {
+   "prompt": "Who was the first president of Ghana?",
+   "answer": "Kwame Nkrumah",
+   "wrong": [
+    "Jomo Kenyatta",
+    "Patrice Lumumba",
+    "Léopold Senghor"
+   ]
+  },
+  {
+   "prompt": "How many African countries became independent in 1960?",
+   "answer": "17",
+   "wrong": [
+    "5",
+    "9",
+    "30"
+   ]
+  },
+  {
+   "prompt": "Which chief resisted the Germans until 1898?",
+   "answer": "Mkwawa",
+   "wrong": [
+    "Mirambo",
+    "Menelik",
+    "Shaka"
+   ]
+  }
+ ],
+ "sources": [
+  {
+   "title": "Wikipedia: History of Tanzania",
+   "url": "https://en.wikipedia.org/wiki/History_of_Tanzania"
+  },
+  {
+   "title": "Wikipedia: Maji Maji Rebellion",
+   "url": "https://en.wikipedia.org/wiki/Maji_Maji_Rebellion"
+  },
+  {
+   "title": "Wikipedia: Julius Nyerere",
+   "url": "https://en.wikipedia.org/wiki/Julius_Nyerere"
+  },
+  {
+   "title": "UNESCO: Ruins of Kilwa Kisiwani",
+   "url": "https://whc.unesco.org/en/list/144"
+  },
+  {
+   "title": "Wikipedia: Year of Africa",
+   "url": "https://en.wikipedia.org/wiki/Year_of_Africa"
+  }
+ ]
+}

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Lifemino</string>
+    <string name="widget_today">Today</string>
+    <string name="widget_today_text">Your tasks and plans for today</string>
+    <string name="widget_diary">Diary</string>
+    <string name="widget_diary_text">Today\'s question, or a memory if you allow it</string>
+    <string name="widget_quote">Quote of the day</string>
+    <string name="widget_quote_text">One good sentence a day</string>
+    <string name="widget_money">Money this month</string>
+    <string name="widget_money_text">Income and expenses. Empty until you allow it in Settings</string>
+    <color name="background">#F7F5FC</color>
+    <style name="Theme.Lifemino" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/background</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowSplashScreenBackground" tools:targetApi="31" xmlns:tools="http://schemas.android.com/tools">#130E43</item>
+    </style>
+</resources>

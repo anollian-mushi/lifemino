@@ -1,0 +1,252 @@
+{
+ "id": "faith",
+ "title": "The Catholic faith",
+ "summary": "The sacraments, prayer, virtues and the Church’s year, with Catechism numbers.",
+ "symbol": "book.closed",
+ "lessons": [
+  {
+   "title": "The sacraments",
+   "text": "The Catholic Church has seven sacraments. The Catechism groups them in three (CCC 1210–1211).\n\nInitiation: Baptism, Confirmation and the Eucharist.\nHealing: Penance (Reconciliation) and the Anointing of the Sick.\nService: Holy Orders and Matrimony.\n\nThe Eucharist is called “the source and summit of the Christian life” (CCC 1324)."
+  },
+  {
+   "title": "Virtues and gifts",
+   "text": "The three theological virtues are faith, hope and charity (CCC 1813). The four cardinal virtues are prudence, justice, fortitude and temperance (CCC 1805).\n\nThe seven gifts of the Holy Spirit are wisdom, understanding, counsel, fortitude, knowledge, piety and fear of the Lord (CCC 1831)."
+  },
+  {
+   "title": "The Church’s year",
+   "text": "The liturgical year begins with Advent, four Sundays of preparation for Christmas. Lent prepares for Easter with prayer, fasting and almsgiving, and starts on Ash Wednesday. The Easter Triduum, from the evening of Holy Thursday to Easter Sunday, is its high point. Easter lasts fifty days and ends with Pentecost. The rest is Ordinary Time."
+  },
+  {
+   "title": "Praying the Rosary",
+   "text": "The Rosary meditates on events in the lives of Jesus and Mary. There are four sets of mysteries: Joyful, Sorrowful, Glorious and Luminous. Pope John Paul II proposed the Luminous Mysteries in 2002.\n\nA usual pattern is Joyful on Monday and Saturday, Sorrowful on Tuesday and Friday, Glorious on Wednesday and Sunday, and Luminous on Thursday."
+  }
+ ],
+ "cards": [
+  {
+   "front": "How many sacraments are there?",
+   "back": "Seven (CCC 1210)"
+  },
+  {
+   "front": "Name the three sacraments of initiation.",
+   "back": "Baptism, Confirmation and the Eucharist (CCC 1212)"
+  },
+  {
+   "front": "Name the two sacraments of healing.",
+   "back": "Penance and the Anointing of the Sick (CCC 1421)"
+  },
+  {
+   "front": "Name the two sacraments at the service of communion.",
+   "back": "Holy Orders and Matrimony (CCC 1534)"
+  },
+  {
+   "front": "What does the Church call the Eucharist in the Christian life?",
+   "back": "Its source and summit (CCC 1324)"
+  },
+  {
+   "front": "What is transubstantiation?",
+   "back": "The change of the whole substance of bread and wine into the Body and Blood of Christ (CCC 1376)."
+  },
+  {
+   "front": "What are the three theological virtues?",
+   "back": "Faith, hope and charity (CCC 1813)"
+  },
+  {
+   "front": "What are the four cardinal virtues?",
+   "back": "Prudence, justice, fortitude and temperance (CCC 1805)"
+  },
+  {
+   "front": "Name the seven gifts of the Holy Spirit.",
+   "back": "Wisdom, understanding, counsel, fortitude, knowledge, piety and fear of the Lord (CCC 1831)"
+  },
+  {
+   "front": "What does the doctrine of the Trinity say?",
+   "back": "There is one God in three Persons: Father, Son and Holy Spirit (CCC 253)."
+  },
+  {
+   "front": "What does the Incarnation mean?",
+   "back": "The Son of God took on human nature in Jesus Christ (CCC 461)."
+  },
+  {
+   "front": "What does the Immaculate Conception refer to?",
+   "back": "Mary was preserved from original sin from the first moment of her own conception (CCC 491)."
+  },
+  {
+   "front": "What does the Assumption celebrate?",
+   "back": "Mary was taken up body and soul into heavenly glory (CCC 966)."
+  },
+  {
+   "front": "On what date is the Assumption celebrated?",
+   "back": "15 August"
+  },
+  {
+   "front": "On what date is the Immaculate Conception celebrated?",
+   "back": "8 December"
+  },
+  {
+   "front": "How many books are in the Catholic Bible?",
+   "back": "73: 46 in the Old Testament and 27 in the New (CCC 120)"
+  },
+  {
+   "front": "Name the four Gospels.",
+   "back": "Matthew, Mark, Luke and John"
+  },
+  {
+   "front": "With which season does the liturgical year begin?",
+   "back": "Advent"
+  },
+  {
+   "front": "On which day does Lent begin (Roman Rite)?",
+   "back": "Ash Wednesday"
+  },
+  {
+   "front": "What are the three traditional practices of Lent?",
+   "back": "Prayer, fasting and almsgiving"
+  },
+  {
+   "front": "Which days form the Easter Triduum?",
+   "back": "From the evening of Holy Thursday, through Good Friday and Holy Saturday, to Easter Sunday"
+  },
+  {
+   "front": "What does Pentecost celebrate?",
+   "back": "The coming of the Holy Spirit upon the apostles"
+  },
+  {
+   "front": "Name the four sets of mysteries of the Rosary.",
+   "back": "Joyful, Luminous, Sorrowful and Glorious"
+  },
+  {
+   "front": "Who proposed the Luminous Mysteries, and when?",
+   "back": "Pope John Paul II, in 2002"
+  },
+  {
+   "front": "Which mysteries are usually prayed on Friday?",
+   "back": "The Sorrowful Mysteries"
+  },
+  {
+   "front": "Which council in 325 confessed that the Son is consubstantial with the Father?",
+   "back": "The First Council of Nicaea"
+  },
+  {
+   "front": "When was the Second Vatican Council held?",
+   "back": "1962 to 1965"
+  },
+  {
+   "front": "Name the seven corporal works of mercy.",
+   "back": "Feed the hungry, give drink to the thirsty, clothe the naked, shelter the homeless, visit the sick, visit the imprisoned, bury the dead."
+  },
+  {
+   "front": "When is the feast of the Uganda Martyrs?",
+   "back": "3 June"
+  },
+  {
+   "front": "Who canonised the 22 Catholic Uganda Martyrs in 1964?",
+   "back": "Pope Paul VI"
+  }
+ ],
+ "quiz": [
+  {
+   "prompt": "Which of these is a sacrament of healing?",
+   "answer": "Anointing of the Sick",
+   "wrong": [
+    "Confirmation",
+    "Matrimony",
+    "Holy Orders"
+   ]
+  },
+  {
+   "prompt": "Which is a cardinal virtue?",
+   "answer": "Temperance",
+   "wrong": [
+    "Hope",
+    "Charity",
+    "Faith"
+   ]
+  },
+  {
+   "prompt": "Which season comes just before Christmas?",
+   "answer": "Advent",
+   "wrong": [
+    "Lent",
+    "Easter",
+    "Ordinary Time"
+   ]
+  },
+  {
+   "prompt": "How many books are in the Catholic New Testament?",
+   "answer": "27",
+   "wrong": [
+    "46",
+    "73",
+    "39"
+   ]
+  },
+  {
+   "prompt": "Which mysteries did John Paul II propose in 2002?",
+   "answer": "Luminous",
+   "wrong": [
+    "Joyful",
+    "Sorrowful",
+    "Glorious"
+   ]
+  },
+  {
+   "prompt": "What does the Immaculate Conception refer to?",
+   "answer": "Mary conceived without original sin",
+   "wrong": [
+    "The birth of Jesus",
+    "The Annunciation",
+    "Mary’s visit to Elizabeth"
+   ]
+  },
+  {
+   "prompt": "How long is the Easter season?",
+   "answer": "50 days",
+   "wrong": [
+    "40 days",
+    "12 days",
+    "7 days"
+   ]
+  },
+  {
+   "prompt": "Which is a sacrament of initiation?",
+   "answer": "Confirmation",
+   "wrong": [
+    "Penance",
+    "Holy Orders",
+    "Matrimony"
+   ]
+  },
+  {
+   "prompt": "When is the feast of the Uganda Martyrs?",
+   "answer": "3 June",
+   "wrong": [
+    "1 November",
+    "15 August",
+    "8 December"
+   ]
+  },
+  {
+   "prompt": "Which virtue is theological?",
+   "answer": "Hope",
+   "wrong": [
+    "Justice",
+    "Prudence",
+    "Fortitude"
+   ]
+  }
+ ],
+ "sources": [
+  {
+   "title": "Catechism of the Catholic Church (Vatican)",
+   "url": "https://www.vatican.va/archive/ENG0015/_INDEX.HTM"
+  },
+  {
+   "title": "John Paul II: Rosarium Virginis Mariae (2002)",
+   "url": "https://www.vatican.va/content/john-paul-ii/en/apost_letters/2002/documents/hf_jp-ii_apl_20021016_rosarium-virginis-mariae.html"
+  },
+  {
+   "title": "Wikipedia: Uganda Martyrs",
+   "url": "https://en.wikipedia.org/wiki/Uganda_Martyrs"
+  }
+ ]
+}

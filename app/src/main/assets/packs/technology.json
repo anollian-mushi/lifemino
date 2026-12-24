@@ -1,0 +1,264 @@
+{
+ "id": "technology",
+ "title": "Technology and programming",
+ "summary": "How computers and the internet work, and how programmers think.",
+ "symbol": "chevron.left.forwardslash.chevron.right",
+ "lessons": [
+  {
+   "title": "Bits, bytes and memory",
+   "text": "A bit is a 0 or a 1. Eight bits make a byte, which can hold 256 different values. Text, pictures and music are all stored as bytes.\n\nRAM is fast working memory that is emptied when the power goes off. Storage, such as an SSD, is slower and keeps its content. The processor (CPU) carries out instructions one step after another, billions of times a second."
+  },
+  {
+   "title": "What happens when you open a website",
+   "text": "Your browser asks DNS which IP address belongs to the name, for example example.com. It then connects to that address and sends an HTTP request. The server answers with a status code and the page.\n\nWith HTTPS the connection is encrypted with TLS, so others on the network cannot read or change it. HTTPS does not prove that a site is honest, only that the connection is private and leads to the owner of that name."
+  },
+  {
+   "title": "How programmers think",
+   "text": "Programming is breaking a problem into steps small enough for a computer. Variables hold values, conditions choose between paths, loops repeat, and functions give a name to a piece of work so it can be used again.\n\nMost of the work is reading code and finding mistakes. Change one thing at a time, read the error message to the end, and test the smallest case that fails."
+  },
+  {
+   "title": "Staying safe",
+   "text": "Use a different long password for every account and let a password manager remember them. Turn on two-factor authentication, so that a stolen password is not enough.\n\nPhishing messages rush you: your account will be closed, act now. Do not use their link. Open the site yourself. Keep your devices updated, and keep a backup that is not connected all the time."
+  }
+ ],
+ "cards": [
+  {
+   "front": "How many bits are in a byte?",
+   "back": "8"
+  },
+  {
+   "front": "How many different values can one byte hold?",
+   "back": "256"
+  },
+  {
+   "front": "What is the difference between RAM and storage?",
+   "back": "RAM is fast working memory and is emptied without power. Storage is slower and keeps its content."
+  },
+  {
+   "front": "What does a CPU do?",
+   "back": "It carries out a program’s instructions."
+  },
+  {
+   "front": "What does an operating system do?",
+   "back": "It manages the hardware and lets programs share it. Examples: iOS, Windows, Linux."
+  },
+  {
+   "front": "What does DNS do?",
+   "back": "It translates names such as example.com into IP addresses."
+  },
+  {
+   "front": "What is an IP address?",
+   "back": "A number that identifies a device or connection on a network."
+  },
+  {
+   "front": "What does the S in HTTPS add?",
+   "back": "Encryption with TLS, so others cannot read or change the traffic."
+  },
+  {
+   "front": "What does HTTP status 404 mean?",
+   "back": "Not found: the server has no such page."
+  },
+  {
+   "front": "What does HTTP status 500 mean?",
+   "back": "Something went wrong on the server."
+  },
+  {
+   "front": "What is an API?",
+   "back": "An agreed way for one program to use another."
+  },
+  {
+   "front": "What is JSON?",
+   "back": "A text format for structured data, made of names and values."
+  },
+  {
+   "front": "What is a variable?",
+   "back": "A name for a value that a program can use and change."
+  },
+  {
+   "front": "What is a function?",
+   "back": "A named piece of code that can be used again, often with inputs and a result."
+  },
+  {
+   "front": "What is the difference between “=” and “==” in many languages?",
+   "back": "“=” gives a variable a value. “==” compares two values."
+  },
+  {
+   "front": "What is a loop?",
+   "back": "Code that repeats while a condition holds or for each item."
+  },
+  {
+   "front": "In most languages, what is the index of the first item in an array?",
+   "back": "0"
+  },
+  {
+   "front": "What is recursion?",
+   "back": "A function that calls itself, with a case where it stops."
+  },
+  {
+   "front": "What is a bug?",
+   "back": "A mistake in a program that makes it behave wrongly."
+  },
+  {
+   "front": "What is debugging?",
+   "back": "Finding the cause of a bug and fixing it."
+  },
+  {
+   "front": "What is the difference between a compiler and an interpreter?",
+   "back": "A compiler translates the program before it runs. An interpreter runs it step by step."
+  },
+  {
+   "front": "What does Git do?",
+   "back": "It records the history of files, so changes can be compared, undone and combined."
+  },
+  {
+   "front": "What is a commit in Git?",
+   "back": "A saved snapshot of changes with a message."
+  },
+  {
+   "front": "What is open-source software?",
+   "back": "Software whose source code may be read, changed and shared under its licence."
+  },
+  {
+   "front": "What is a database?",
+   "back": "An organised store of data that programs can search and change."
+  },
+  {
+   "front": "What is SQL used for?",
+   "back": "Asking questions of relational databases and changing their data."
+  },
+  {
+   "front": "What does O(n) mean?",
+   "back": "The work grows in proportion to the size of the input."
+  },
+  {
+   "front": "Why is binary search fast?",
+   "back": "Each step rules out half of the remaining sorted items: O(log n)."
+  },
+  {
+   "front": "What is encryption?",
+   "back": "Turning data into a form that only someone with the key can read."
+  },
+  {
+   "front": "What is two-factor authentication?",
+   "back": "Proving who you are in two ways, such as a password and a code from your phone."
+  },
+  {
+   "front": "What is phishing?",
+   "back": "A trick message that pretends to come from someone you trust in order to steal data."
+  },
+  {
+   "front": "What is the cloud?",
+   "back": "Computers of other people or companies that you use over the internet."
+  }
+ ],
+ "quiz": [
+  {
+   "prompt": "How many different values can one byte hold?",
+   "answer": "256",
+   "wrong": [
+    "8",
+    "255",
+    "1024"
+   ]
+  },
+  {
+   "prompt": "What does DNS translate?",
+   "answer": "Names into IP addresses",
+   "wrong": [
+    "Passwords into codes",
+    "Web pages into images",
+    "Files into bytes"
+   ]
+  },
+  {
+   "prompt": "Which status code means “not found”?",
+   "answer": "404",
+   "wrong": [
+    "200",
+    "301",
+    "500"
+   ]
+  },
+  {
+   "prompt": "Which memory is emptied when the power goes off?",
+   "answer": "RAM",
+   "wrong": [
+    "SSD",
+    "Hard disk",
+    "USB stick"
+   ]
+  },
+  {
+   "prompt": "What does Git keep?",
+   "answer": "The history of changes",
+   "wrong": [
+    "Your passwords",
+    "A list of websites",
+    "The operating system"
+   ]
+  },
+  {
+   "prompt": "Which is the fastest way to find a name in a sorted list of a million?",
+   "answer": "Binary search",
+   "wrong": [
+    "Checking each from the start",
+    "Choosing at random",
+    "Sorting it again"
+   ]
+  },
+  {
+   "prompt": "What makes a stolen password less useful?",
+   "answer": "Two-factor authentication",
+   "wrong": [
+    "A shorter password",
+    "Using it everywhere",
+    "A brighter screen"
+   ]
+  },
+  {
+   "prompt": "What does “==” usually do?",
+   "answer": "Compares two values",
+   "wrong": [
+    "Gives a variable a value",
+    "Adds two values",
+    "Ends the program"
+   ]
+  },
+  {
+   "prompt": "What does HTTPS guarantee?",
+   "answer": "A private connection to the owner of that name",
+   "wrong": [
+    "That the site is honest",
+    "That the site has no bugs",
+    "That downloads are free"
+   ]
+  },
+  {
+   "prompt": "What is a function that calls itself?",
+   "answer": "Recursive",
+   "wrong": [
+    "Compiled",
+    "Encrypted",
+    "Relational"
+   ]
+  }
+ ],
+ "sources": [
+  {
+   "title": "MDN Web Docs: How the web works",
+   "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Getting_started/Web_standards/How_the_web_works"
+  },
+  {
+   "title": "Git documentation",
+   "url": "https://git-scm.com/doc"
+  },
+  {
+   "title": "Wikipedia: Binary search",
+   "url": "https://en.wikipedia.org/wiki/Binary_search"
+  },
+  {
+   "title": "CISA: Secure our world",
+   "url": "https://www.cisa.gov/secure-our-world"
+  }
+ ]
+}

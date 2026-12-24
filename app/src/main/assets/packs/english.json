@@ -1,0 +1,252 @@
+{
+ "id": "english",
+ "title": "English vocabulary",
+ "summary": "Useful words for work, study and clear writing, with examples.",
+ "symbol": "character.book.closed",
+ "lessons": [
+  {
+   "title": "Learning words that stay",
+   "text": "A word stays when you use it. For each new word, say one true sentence about your own life. “I was reluctant to call him” is easier to remember than a definition.\n\nLearn words with their partners: we make a decision, do homework, pay attention and reach an agreement."
+  },
+  {
+   "title": "Pairs that are often confused",
+   "text": "Affect is usually a verb: the rain affected the harvest. Effect is usually a noun: the rain had an effect.\n\nAdvice is a noun and advise a verb: she gave me advice; she advised me to wait. The same pattern separates practice and practise in British English.\n\nFewer is for things you can count and less for things you cannot: fewer cars, less traffic.\n\nIts shows possession. It’s means it is or it has."
+  },
+  {
+   "title": "Prefixes and suffixes",
+   "text": "Many words can be guessed from their parts. Un-, in- and dis- often mean not: unclear, incomplete, dishonest. Re- means again: rebuild. Mis- means wrongly: misunderstand.\n\nEndings show the kind of word: -tion and -ment make nouns (decision, agreement), -able makes adjectives (reliable), and -ly often makes adverbs (quickly)."
+  }
+ ],
+ "cards": [
+  {
+   "front": "reluctant",
+   "back": "Not willing, or hesitating. “He was reluctant to sign without reading it.”"
+  },
+  {
+   "front": "concise",
+   "back": "Short and clear. “Keep your answer concise.”"
+  },
+  {
+   "front": "thorough",
+   "back": "Careful and complete. “A thorough check found two mistakes.”"
+  },
+  {
+   "front": "ambiguous",
+   "back": "Having more than one possible meaning. “The message was ambiguous.”"
+  },
+  {
+   "front": "inevitable",
+   "back": "Certain to happen. “After the drought, higher prices were inevitable.”"
+  },
+  {
+   "front": "resilient",
+   "back": "Able to recover quickly from difficulty. “Small farms can be surprisingly resilient.”"
+  },
+  {
+   "front": "diligent",
+   "back": "Hard-working and careful. “A diligent student reviews every day.”"
+  },
+  {
+   "front": "mitigate",
+   "back": "To make something less harmful. “Trees mitigate the heat.”"
+  },
+  {
+   "front": "compelling",
+   "back": "Very convincing or interesting. “She gave a compelling reason.”"
+  },
+  {
+   "front": "scrutinise",
+   "back": "To examine very carefully. “The bank scrutinised the documents.”"
+  },
+  {
+   "front": "feasible",
+   "back": "Possible to do. “Is it feasible to finish by Friday?”"
+  },
+  {
+   "front": "discrepancy",
+   "back": "A difference between things that should match. “There is a discrepancy between the two totals.”"
+  },
+  {
+   "front": "comprehensive",
+   "back": "Including everything or nearly everything. “A comprehensive guide to the park.”"
+  },
+  {
+   "front": "coherent",
+   "back": "Logical and easy to follow. “He gave a coherent explanation.”"
+  },
+  {
+   "front": "subtle",
+   "back": "Not obvious. “There is a subtle difference in taste.”"
+  },
+  {
+   "front": "advocate (verb)",
+   "back": "To support something publicly. “They advocate free school meals.”"
+  },
+  {
+   "front": "allocate",
+   "back": "To give a share for a purpose. “We allocated two days to testing.”"
+  },
+  {
+   "front": "candid",
+   "back": "Honest and direct. “Thank you for your candid opinion.”"
+  },
+  {
+   "front": "deter",
+   "back": "To discourage someone from doing something. “High fees deter new customers.”"
+  },
+  {
+   "front": "elaborate (verb)",
+   "back": "To explain in more detail. “Could you elaborate on that?”"
+  },
+  {
+   "front": "emerge",
+   "back": "To appear or become known. “New facts emerged during the meeting.”"
+  },
+  {
+   "front": "endeavour",
+   "back": "A serious attempt, or to try hard. “Climbing the mountain was a great endeavour.”"
+  },
+  {
+   "front": "exacerbate",
+   "back": "To make a problem worse. “The delay exacerbated the crisis.”"
+  },
+  {
+   "front": "frugal",
+   "back": "Careful with money. “A frugal family can save on a small income.”"
+  },
+  {
+   "front": "meticulous",
+   "back": "Extremely careful about details. “She keeps meticulous records.”"
+  },
+  {
+   "front": "obsolete",
+   "back": "No longer used because something newer exists. “Phone books are almost obsolete.”"
+  },
+  {
+   "front": "plausible",
+   "back": "Seeming reasonable or likely to be true. “That is a plausible excuse.”"
+  },
+  {
+   "front": "pragmatic",
+   "back": "Practical rather than based on theory. “We need a pragmatic solution.”"
+  },
+  {
+   "front": "prevalent",
+   "back": "Common in a place or at a time. “Malaria is prevalent in some regions.”"
+  },
+  {
+   "front": "scarce",
+   "back": "Not enough of it, hard to find. “Clean water is scarce in the dry season.”"
+  },
+  {
+   "front": "substantial",
+   "back": "Large in amount or importance. “They made a substantial profit.”"
+  },
+  {
+   "front": "unanimous",
+   "back": "Agreed by everyone. “The vote was unanimous.”"
+  }
+ ],
+ "quiz": [
+  {
+   "prompt": "Which word means “short and clear”?",
+   "answer": "concise",
+   "wrong": [
+    "subtle",
+    "scarce",
+    "obsolete"
+   ]
+  },
+  {
+   "prompt": "Choose the right word: “The medicine had a strong ___.”",
+   "answer": "effect",
+   "wrong": [
+    "affect",
+    "affective",
+    "effort"
+   ]
+  },
+  {
+   "prompt": "Which word means “to make a problem worse”?",
+   "answer": "exacerbate",
+   "wrong": [
+    "mitigate",
+    "allocate",
+    "emerge"
+   ]
+  },
+  {
+   "prompt": "Everyone voted yes. The decision was…",
+   "answer": "unanimous",
+   "wrong": [
+    "ambiguous",
+    "reluctant",
+    "feasible"
+   ]
+  },
+  {
+   "prompt": "Choose the right word: “There were ___ cars on the road today.”",
+   "answer": "fewer",
+   "wrong": [
+    "less",
+    "lesser",
+    "little"
+   ]
+  },
+  {
+   "prompt": "A person who is careful with money is…",
+   "answer": "frugal",
+   "wrong": [
+    "candid",
+    "prevalent",
+    "plausible"
+   ]
+  },
+  {
+   "prompt": "“Could you elaborate?” asks someone to…",
+   "answer": "explain in more detail",
+   "wrong": [
+    "speak more quietly",
+    "finish quickly",
+    "repeat the same words"
+   ]
+  },
+  {
+   "prompt": "Choose the right word: “She gave me good ___.”",
+   "answer": "advice",
+   "wrong": [
+    "advise",
+    "advices",
+    "advises"
+   ]
+  },
+  {
+   "prompt": "A message with two possible meanings is…",
+   "answer": "ambiguous",
+   "wrong": [
+    "coherent",
+    "thorough",
+    "diligent"
+   ]
+  },
+  {
+   "prompt": "Which word means “no longer used”?",
+   "answer": "obsolete",
+   "wrong": [
+    "resilient",
+    "compelling",
+    "comprehensive"
+   ]
+  }
+ ],
+ "sources": [
+  {
+   "title": "Cambridge Dictionary",
+   "url": "https://dictionary.cambridge.org/"
+  },
+  {
+   "title": "Wiktionary",
+   "url": "https://en.wiktionary.org/"
+  }
+ ]
+}

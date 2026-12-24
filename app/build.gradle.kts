@@ -56,7 +56,6 @@ android {
     buildFeatures { compose = true; buildConfig = true }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     sourceSets.getByName("main").assets.directories.add("$projectDir/schemas")
-    androidResources { noCompress += "db" }
     testOptions { unitTests.isIncludeAndroidResources = true }
     lint { abortOnError = true; checkReleaseBuilds = false }
 }
@@ -97,5 +96,6 @@ tasks.withType<Test>().configureEach {
     systemProperty("robolectric.graphicsMode", "NATIVE")
     systemProperty("robolectric.pixelCopyRenderMode", "hardware")
     systemProperty("screenshots", System.getenv("LIFEMINO_SCREENSHOTS") ?: "")
-    maxHeapSize = "3g"
+    maxHeapSize = "2g"
+    maxParallelForks = 3
 }

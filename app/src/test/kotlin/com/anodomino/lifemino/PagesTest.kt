@@ -1,0 +1,60 @@
+package com.anodomino.lifemino
+
+import android.graphics.Bitmap
+import androidx.activity.compose.setContent
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.test.core.app.ApplicationProvider
+import com.anodomino.lifemino.data.*
+import java.io.File
+import kotlinx.coroutines.runBlocking
+import org.junit.*
+import org.junit.runner.RunWith
+import org.robolectric.ParameterizedRobolectricTestRunner
+import org.robolectric.annotation.Config
+
+/** Opens every page with sample data at the size of a Pixel 7. With LIFEMINO_SCREENSHOTS it also takes pictures. */
+abstract class Pages(private val route: String) {
+    @get:Rule val rule = createAndroidComposeRule<MainActivity>()
+    private val app get() = ApplicationProvider.getApplicationContext<App>()
+
+    protected fun open(theme: String) {
+        runBlocking {
+            SampleData.fill(app.core.db)
+            app.core.settings.set("theme", theme); app.core.settings.set("reflect", "1")
+            Packs.first(app).let { app.core.store.install(it) }
+        }
+        rule.waitUntil(10_000) { app.core.settings.values.value?.onboarded == true }
+        rule.runOnUiThread { rule.activity.asked.value = route }
+        rule.waitForIdle()
+        Thread.sleep(700)
+        rule.waitForIdle()
+        rule.onAllNodes(isHeading()).onFirst().assertExists()
+        val folder = System.getProperty("screenshots").orEmpty()
+        if (folder.isNotEmpty()) File(folder, "$theme-${route.replace('/', '_')}.png").apply { parentFile!!.mkdirs() }.outputStream().use {
+            rule.onAllNodes(isRoot()).onFirst().captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, it)
+        }
+    }
+
+    companion object {
+        val all = listOf("today", "plan", "task/new", "task/t2", "activity/a2", "goal/g1", "goal-edit/g1", "diary", "write", "write/d1", "entry/d1", "look-back",
+            "money", "transactions", "transaction/x3", "transaction/opening", "repeating", "repeating/r1", "budgets", "savings", "saving/s1", "investments", "investment/i1", "growth", "loans", "loan/l1", "loan-edit/l2",
+            "more", "learn", "subject/sub1", "note/n1", "note-edit/n1", "cards", "card-list", "card/k1", "quiz/q1", "quiz-edit/q1", "packs",
+            "films", "film-search", "film/Q172241", "film-own", "film-settings", "reflect", "practice/pr1", "reflection/re1", "settings", "backup", "widgets", "privacy", "about", "task/gone")
+        fun part(n: Int) = all.filterIndexed { i, _ -> i % 3 == n }
+    }
+}
+private object Packs { fun first(app: App) = com.anodomino.lifemino.ui.Packs.all(app).first { it.id == "finance" } }
+
+private const val PIXEL7 = "w411dp-h890dp-420dpi"
+
+@RunWith(ParameterizedRobolectricTestRunner::class) @Config(sdk = [36], qualifiers = PIXEL7)
+class PagesTestA(route: String) : Pages(route) { @Test fun light() = open("light"); companion object { @JvmStatic @ParameterizedRobolectricTestRunner.Parameters(name = "{0}") fun routes() = part(0) } }
+@RunWith(ParameterizedRobolectricTestRunner::class) @Config(sdk = [36], qualifiers = PIXEL7)
+class PagesTestB(route: String) : Pages(route) { @Test fun light() = open("light"); companion object { @JvmStatic @ParameterizedRobolectricTestRunner.Parameters(name = "{0}") fun routes() = part(1) } }
+@RunWith(ParameterizedRobolectricTestRunner::class) @Config(sdk = [36], qualifiers = PIXEL7)
+class PagesTestC(route: String) : Pages(route) { @Test fun light() = open("light"); companion object { @JvmStatic @ParameterizedRobolectricTestRunner.Parameters(name = "{0}") fun routes() = part(2) } }
+@RunWith(ParameterizedRobolectricTestRunner::class) @Config(sdk = [36], qualifiers = PIXEL7)
+class PagesDarkTest(route: String) : Pages(route) { @Test fun dark() = open("dark"); companion object { @JvmStatic @ParameterizedRobolectricTestRunner.Parameters(name = "{0}") fun routes() = listOf("today", "plan", "diary", "money", "learn", "films", "reflect", "settings", "write") } }

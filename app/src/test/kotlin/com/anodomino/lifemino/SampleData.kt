@@ -6,7 +6,7 @@ import java.time.*
 
 /** Invented data that fills every table. */
 object SampleData {
-    val today: LocalDate = LocalDate.of(2026, 12, 24)
+    val today: LocalDate = LocalDate.now()
     private val zone = ZoneId.systemDefault()
     fun at(day: LocalDate, hour: Int, minute: Int = 0): Instant = day.atTime(hour, minute).atZone(zone).toInstant()
     private fun n(text: String) = BigDecimal(text)

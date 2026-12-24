@@ -1,0 +1,252 @@
+{
+ "id": "finance",
+ "title": "Personal finance and investing",
+ "summary": "Budgeting, saving, debt and the basics of investing.",
+ "symbol": "chart.line.uptrend.xyaxis",
+ "lessons": [
+  {
+   "title": "Where your money goes",
+   "text": "A budget is a plan for your money before you spend it. Start with what comes in, take away what you must pay, and decide on purpose what happens to the rest.\n\nPay yourself first: move savings out on the day the income arrives, not at the end of the month, when little is left.\n\nOne simple starting point is 50/30/20: about half for needs, 30% for wants and 20% for saving and paying off debt. It is a rule of thumb, not a law. If rent takes more, change the shares and keep the habit."
+  },
+  {
+   "title": "The emergency fund",
+   "text": "An emergency fund pays for surprises, such as illness, a repair or a lost job, so that they do not become debt. A common goal is three to six months of essential costs. If that sounds far away, begin with one month.\n\nKeep it where you can reach it quickly and where its value does not swing. It is protection, not an investment."
+  },
+  {
+   "title": "How compounding works",
+   "text": "With simple interest, only the original amount earns. With compound interest, earlier interest earns too.\n\n100,000 at 10% a year becomes 110,000 after one year and 121,000 after two: the extra 1,000 is interest on interest.\n\nThe rule of 72 gives a quick estimate: divide 72 by the yearly percentage to see roughly how many years doubling takes. At 8% that is about nine years. Compounding works against you just as strongly when you owe money."
+  },
+  {
+   "title": "Risk, return and spreading",
+   "text": "Investments that can earn more can usually also lose more. A promise of high returns without risk is a classic sign of fraud.\n\nDiversification means not depending on one thing. If you own shares of one company and it fails, you lose everything; a fund with hundreds of companies barely notices.\n\nTime matters as well. Money you need next year should not be in shares, because prices can be low exactly when you must sell. This pack explains ideas. It is not advice for your personal situation."
+  }
+ ],
+ "cards": [
+  {
+   "front": "What is a budget?",
+   "back": "A plan for how you will use your income before you spend it."
+  },
+  {
+   "front": "What does “pay yourself first” mean?",
+   "back": "Set savings aside as soon as income arrives, before other spending."
+  },
+  {
+   "front": "What is the 50/30/20 rule?",
+   "back": "A rule of thumb: about 50% needs, 30% wants, 20% saving and paying off debt."
+  },
+  {
+   "front": "What is an emergency fund for?",
+   "back": "Unexpected essential costs, such as illness, repairs or losing a job."
+  },
+  {
+   "front": "How big is a common emergency fund goal?",
+   "back": "Three to six months of essential costs."
+  },
+  {
+   "front": "Net worth = ?",
+   "back": "What you own minus what you owe."
+  },
+  {
+   "front": "Asset or liability: a loan you must repay?",
+   "back": "A liability."
+  },
+  {
+   "front": "What is the difference between simple and compound interest?",
+   "back": "Simple interest is earned on the original amount only. Compound interest is also earned on earlier interest."
+  },
+  {
+   "front": "100,000 at 10% a year, compounded yearly, for 2 years = ?",
+   "back": "121,000"
+  },
+  {
+   "front": "What does the rule of 72 estimate?",
+   "back": "The years needed to double money: 72 divided by the yearly percentage."
+  },
+  {
+   "front": "At 6% a year, about how long until money doubles?",
+   "back": "About 12 years (72 ÷ 6)."
+  },
+  {
+   "front": "What is inflation?",
+   "back": "A general rise in prices, so the same money buys less over time."
+  },
+  {
+   "front": "Your savings earn 5% and prices rise 7%. What happens to your buying power?",
+   "back": "It falls by roughly 2% a year."
+  },
+  {
+   "front": "What is a share (stock)?",
+   "back": "Part ownership of a company."
+  },
+  {
+   "front": "What is a bond?",
+   "back": "A loan you give to a government or company, which normally pays interest and is repaid on a set date."
+  },
+  {
+   "front": "What is a dividend?",
+   "back": "A part of a company’s profit paid to its shareholders."
+  },
+  {
+   "front": "What is diversification?",
+   "back": "Spreading money over many investments so that one failure hurts less."
+  },
+  {
+   "front": "What is an index fund?",
+   "back": "A fund that copies a market index instead of trying to pick winners."
+  },
+  {
+   "front": "Why do fund fees matter so much?",
+   "back": "They are taken every year, so over decades they compound against you."
+  },
+  {
+   "front": "What is liquidity?",
+   "back": "How quickly something can be turned into cash without losing much value."
+  },
+  {
+   "front": "What does it mean to buy on margin or with borrowed money?",
+   "back": "Investing with a loan. It makes gains bigger and losses bigger, and you still owe the loan."
+  },
+  {
+   "front": "What is a warning sign in “guaranteed 20% a month, no risk”?",
+   "back": "High returns without risk do not exist. Such offers are typical of fraud."
+  },
+  {
+   "front": "What is a Ponzi scheme?",
+   "back": "A fraud that pays earlier investors with money from new ones, not from real profit."
+  },
+  {
+   "front": "Debt avalanche: which debt do you pay off first?",
+   "back": "The one with the highest interest rate. It costs the least overall."
+  },
+  {
+   "front": "Debt snowball: which debt do you pay off first?",
+   "back": "The smallest one. Quick wins help you keep going."
+  },
+  {
+   "front": "What is collateral?",
+   "back": "Something of value a lender can take if a loan is not repaid."
+  },
+  {
+   "front": "What is opportunity cost?",
+   "back": "What you give up by choosing one option instead of the next best one."
+  },
+  {
+   "front": "What is investing the same amount regularly called?",
+   "back": "Dollar-cost averaging. You buy more when prices are low and less when they are high."
+  },
+  {
+   "front": "Why should money needed next year not be in shares?",
+   "back": "Prices can be low exactly when you have to sell."
+  },
+  {
+   "front": "What is insurance?",
+   "back": "Paying a small known cost to avoid a large unknown one."
+  }
+ ],
+ "quiz": [
+  {
+   "prompt": "You own things worth 5 million and owe 2 million. What is your net worth?",
+   "answer": "3 million",
+   "wrong": [
+    "7 million",
+    "5 million",
+    "2 million"
+   ]
+  },
+  {
+   "prompt": "Which is the best place for an emergency fund?",
+   "answer": "Somewhere safe that you can reach quickly",
+   "wrong": [
+    "Shares of one company",
+    "A loan to a friend",
+    "Land you would have to sell"
+   ]
+  },
+  {
+   "prompt": "At 9% a year, about how many years does doubling take?",
+   "answer": "8",
+   "wrong": [
+    "4",
+    "18",
+    "72"
+   ]
+  },
+  {
+   "prompt": "Which costs the least interest overall when paying off several debts?",
+   "answer": "Highest interest rate first",
+   "wrong": [
+    "Smallest debt first",
+    "Newest debt first",
+    "Equal payments to all"
+   ]
+  },
+  {
+   "prompt": "Prices rise 6% and your savings earn 6%. Your buying power…",
+   "answer": "stays about the same",
+   "wrong": [
+    "grows by 12%",
+    "falls by 6%",
+    "doubles"
+   ]
+  },
+  {
+   "prompt": "What does owning a bond make you?",
+   "answer": "A lender",
+   "wrong": [
+    "A part owner",
+    "An employee",
+    "A borrower"
+   ]
+  },
+  {
+   "prompt": "Which offer is most likely a fraud?",
+   "answer": "Guaranteed high profit with no risk",
+   "wrong": [
+    "A bond that pays a fixed interest",
+    "A fund that shows its fees",
+    "A share whose price goes up and down"
+   ]
+  },
+  {
+   "prompt": "50,000 at 10% simple interest for 3 years earns how much interest?",
+   "answer": "15,000",
+   "wrong": [
+    "5,000",
+    "16,550",
+    "50,000"
+   ]
+  },
+  {
+   "prompt": "What reduces the risk that one company’s failure ruins you?",
+   "answer": "Diversification",
+   "wrong": [
+    "Leverage",
+    "Inflation",
+    "Liquidity"
+   ]
+  },
+  {
+   "prompt": "Which happens first when you “pay yourself first”?",
+   "answer": "Saving",
+   "wrong": [
+    "Eating out",
+    "Paying for entertainment",
+    "Buying on credit"
+   ]
+  }
+ ],
+ "sources": [
+  {
+   "title": "Investor.gov: Introduction to investing (US SEC)",
+   "url": "https://www.investor.gov/introduction-investing"
+  },
+  {
+   "title": "Wikipedia: Compound interest",
+   "url": "https://en.wikipedia.org/wiki/Compound_interest"
+  },
+  {
+   "title": "Wikipedia: Diversification (finance)",
+   "url": "https://en.wikipedia.org/wiki/Diversification_(finance)"
+  }
+ ]
+}
