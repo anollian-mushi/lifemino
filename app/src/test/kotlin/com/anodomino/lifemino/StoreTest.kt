@@ -147,6 +147,10 @@ class StoreTest {
         assertTrue(list.search("godfath").any { it.title == "The Godfather" })
         assertTrue(list.search("x").isEmpty()); list.search("\"* OR) -NEAR")
         assertEquals("Q172241", list.byTmdb(278)!!.id)
+        assertTrue(list.search("darabont").any { it.id == "Q172241" })
+        assertTrue(list.byPerson("Frank Darabont").all { "Frank Darabont" in it.directors + it.actors })
+        assertTrue(list.genres().size > 20 && "comedy" in list.genres())
+        assertTrue(list.browse("comedy", 1990).all { "comedy" in it.genres.split("|") && it.year in 1990..1999 })
         assertNull(list.film("Q999999999999"))
         assertTrue(list.browse(decade = 1990).all { it.year in 1990..1999 })
     }

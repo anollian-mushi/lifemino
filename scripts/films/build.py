@@ -71,6 +71,8 @@ CREATE TABLE genre (name TEXT PRIMARY KEY, films INTEGER NOT NULL);
 CREATE VIRTUAL TABLE film_text USING fts4(content="", title, people);""")
 stats = defaultdict(int)
 for film, links, date, tmdb, minutes in rows("films"):
+    # The app is for everybody.
+    if any("porn" in g for g in genres[film]): stats["left out"] += 1; continue
     if film not in title: stats["without a title"] += 1; continue
     year = int(date[:4]) if re.match(r"\d{4}-", date) else None
     if year is not None and not 1870 <= year <= 2100: year = None
@@ -86,7 +88,7 @@ for film, links, date, tmdb, minutes in rows("films"):
                int(tmdb) if tmdb.isdigit() else None, int(links)))
     db.execute("INSERT INTO film_text (docid, title, people) VALUES (?,?,?)", (number, words(title[film] + " " + (first or "")), words(" ".join(who + actors))))
     for name, value in (("films", 1), ("year", year), ("minutes", length), ("genres", kinds), ("director", who), ("cast", actors), ("tmdb", tmdb)): stats[name] += bool(value)
-db.executemany("INSERT INTO genre VALUES (?,?)", [(n, c) for n, c in count.items() if c >= 30])
+db.executemany("INSERT INTO genre VALUES (?,?)", [(n, c) for n, c in count.items() if c >= 30 and n not in ("erotic", "sexploitation")])
 db.execute("INSERT INTO film_text(film_text) VALUES('optimize')")
 db.execute("CREATE INDEX film_tmdb ON film(tmdb)"); db.execute("CREATE INDEX film_fame ON film(fame)")
 db.commit(); db.execute("VACUUM"); db.close()

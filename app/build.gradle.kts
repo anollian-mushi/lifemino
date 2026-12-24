@@ -77,6 +77,8 @@ dependencies {
     implementation(libs.documentfile)
     implementation(libs.glance.appwidget)
     implementation(libs.glance.material3)
+    // Glance updates the widgets with it. Named here to have the current version.
+    implementation(libs.work.runtime)
     implementation(libs.room.runtime)
     implementation(libs.sqlite.framework)
     ksp(libs.room.compiler)

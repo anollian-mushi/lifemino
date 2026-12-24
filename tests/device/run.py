@@ -19,6 +19,8 @@ def step(name):
                 shot(f"FAILED-{work.__name__}"); open(f"out/FAILED-{work.__name__}.txt", "w").write("\n".join(map(repr, screen())))
             except Exception: pass
             shell("input keyevent 3"); time.sleep(1)
+            if work.__name__ in ("install", "welcome"):
+                print(results[-1], shell("logcat -b crash -d")[:3000]); open("out/summary.txt", "w").write(f"FAILED {name} {results[-1][2]}"); open("out/crash.txt", "w").write(shell("logcat -b crash -d")); sys.exit(1)
         print(f"{results[-1][1]:7}{time.time() - start:5.0f}s  {name}  {results[-1][2]}", flush=True)
         return work
     return wrap
