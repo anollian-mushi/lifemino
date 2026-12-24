@@ -13,7 +13,7 @@ one place, on the phone, without an account. (D)
 | **0.1, first installable** | Today page; tasks, planner and goals; diary with text, photos, mood and lock; both backups |
 | 0.2 | Money: transactions, budgets, savings, investments, lent and borrowed. Diary: voice, video, place, weekly look back, widgets |
 | 0.3 | Learning: notes, flashcards, quizzes, packs |
-| 0.4 | Films, from a list inside the app |
+| 0.4 | Films, from a list inside the app; optional TMDB link for users with their own key |
 | 0.5 | Reflection and prayer, optional and off at first |
 | 1.0 | Public release |
 
@@ -101,10 +101,37 @@ are UTC milliseconds, amounts are decimal text with a currency code.
 
 ### Films (0.4)
 
-Wikidata only, CC0 (D). About 129,000 films have three or more Wikipedia links; the final cut depends on
+Wikidata, CC0, is the source for everybody, without a key or account (D). About 129,000 films have three or more Wikipedia links; the final cut depends on
 the size of the file, which has not been measured. Search ignores accents and always shows the year.
 Missing directors are left blank or shown in another language, never guessed. No posters: title cards
 drawn by the app, or the user's own picture.
+
+#### Optional: the user's own TMDB key (D, passed on by the AnoLife session)
+
+Someone with a key for The Movie Database can enter it in the film settings and then also gets posters,
+plots, trending and coming films. Everything else works without it.
+
+- The key is checked when saved, encrypted with Android's Keystore, sent only to TMDB, and never put in
+  backups or logs. No key is built into the app.
+- Watchlist, ratings and reviews are the user's own and stay when the key is removed.
+- TMDB's data is kept apart from the user's and deleted after 170 days; the limit is six months.
+  Backups contain only TMDB's film number.
+- TMDB's logo and notice appear under "Credits", less prominent than Lifemino's own.
+- Wikidata links the two sources: on 24 December 2026, 122,304 of the 129,001 films with three or
+  more Wikipedia links (95%) had a TMDB number. The others are searched by title and year.
+- It is a separate part that can be left out of a release with one switch.
+
+**Risk.** TMDB's [terms](https://www.themoviedb.org/api-terms-of-use) forbid commercial use without a
+written agreement, and TMDB alone decides what is commercial. Its [FAQ](https://developer.themoviedb.org/docs/faq)
+calls a project commercial if its primary purpose is to create revenue for the owner. While
+Lifemino is free, without ads or anything for sale, including the link seems reasonable, but that is
+our reading and not TMDB's answer. A user bringing the key does not clearly change the rule.
+
+- **Ask TMDB before Lifemino earns money in any way**, and leave the link out until it agrees. Asking
+  before the public release is safer.
+- It is never a paid feature and never used to advertise one.
+- TMDB also forbids use in connection with AI applications. Adding AI to Lifemino would mean checking
+  this first.
 
 ## 5. Backups
 
@@ -173,7 +200,7 @@ Read on Google's own pages on 24 December 2026:
 | [Financial features](https://support.google.com/googleplay/android-developer/answer/13849271) | Every app fills in this form, even without such features | Describe a private notebook that moves no money |
 | [Loans](https://support.google.com/googleplay/android-developer/answer/9876821) | The rules are for apps that lend or arrange loans. Recording one's own loans is not mentioned | Call it "Lent and borrowed"; keep loan wording out of the store page |
 | [Health](https://support.google.com/googleplay/android-developer/answer/14738291) | Every app fills in this form. Stress management and mental health count as health features | Mood stays a simple diary label: no scores, advice or health claims |
-| [Data safety](https://support.google.com/googleplay/android-developer/answer/10787469) | Always required. Data handled only on the phone need not be declared as collected | "No data collected", as long as this stays true |
+| [Data safety](https://support.google.com/googleplay/android-developer/answer/10787469) | Always required. Data handled only on the phone need not be declared as collected | "No data collected" for 0.1. Check again when the TMDB link sends searches to TMDB |
 | [Privacy policy](https://support.google.com/googleplay/android-developer/answer/10144311) | Always required, in Play Console and inside the app | Needs a public web page |
 | [Photos](https://support.google.com/googleplay/android-developer/answer/14115180) | Broad photo access only for apps that need it | Use the photo picker |
 
@@ -206,7 +233,7 @@ Before 1.0, a proper trademark search for "Lifemino" is needed. A quick search i
 
 Free at first (D). A free app can never become a paid one, so any charge must be for extras inside it.
 Proposed: a one-time "Lifemino Plus" for new extras only, never for something that was free, and no
-ads. Accounts that earn money show their full address on Google Play; consider this before charging.
+ads. TMDB must be asked first (section 4). Accounts that earn money show their full address on Google Play; consider this before charging.
 
 ## 9. Content from AnoLife
 
@@ -216,7 +243,8 @@ ads. Accounts that earn money show their full address on Google Play; consider t
 | Catholic faith pack | Written for AnoLife | Only inside the optional section, if at all |
 | Quotes | Public-domain texts | Use; confirm that this holds outside the United States |
 | Trivia, Wikipedia | CC BY-SA: allowed with credit and the same licence | Later; needs internet |
-| TMDB, Open-Meteo | Non-commercial only | Not used |
+| TMDB | Non-commercial only | Only with the user's own key, see section 4 |
+| Open-Meteo | Non-commercial only | Not used |
 
 ## 10. Open questions
 
