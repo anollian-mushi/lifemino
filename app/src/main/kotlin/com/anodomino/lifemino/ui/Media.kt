@@ -49,7 +49,7 @@ fun Picture(media: Media, modifier: Modifier = Modifier, scale: ContentScale = C
     Box(modifier.clip(MaterialTheme.shapes.medium).background(MaterialTheme.colorScheme.surfaceVariant), Alignment.Center) {
         if (file.exists()) {
             AsyncImage(file, media.description.ifEmpty { if (media.type == Media.VIDEO) "Video" else "Photo" }, Modifier.fillMaxSize(), contentScale = scale)
-            if (media.type == Media.VIDEO) Icon(Icons.Rounded.PlayCircle, null, Modifier.size(40.dp), tint = Color.White)
+            if (media.type == Media.VIDEO) Surface(shape = CircleShape, color = Navy, contentColor = Color.White) { Icon(Icons.Rounded.PlayArrow, null, Modifier.padding(6.dp).size(28.dp)) }
         } else Column(Modifier.padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Icon(Icons.Rounded.CloudOff, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
             Text("Not restored yet", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)

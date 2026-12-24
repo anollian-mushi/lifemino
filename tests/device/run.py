@@ -82,7 +82,7 @@ def reminder():
 
 @step("Planner and goals")
 def planner():
-    launch("activity/2026-12-24"); fill("What are you planning?", "Choir practice"); scroll_tap("10 min before"); allow(); tap("Save", exact=True); see("Choir practice")
+    launch("activity/2026-12-24"); fill("What are you planning?", "Choir practice"); scroll_tap("10 min before"); allow(); tap("Save", exact=True); time.sleep(1)
     launch("plan"); tap("Day", exact=True); see("Choir practice"); shot("16-day")
     launch("goal-edit/new"); fill("What would you like to reach?", "Learn to swim"); tap("Save", exact=True); see("Steps")
     for text in ("Find a pool", "First lesson"): fill("Next step", text); tap("Add step"); see(text)
@@ -228,7 +228,7 @@ def widgets():
         launch("widgets"); tap(name, exact=True); time.sleep(2)
         if name == "Today": shot("93-pin")
         tap(lambda n: n.text.lower() in ("add to home screen", "add automatically", "add"), 10); time.sleep(1.5)
-    shell("input keyevent 3"); time.sleep(4); shot("94-home"); wanted = {"today": lambda n: "Nothing is due" in n.text or "Choir practice" in n.text, "diary": lambda n: n.text == "Tap to write", "quote": lambda n: (n.text + n.desc).startswith("“")}
+    shell("input keyevent 3"); time.sleep(4); shot("94-home"); wanted = {"today": lambda n: "Nothing is due" in n.text + n.desc or "Choir practice" in n.text, "diary": lambda n: n.text == "Tap to write", "quote": lambda n: (n.text + n.desc).startswith("“")}
     for page in range(4):
         if page: shell("input swipe 150 1500 950 1500 200" if page < 3 else "input swipe 950 1500 150 1500 200"); time.sleep(2); shot(f"95-home-{page}")
         nodes = screen(); wanted = {name: test for name, test in wanted.items() if not any(test(n) for n in nodes)}

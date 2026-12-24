@@ -61,7 +61,7 @@ class TodayWidget : Widget() {
                 Title(today.format(DateTimeFormatter.ofPattern("EEEE, d MMMM")))
                 val rows = ((LocalSize.current.height.value - 60) / 22).toInt().coerceIn(1, 12)
                 val lines = plans.map { "${it.startAt.local().toLocalTime().short()}  ${it.title}" } + tasks.map { "○  ${it.title}" }
-                if (lines.isEmpty()) Small("Nothing is due today", 2)
+                if (lines.isEmpty()) Big(context, "Nothing is due today", 76)
                 lines.take(if (lines.size > rows) rows - 1 else rows).forEach { Box(GlanceModifier.padding(vertical = 2.dp)) { Body(it, if (lines.size <= 2) 2 else 1, if (lines.size <= 3) 17.sp else 14.sp) } }
                 if (lines.size > rows) Small("${lines.size - rows + 1} more")
             }
