@@ -89,6 +89,7 @@ dependencies {
     testImplementation(libs.compose.test)
     testImplementation(libs.robolectric)
     testImplementation(libs.junit)
+    testImplementation("androidx.test:core:1.7.0")
 }
 
 tasks.withType<Test>().configureEach {
