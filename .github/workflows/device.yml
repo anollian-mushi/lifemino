@@ -1,12 +1,12 @@
 name: Pixel 7 test
 
 # Installs the real, shrunk release build on an emulated Pixel 7 and uses it like a person would.
-# It starts only on demand, because the free GitHub minutes are limited:
-# push the version to test to the branch claude/device-test, or use Actions > Run workflow.
+# To keep the number of runs small,
+# it runs when main changes, or by hand with Actions > Run workflow.
 on:
   workflow_dispatch:
   push:
-    branches: [claude/device-test]
+    branches: [main]
 
 permissions:
   contents: read
