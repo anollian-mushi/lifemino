@@ -1,6 +1,6 @@
 name: setup.sh and setup.bat
 
-# Builds with the owner's scripts on a real Mac and on Windows, with a key made only for this test.
+# Builds with the owner's scripts on Linux and Windows, with a key made only for this test.
 on:
   workflow_dispatch:
   push:
@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     env:
@@ -34,7 +34,7 @@ jobs:
           if [ "$RUNNER_OS" = Windows ]; then cmd //c "setup.bat --apk" > refused.txt 2>&1 && exit 1; else ./setup.sh --apk > refused.txt 2>&1 && exit 1; fi
           cat refused.txt; grep "not the key" refused.txt; rm refused.txt
       - name: setup.sh
-        if: runner.os == 'macOS'
+        if: runner.os == 'Linux'
         run: ./setup.sh --both --test-key
       - name: setup.bat
         if: runner.os == 'Windows'
