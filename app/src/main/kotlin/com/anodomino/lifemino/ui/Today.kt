@@ -47,7 +47,7 @@ fun TodayPage() {
         val plans = activities.filter { Planner.occurs(it.startAt, it.endAt, today, zone) }
 
         item("head") {
-            Surface(shape = MaterialTheme.shapes.extraLarge, color = Navy, contentColor = Color.White) {
+            Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.hero, contentColor = Color.White) {
                 Row(Modifier.fillMaxWidth().padding(18.dp), Arrangement.spacedBy(18.dp), Alignment.CenterVertically) {
                     DateTile(today, highlighted = true, large = true)
                     Column(Modifier.weight(1f)) {

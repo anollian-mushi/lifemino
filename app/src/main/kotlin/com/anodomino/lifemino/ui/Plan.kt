@@ -51,7 +51,7 @@ fun ActivityRow(activity: Activity) {
     val actions = LocalActions.current
     Row(Modifier.fillMaxWidth().clickable { nav.go("activity/${activity.id}") }.padding(16.dp, 6.dp, 4.dp, 6.dp).height(IntrinsicSize.Min), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
         val start = activity.startAt.local(); val end = activity.endAt.local()
-        Column(Modifier.widthIn(min = 58.dp)) { Text(start.toLocalTime().short(), style = MaterialTheme.typography.titleSmall); Quiet(end.toLocalTime().short()) }
+        Column(Modifier.widthIn(min = 68.dp)) { Text(start.toLocalTime().short(), style = MaterialTheme.typography.titleSmall); Quiet(end.toLocalTime().short()) }
         Box(Modifier.width(4.dp).fillMaxHeight().clip(CircleShapeSmall).background(if (activity.completedAt != null) Orange else MaterialTheme.colorScheme.primary))
         Column(Modifier.weight(1f)) {
             Text(activity.title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -169,9 +169,9 @@ fun rememberCategories(): List<String> {
 }
 
 @Composable
-fun RecurrenceInput(rule: Recurrence?, onChange: (Recurrence?) -> Unit) = Column {
+fun RecurrenceInput(rule: Recurrence?, always: Boolean = false, onChange: (Recurrence?) -> Unit) = Column {
     Text("Repeat", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    Choices(listOf(null) + Recurrence.Frequency.entries, rule?.frequency, { it?.let { f -> f.unit.replaceFirstChar { c -> c.uppercase() } } ?: "Never" }) { onChange(it?.let { f -> Recurrence(f, rule?.interval ?: 1) }) }
+    Choices((if (always) emptyList() else listOf(null)) + Recurrence.Frequency.entries, rule?.frequency, { it?.let { f -> f.unit.replaceFirstChar { c -> c.uppercase() } } ?: "Never" }) { onChange(it?.let { f -> Recurrence(f, rule?.interval ?: 1) }) }
     if (rule != null) Row(verticalAlignment = Alignment.CenterVertically) {
         IconButton({ onChange(rule.copy(interval = rule.interval - 1)) }, enabled = rule.interval > 1) { Icon(Icons.Rounded.Remove, "Less often") }
         Text(rule.copy(anchorDay = null).title, style = MaterialTheme.typography.bodyLarge)

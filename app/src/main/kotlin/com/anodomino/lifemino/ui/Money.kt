@@ -24,8 +24,8 @@ import java.time.*
 import java.time.format.DateTimeFormatter
 
 @Composable
-fun Figure(label: String, amount: BigDecimal, currency: String, modifier: Modifier = Modifier, color: Color = Color.Unspecified) = Column(modifier) {
-    Quiet(label); Text(Amounts.show(amount, currency), style = MaterialTheme.typography.titleMedium, color = color)
+fun Figure(label: String, amount: BigDecimal, currency: String, modifier: Modifier = Modifier, color: Color = Color.Unspecified, bare: Boolean = false) = Column(modifier) {
+    Quiet(label); Text(Amounts.show(amount, currency).let { if (bare) it.replace("$currency ", "") else it }, style = MaterialTheme.typography.titleMedium, color = color)
 }
 
 private val expenseIdeas = listOf("Food", "Transport", "Rent", "Home", "Health", "Phone and internet", "Clothes", "Family", "Fun", "Education", "Gifts")
@@ -83,7 +83,7 @@ fun MoneyPage() {
         val position = MoneyPosition(entries, currency, setAside, investments.filter { it.currency == currency }.map { Holding(it.cost, it.value, it.returns, it.paidFromBalance) }, loans.filter { it.currency == currency }.map { it.status(repayments, today) })
         if (used.size > 1) item("currencies") { Choices(used, currency, { it }) { chosen = it } }
         item("position") {
-            Surface(shape = MaterialTheme.shapes.extraLarge, color = Navy, contentColor = Color.White) {
+            Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.hero, contentColor = Color.White) {
                 Column(Modifier.fillMaxWidth().padding(20.dp)) {
                     Text("Balance", style = MaterialTheme.typography.bodyMedium, color = Color(0xFFCFCBEF))
                     Text(Amounts.show(position.balance, currency), style = MaterialTheme.typography.displaySmall)
@@ -107,7 +107,7 @@ fun MoneyPage() {
                     IconButton({ month = month.plusMonths(1) }, enabled = month < today.withDayOfMonth(1)) { Icon(Icons.Rounded.ChevronRight, "Month after") }
                 }
                 Tile {
-                    Row { Figure("In", report.income, currency, Modifier.weight(1f), MaterialTheme.colorScheme.incoming); Figure("Out", report.expenses, currency, Modifier.weight(1f)); Figure("Left", report.balance, currency, Modifier.weight(1f)) }
+                    Row { Figure("In", report.income, currency, Modifier.weight(1f), MaterialTheme.colorScheme.incoming, bare = true); Figure("Out", report.expenses, currency, Modifier.weight(1f), bare = true); Figure("Left", report.balance, currency, Modifier.weight(1f), bare = true) }
                     if (report.byCategory.isNotEmpty()) HorizontalDivider(Modifier.padding(vertical = 14.dp), color = MaterialTheme.colorScheme.outlineVariant)
                     report.byCategory.take(6).forEachIndexed { i, (category, amount) ->
                         val budget = budgets.firstOrNull { it.currency == currency && it.category.equals(category, true) }
@@ -223,7 +223,7 @@ fun RepeatingEditPage(id: String) = Loaded(id, load = { core ->
         AmountInput(amount, { amount = it }, currency, { currency = it })
         CategoryInput(category, { category = it }, rememberMoneyCategories(kind), "What is it for?")
         DayInput("Next on", next, required = true) { next = it!! }
-        RecurrenceInput(Recurrence.parse(rule)) { if (it != null) rule = it.stored }
+        RecurrenceInput(Recurrence.parse(rule), always = true) { if (it != null) rule = it.stored }
         Toggle("Remind me the day before", null, remind) { remind = it; if (it) ask() }
     }
 }
@@ -360,7 +360,7 @@ fun InvestmentPage(id: String) = Loaded(id, load = { core ->
 @Composable
 fun GrowthPage() {
     val currency = LocalSettings.current.currency
-    var initial by rememberSaveable { mutableStateOf("0") }; var monthly by rememberSaveable { mutableStateOf("50") }; var years by rememberSaveable { mutableFloatStateOf(10f) }; var rate by rememberSaveable { mutableStateOf("5") }; var inflation by rememberSaveable { mutableStateOf("3") }
+    var initial by rememberSaveable { mutableStateOf("0") }; var monthly by rememberSaveable { mutableStateOf("100") }; var years by rememberSaveable { mutableFloatStateOf(10f) }; var rate by rememberSaveable { mutableStateOf("5") }; var inflation by rememberSaveable { mutableStateOf("3") }
     Page("What if…?") {
         item { Quiet("This is only arithmetic with the numbers you choose. It is not advice, and nobody can promise a return.") }
         item { Column(verticalArrangement = Arrangement.spacedBy(10.dp)) { AmountInput(initial, { initial = it }, currency, null, "At the start"); AmountInput(monthly, { monthly = it }, currency, null, "Every month")

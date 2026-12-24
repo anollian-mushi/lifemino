@@ -162,7 +162,7 @@ fun DiaryEntryPage(id: String) = DiaryGate {
     var showing by remember { mutableStateOf<Media?>(null) }
     Page(entry?.day?.short() ?: "Diary", actions = { if (entry != null) IconButton({ nav.go("write/$id") }) { Icon(Icons.Rounded.Edit, "Edit") } }) {
         if (entry == null) { item { Empty(Icons.Rounded.SearchOff, "This entry is no longer here", "It may have been deleted.") }; return@Page }
-        item { Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) { DateTile(entry.day, large = true); Column { Text(entry.day.format(DateTimeFormatter.ofPattern("EEEE, yyyy")), style = MaterialTheme.typography.titleMedium); EntryFacts(entry) } } }
+        item { Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) { DateTile(entry.day, large = true); Column { Text(entry.day.format(DateTimeFormatter.ofPattern(if (entry.day.year == LocalDate.now().year) "EEEE" else "EEEE, yyyy")), style = MaterialTheme.typography.titleMedium); EntryFacts(entry) } } }
         if (entry.question != null) item { Text(entry.question, Modifier.padding(top = 8.dp), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.tertiary) }
         if (entry.text.isNotEmpty()) item { Text(entry.text, style = MaterialTheme.typography.bodyLarge.copy(fontSize = androidx.compose.ui.unit.TextUnit(18f, androidx.compose.ui.unit.TextUnitType.Sp), lineHeight = androidx.compose.ui.unit.TextUnit(28f, androidx.compose.ui.unit.TextUnitType.Sp))) }
         items(media.filter { it.type == Media.AUDIO }, { it.id }) { VoicePlayer(it) }

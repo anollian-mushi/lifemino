@@ -171,7 +171,7 @@ fun ReflectPage() {
     val practices = remember { core.db.reflect().practices() }.seen(); val days = remember { core.db.reflect().days() }.seen(); val list = remember { core.db.reflect().reflections() }.seen(); var kind by rememberSaveable { mutableStateOf("gratitude") }
     Page("Reflect", add = { nav.go("reflection/new-$kind") }, addText = "Write") {
         if (practices == null || days == null || list == null) return@Page
-        item { val q = Quote.ofTheDay(if (s.scripture) Quote.scripture else Quote.everyday, today); Tile(color = Navy) { CompositionLocalProvider(LocalContentColor provides androidx.compose.ui.graphics.Color.White) { Text("“${q.text}”", style = MaterialTheme.typography.titleLarge); Text(q.source, Modifier.padding(top = 8.dp), color = androidx.compose.ui.graphics.Color(0xFFCFCBEF)) } } }
+        item { val q = Quote.ofTheDay(if (s.scripture) Quote.scripture else Quote.everyday, today); Tile(color = MaterialTheme.colorScheme.hero) { CompositionLocalProvider(LocalContentColor provides androidx.compose.ui.graphics.Color.White) { Text("“${q.text}”", style = MaterialTheme.typography.titleLarge); Text(q.source, Modifier.padding(top = 8.dp), color = androidx.compose.ui.graphics.Color(0xFFCFCBEF)) } } }
         item { Heading("Practices", "Add") { nav.go("practice/new") } }
         if (practices.isEmpty()) item { Line("Something you want to do regularly", "A prayer, ten quiet minutes, a walk", Icons.Rounded.SelfImprovement, { nav.go("practice/new") }) } else item { Tile(padding = 0.dp) { practices.forEach { PracticeRow(it, days, today, week = true) } } }
         item { Heading("Your words"); Choices(kinds.keys.toList(), kind, { kinds.getValue(it) }) { kind = it } }

@@ -20,7 +20,9 @@ import kotlinx.serialization.json.*
  * sent except the search or the film asked for. Answers are kept apart from the user's data and for at
  * most 170 days, because TMDB allows six months. The whole part can be left out of a version.
  */
-class Tmdb(context: Context, private val local: LocalSettings, private val server: String = "https://api.themoviedb.org/3") {
+class Tmdb(context: Context, private val readKey: () -> String?, private val writeKey: (String?) -> Unit, private val server: String = "https://api.themoviedb.org/3") {
+    constructor(context: Context, local: LocalSettings) : this(context, { local.tmdbKey }, { local.tmdbKey = it })
+
     class Movie(val tmdbId: Int, val title: String, val originalTitle: String, val year: Int?, val poster: String?, val overview: String, val released: String?)
     class Details(val movie: Movie, val minutes: Int?, val genres: List<String>, val directors: List<String>, val actors: List<String>) {
         fun film() = Film(id = "tmdb:${movie.tmdbId}", tmdbId = movie.tmdbId, title = movie.title, originalTitle = movie.originalTitle.takeIf { it != movie.title }.orEmpty(), year = movie.year,
@@ -29,18 +31,18 @@ class Tmdb(context: Context, private val local: LocalSettings, private val serve
 
     private val answers = File(context.cacheDir, "tmdb").apply { mkdirs() }
     val available get() = BuildConfig.TMDB
-    val active get() = available && local.tmdbKey != null
+    val active get() = available && readKey() != null
 
     /** Checks the key with TMDB before it is kept. */
     suspend fun useKey(text: String) {
         val key = text.trim()
         if (key.isEmpty() || key.any { it.isWhitespace() }) throw InputProblem("Please paste the key from your TMDB account.")
         request("/authentication", emptyMap(), key)
-        local.tmdbKey = key
+        writeKey(key)
     }
 
     /** The user's own watchlist, ratings and reviews stay. */
-    fun forgetKey() { local.tmdbKey = null; answers.listFiles().orEmpty().forEach { it.delete() } }
+    fun forgetKey() { writeKey(null); answers.listFiles().orEmpty().forEach { it.delete() } }
 
     fun forgetOldAnswers() {
         val limit = System.currentTimeMillis() - Duration.ofDays(170).toMillis()
@@ -73,7 +75,7 @@ class Tmdb(context: Context, private val local: LocalSettings, private val serve
     private fun JsonObject.int(name: String) = (this[name] as? JsonPrimitive)?.intOrNull
 
     private suspend fun get(path: String, query: Map<String, String>, fresh: Duration): JsonObject {
-        val key = local.tmdbKey ?: throw InputProblem("No TMDB key has been added.")
+        val key = readKey() ?: throw InputProblem("No TMDB key has been added.")
         val full = query + ("language" to java.util.Locale.getDefault().toLanguageTag())
         val kept = File(answers, Crypto.sha256((path + full).byteInputStream()) + ".json")
         if (kept.lastModified() > System.currentTimeMillis() - fresh.toMillis()) runCatching { return Json.parseToJsonElement(kept.readText()).jsonObject }

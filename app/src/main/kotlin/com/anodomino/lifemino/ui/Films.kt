@@ -32,13 +32,18 @@ private val covers = listOf(Color(0xFF2E2590) to Color(0xFFE5941F), Color(0xFF7A
 
 /** A cover of our own: a domino with the title and the year. Posters belong to the film companies. */
 @Composable
-fun Cover(film: Film, modifier: Modifier = Modifier, picture: Media? = null, poster: String? = null) {
+fun Cover(film: Film, modifier: Modifier = Modifier, small: Boolean = false, picture: Media? = null, poster: String? = null) {
     val (back, accent) = covers[Math.floorMod(film.id.hashCode(), covers.size)]
     Box(modifier.aspectRatio(2f / 3f).clip(MaterialTheme.shapes.small).background(back).clearAndSetSemantics { contentDescription = film.title }) {
-        Column(Modifier.fillMaxSize().padding(9.dp)) {
+        val pips = Math.floorMod(film.id.hashCode() / 7, 3) + 1
+        if (small) Column(Modifier.fillMaxSize().padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Row(Modifier.weight(1f), Arrangement.spacedBy(5.dp), Alignment.CenterVertically) { repeat(pips) { Box(Modifier.size(9.dp).background(Color.White, androidx.compose.foundation.shape.CircleShape)) } }
+            Box(Modifier.fillMaxWidth().height(2.dp).background(accent))
+            Box(Modifier.weight(1f), Alignment.Center) { Text(film.year?.toString() ?: "–", style = MaterialTheme.typography.titleSmall, color = accent, maxLines = 1, softWrap = false) }
+        } else Column(Modifier.fillMaxSize().padding(9.dp)) {
             Text(film.title, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall, color = Color.White, maxLines = 5, overflow = TextOverflow.Ellipsis)
             Box(Modifier.fillMaxWidth().height(2.dp).background(accent))
-            Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) { Text(film.year?.toString().orEmpty(), Modifier.weight(1f), style = MaterialTheme.typography.labelLarge, color = accent); repeat(Math.floorMod(film.id.hashCode() / 7, 3) + 1) { Box(Modifier.padding(start = 3.dp).size(6.dp).background(accent, androidx.compose.foundation.shape.CircleShape)) } }
+            Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) { Text(film.year?.toString().orEmpty(), Modifier.weight(1f), style = MaterialTheme.typography.labelLarge, color = accent); repeat(pips) { Box(Modifier.padding(start = 3.dp).size(6.dp).background(accent, androidx.compose.foundation.shape.CircleShape)) } }
         }
         if (picture != null) Picture(picture, Modifier.fillMaxSize()) else if (poster != null) AsyncImage(LocalCore.current.tmdb.picture(poster), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
     }
@@ -49,7 +54,7 @@ private fun Film.facts() = listOfNotNull(year?.toString(), minutes?.let { "$it m
 @Composable
 private fun FilmRow(film: Film, note: String? = null, picture: Media? = null, poster: String? = null, onClick: () -> Unit) = Tile(onClick = onClick, padding = 10.dp) {
     Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
-        Cover(film, Modifier.width(62.dp), picture, poster)
+        Cover(film, Modifier.width(62.dp), true, picture, poster)
         Column(Modifier.weight(1f)) {
             Text(film.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
             val facts = film.facts(); if (facts.isNotEmpty()) Quiet(facts, lines = 2)
@@ -157,7 +162,7 @@ fun FilmPage(id: String) {
     val own = film != null && !film.id.startsWith("Q") && !film.id.startsWith("tmdb:")
     Page("Film", actions = { if (film != null) { IconButton({ pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }) { Icon(Icons.Rounded.AddPhotoAlternate, "Use your own picture") }; if (own) IconButton({ deleting = true }) { Icon(Icons.Rounded.DeleteOutline, "Delete") } } }) {
         if (film == null) { if (problem) item { Empty(Icons.Rounded.SearchOff, "This film cannot be shown now", "It may need internet and a TMDB key.") }; return@Page }
-        item { Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) { Cover(film, Modifier.width(132.dp), picture, details?.movie?.poster); Column(Modifier.weight(1f)) {
+        item { Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) { Cover(film, Modifier.width(132.dp), false, picture, details?.movie?.poster); Column(Modifier.weight(1f)) {
             Text(film.title, style = MaterialTheme.typography.headlineSmall); if (film.originalTitle.isNotEmpty() && film.originalTitle != film.title) Quiet(film.originalTitle); Quiet(film.facts(), Modifier.padding(top = 6.dp))
             if (film.directors.isNotEmpty()) { Quiet("Directed by", Modifier.padding(top = 10.dp)); Text(film.directors.names().joinToString(", ")) }
             if (picture != null) TextButton({ actions.run { core.store.setPicture(film, null) } }, contentPadding = PaddingValues(0.dp)) { Text("Remove my picture") } } } }

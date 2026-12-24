@@ -35,7 +35,7 @@ fun LearnPage() {
         } else {
             val streak = LearningStats.streak(reviews.map { it.day } + attempts.map { it.day }, today)
             val due = readyCards(cards, reviews, today, settings.newCardsPerDay).size
-            item { Tile(color = Navy, onClick = if (due > 0) { { nav.go("cards") } } else null) { CompositionLocalProvider(LocalContentColor provides androidx.compose.ui.graphics.Color.White) {
+            item { Tile(color = MaterialTheme.colorScheme.hero, onClick = if (due > 0) { { nav.go("cards") } } else null) { CompositionLocalProvider(LocalContentColor provides androidx.compose.ui.graphics.Color.White) {
                 Text(if (due > 0) many(due, "card") + " ready" else "All cards are fresh", style = MaterialTheme.typography.headlineSmall); Text(if (streak > 1) "$streak days in a row" else if (due > 0) "Tap to begin" else "Come back tomorrow, or read a note.", Modifier.padding(top = 4.dp), color = androidx.compose.ui.graphics.Color(0xFFCFCBEF)) } } }
             item { Input(search, { search = it }, "Search notes and cards") }
         }

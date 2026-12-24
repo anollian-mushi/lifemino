@@ -1,12 +1,12 @@
 name: Pixel 7 test
 
 # Installs the real, shrunk release build on an emulated Pixel 7 and uses it like a person would.
-# To keep the number of runs small,
-# it runs when main changes, or by hand with Actions > Run workflow.
+# it runs when the code changes, or by hand with Actions > Run workflow.
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, development]
+    paths-ignore: ['docs/**', '*.md']
 
 permissions:
   contents: read
@@ -18,7 +18,7 @@ concurrency:
 jobs:
   pixel7:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -44,6 +44,7 @@ jobs:
           ./gradlew -q :app:assembleRelease -Plifemino.testKey -Plifemino.versionCode=2
           cp app/build/outputs/apk/release/app-release.apk v2.apk
           ls -la *.apk
+          pip install -q pillow
 
       - name: Use the app on a Pixel 7
         uses: reactivecircus/android-emulator-runner@v2

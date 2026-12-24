@@ -44,6 +44,10 @@ private val type = Typography().run {
         headlineSmall = headlineSmall.title(22, 28), titleLarge = titleLarge.title(20, 26), titleMedium = titleMedium.title(17, 23), titleSmall = titleSmall.title(15, 20))
 }
 
+/** The deep blue of the brand. In dark mode it is lighter than the page, so that it still stands out. */
+val ColorScheme.hero get() = if (background == dark.background) Color(0xFF2B2373) else Navy
+val ColorScheme.onHeroQuiet get() = Color(0xFFCFCBEF)
+
 /** Money coming in and going out, always together with a sign or word. */
 val ColorScheme.incoming get() = if (background == dark.background) Color(0xFF7FD6A8) else Color(0xFF1B6B43)
 
