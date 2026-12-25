@@ -76,7 +76,7 @@ class StoreTest {
 
     @Test fun packsAreAddedOnceAndKeepProgress() = runBlocking {
         val packs = com.anodomino.lifemino.ui.Packs.all(app)
-        assertEquals(5, packs.size)
+        assertEquals(9, packs.size)
         packs.forEach { assertEquals(it.title, emptyList<String>(), it.problems) }
         core.store.install(packs[0])
         val card = db.learn().allCards().first()
@@ -127,7 +127,7 @@ class StoreTest {
     }
 
     @Test fun sampleRemindersAreAllValid() = runBlocking {
-        SampleData.fill(db); db.settings().save(Setting("reflect", "1")); db.settings().save(Setting("review", "1080"))
+        SampleData.fill(db); db.settings().save(Setting("review", "1080"))
         val all = Alarms.all(core)
         assertEquals(all.size, all.map { it.key }.toSet().size)
         assertTrue(all.map { it.channel }.toSet().containsAll(listOf(Reminder.Channel.PLAN, Reminder.Channel.MONEY, Reminder.Channel.LEARN, Reminder.Channel.REFLECT)))
@@ -166,7 +166,8 @@ class StoreTest {
             val body = when {
                 "api_key=good" !in call.requestURI.query.orEmpty() -> null
                 path == "/authentication" -> """{"success":true}"""
-                path == "/search/movie" -> """{"results":[{"id":5,"title":"New Film","original_title":"Neu","release_date":"2026-11-05","poster_path":"/p.jpg","overview":"Plot"},{"id":6,"title":"No date","release_date":""},{"broken":1}]}"""
+                path == "/tv/7" -> """{"id":7,"name":"New Series","original_name":"New Series","first_air_date":"2024-02-01","number_of_seasons":2,"number_of_episodes":16,"created_by":[{"name":"Eve"}],"genres":[{"name":"Crime"}],"credits":{"cast":[{"name":"Ann"}]},"poster_path":"/s.jpg"}"""
+                path == "/search/multi" -> """{"results":[{"id":5,"media_type":"tv","name":"Same number","first_air_date":"2020-01-01"},{"media_type":"person","id":1,"name":"Ann","known_for":[{"id":9,"media_type":"movie","title":"With Ann","release_date":"2001-01-01"}]},{"id":5,"title":"New Film","original_title":"Neu","release_date":"2026-11-05","poster_path":"/p.jpg","overview":"Plot"},{"id":6,"title":"No date","release_date":""},{"broken":1}]}"""
                 else -> """{"id":5,"title":"New Film","original_title":"Neu","release_date":"2026-11-05","runtime":101,"genres":[{"name":"Drama"}],"credits":{"cast":[{"name":"Ann"}],"crew":[{"name":"Bob","job":"Director"},{"name":"Cid","job":"Writer"}]}}"""
             }?.encodeToByteArray()
             if (fail) call.sendResponseHeaders(500, -1) else if (body == null) call.sendResponseHeaders(401, -1) else { call.sendResponseHeaders(200, body.size.toLong()); call.responseBody.write(body) }
@@ -180,18 +181,74 @@ class StoreTest {
             assertNull("a wrong key is not kept", prefs.key)
             tmdb.useKey(" good ")
             val found = tmdb.search("new film")
-            assertEquals(listOf("New Film", "No date"), found.map { it.title }); assertEquals(listOf(2026, null), found.map { it.year })
-            val film = tmdb.details(5).film()
+            assertEquals(listOf("Same number", "With Ann", "New Film", "No date"), found.map { it.title }); assertEquals(listOf(2020, 2001, 2026, null), found.map { it.year }); assertEquals("tmdb:tv:5", found[0].id); assertEquals("tmdb:5", found[2].id)
+            val film = tmdb.details("movie/5").film()
             assertEquals(listOf("tmdb:5", "drama", "Bob", "Ann", "101"), listOf(film.id, film.genres, film.directors, film.actors, "${film.minutes}"))
+            tmdb.details("tv/7").run { assertEquals(listOf(2, 16), listOf(seasons, episodes)); assertEquals("tmdb:tv:7", film().id); assertTrue(film().isSeries); assertEquals("tv/7", film().tmdbKey); assertEquals("Eve", film().directors) }
+            assertEquals(mapOf("tv/7" to "/s.jpg", "movie/5" to null), tmdb.posters(listOf("tv/7", "movie/5", "tv/7")))
             val before = asked.size
             tmdb.search("new film"); assertEquals("kept for a day", before, asked.size)
             java.io.File(app.cacheDir, "tmdb").listFiles()!!.forEach { it.setLastModified(System.currentTimeMillis() - 100L * 24 * 3600_000) }
             fail = true
-            assertEquals("an old answer is better than none", 2, tmdb.search("new film").size)
+            assertEquals("an old answer is better than none", 4, tmdb.search("new film").size)
             java.io.File(app.cacheDir, "tmdb").listFiles()!!.forEach { it.setLastModified(System.currentTimeMillis() - 171L * 24 * 3600_000) }
             tmdb.forgetOldAnswers()
             assertEquals("nothing is kept longer than TMDB allows", 0, java.io.File(app.cacheDir, "tmdb").listFiles()!!.size)
             tmdb.forgetKey(); assertFalse(tmdb.active)
         } finally { server.stop(0) }
+    }
+
+    @Test fun categoriesCanBeChanged() = runBlocking {
+        val store = core.store
+        assertEquals(Categories.first, store.categories())
+        store.save(Task(id = "a", title = "Sweep", category = "home")); store.save(Goal(id = "g", title = "Exam", category = "Study")); store.save(Task(id = "b", title = "Sing", category = "Choir"))
+        assertEquals(Categories.first + "Choir", store.categories())
+        problem { store.addCategory("HOME") }; problem { store.addCategory("  ") }
+        store.addCategory("Garden"); store.renameCategory("Home", "House"); store.deleteCategory("Study")
+        assertEquals(listOf("House", "Work", "Family", "Health", "Choir", "Garden"), store.categories())
+        assertEquals("House", db.plan().task("a")!!.category); assertEquals("the goal stays", "", db.plan().goal("g")!!.category)
+        store.renameCategory("Choir", "work"); assertEquals("two become one", listOf("House", "Work", "Family", "Health", "Garden"), store.categories())
+    }
+
+    @Test fun aDeletedPrayerLeavesItsTime() = runBlocking<Unit> {
+        core.store.save(Reflection(id = "w", kind = "prayer", text = "Name\nWords")); core.store.save(Practice(id = "p", title = "Evening", prayerId = "w"))
+        core.store.deleteReflection("w"); assertNull(db.reflect().allPractices().single().prayerId)
+        problem { core.store.save(Practice(title = "x", firstDay = java.time.LocalDate.now(), lastDay = java.time.LocalDate.now().minusDays(1))) }
+    }
+
+    @Test fun everyTopicHasQuotes() {
+        for (topic in QuoteTopic.entries) core.quotes.list(topic).run {
+            assertTrue("${topic.id}: $size", size >= if (topic == QuoteTopic.QURAN) 300 else 600); assertEquals(topic.id, size, map { it.text.lowercase() }.toSet().size)
+            assertTrue(topic.id, all { it.text.length in 15..300 && it.author.isNotBlank() && it.work.isNotBlank() }); assertEquals(size, map { it.key }.toSet().size)
+        }
+    }
+
+    @Test fun quranLanguages() = runBlocking {
+        core.settings.set("quoteTopics", "quran"); val day = java.time.LocalDate.of(2027, 3, 1)
+        val english = core.quotes.ofTheDay(core.settings.now(), day); assertFalse(english.isArabic); assertTrue(english.author.startsWith("Quran ")); assertEquals("", english.arabic)
+        core.settings.set("quranLanguage", "ar"); val arabic = core.quotes.ofTheDay(core.settings.now(), day); assertTrue(arabic.isArabic); assertEquals(english.author, arabic.author); assertTrue(arabic.marked.startsWith("\uFD3F"))
+        core.settings.set("quranLanguage", "both"); core.quotes.ofTheDay(core.settings.now(), day).run { assertEquals(english.text, text); assertEquals(arabic.text, this.arabic) }
+        assertTrue("every verse has both", core.quotes.list(QuoteTopic.QURAN).all { v -> v.arabic.isNotEmpty() && v.arabic.all { it == ' ' || it in '\u0600'..'\u06FF' } })
+    }
+
+    /** A small server in place of the Open Trivia Database. */
+    @Test fun dailyQuestions() = runBlocking {
+        java.io.File(app.filesDir, "questions").deleteRecursively(); val asked = mutableListOf<String>()
+        val server = com.sun.net.httpserver.HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
+        server.createContext("/") { call -> asked += call.requestURI.toString()
+            val body = """{"response_code":0,"results":[{"question":"Who wrote &quot;A &amp; B&quot;?","correct_answer":"Ann","incorrect_answers":["Bob","Cid","Dan"]},{"question":"Something about a murder?","correct_answer":"a","incorrect_answers":["b","c","d"]}]}""".encodeToByteArray()
+            call.sendResponseHeaders(200, body.size.toLong()); call.responseBody.write(body); call.close() }
+        server.start(); val day = java.time.LocalDate.of(2027, 1, 1)
+        try {
+            val questions = Questions(app, "http://127.0.0.1:${server.address.port}"); val before = questions.list("tech"); assertTrue("a first set comes with the app: ${before.size}", before.size > 60)
+            assertEquals("the unfit one is left out", 1, questions.fetch("tech", day)); assertEquals("once a day is enough", 0, questions.fetch("tech", day)); assertEquals(1, asked.size)
+            assertFalse("nothing about the user is sent", asked[0].contains("user") || asked[0].contains("name")); assertEquals("Who wrote \"A & B\"?", questions.list("tech").last().prompt)
+            assertEquals("the others keep their order", before, questions.list("tech").dropLast(1))
+            server.stop(0); assertNull("offline", questions.fetch("tech", day.plusDays(1)))
+        } finally { server.stop(0) }
+        for (name in DailyLearning.sites.keys) core.questions.list(name).run { assertTrue("$name $size", size >= 30); assertTrue(name, all { it.wrong.size == 3 && it.answer !in it.wrong }) }
+        val packs = com.anodomino.lifemino.ui.Packs.all(app); val ids = packs.map { it.id }.toSet()
+        for (topic in QuoteTopic.entries) { assertTrue(topic.id, DailyLearning.packsFor(listOf(topic)).all { it in ids }); assertTrue(DailyLearning.questionsFor(listOf(topic)).all { it in DailyLearning.sites }) }
+        for (pack in packs) { assertTrue(pack.id, pack.lessons.size >= 3 && pack.cards.size >= 20 && pack.quiz.size == 10 && pack.sources.isNotEmpty()); assertTrue(pack.id, pack.quiz.all { it.wrong.size == 3 && it.answer !in it.wrong && it.wrong.toSet().size == 3 }) }
     }
 }

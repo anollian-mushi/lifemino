@@ -28,15 +28,14 @@ fun LearnPage() {
     val subjects = remember { learn.subjects() }.seen(); val notes = remember { learn.notes() }.seen(); val cards = remember { learn.cards() }.seen(); val quizzes = remember { learn.quizzes() }.seen(); val reviews = remember { learn.reviews() }.seen(); val attempts = remember { learn.attempts() }.seen()
     var search by rememberSaveable { mutableStateOf("") }
     var naming by rememberSaveable { mutableStateOf(false) }
-    Page("Learn", actions = { IconButton({ nav.go("packs") }) { Icon(Icons.Rounded.Inventory2, "Learning packs") } }) {
+    Page("Learn", root = true, actions = { IconButton({ nav.go("packs") }) { Icon(Icons.Rounded.Inventory2, "Learning packs") } }) {
         if (subjects == null || notes == null || cards == null || quizzes == null || reviews == null || attempts == null) return@Page
-        if (subjects.isEmpty() && notes.isEmpty() && cards.isEmpty() && quizzes.isEmpty()) {
-            item { Empty(Icons.Rounded.School, "Learn a little every day", "Write notes, make flashcards that come back just before you forget them, or start with a ready-made pack.", "See the packs") { nav.go("packs") } }
-        } else {
-            val streak = LearningStats.streak(reviews.map { it.day } + attempts.map { it.day }, today)
+        val streak = LearningStats.streak(reviews.map { it.day } + attempts.map { it.day } + settings.learnDays.keys.mapNotNull { runCatching { java.time.LocalDate.parse(it) }.getOrNull() }, today)
+        item { DailyLesson(today, streak) }
+        if (subjects.isNotEmpty() || notes.isNotEmpty() || cards.isNotEmpty() || quizzes.isNotEmpty()) {
             val due = readyCards(cards, reviews, today, settings.newCardsPerDay).size
-            item { Tile(color = MaterialTheme.colorScheme.hero, onClick = if (due > 0) { { nav.go("cards") } } else null) { CompositionLocalProvider(LocalContentColor provides androidx.compose.ui.graphics.Color.White) {
-                Text(if (due > 0) many(due, "card") + " ready" else "All cards are fresh", style = MaterialTheme.typography.headlineSmall); Text(if (streak > 1) "$streak days in a row" else if (due > 0) "Tap to begin" else "Come back tomorrow, or read a note.", Modifier.padding(top = 4.dp), color = androidx.compose.ui.graphics.Color(0xFFCFCBEF)) } } }
+            item { Heading("Your own learning"); Tile(color = MaterialTheme.colorScheme.primaryContainer, onClick = if (due > 0) { { nav.go("cards") } } else null) { CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onPrimaryContainer) {
+                Text(if (due > 0) many(due, "card") + " ready" else "All cards are fresh", style = MaterialTheme.typography.headlineSmall); Text(if (due > 0) "Tap to begin" else "Come back tomorrow, or read a note.", Modifier.padding(top = 4.dp), color = MaterialTheme.colorScheme.onPrimaryContainer) } } }
             item { Input(search, { search = it }, "Search notes and cards") }
         }
         item { Row(Modifier.horizontalScroll(rememberScrollState()), Arrangement.spacedBy(8.dp)) { AssistChip({ nav.go("note-edit/new") }, { Text("Note") }, leadingIcon = { Icon(Icons.Rounded.Add, null) }); AssistChip({ nav.go("card/new") }, { Text("Flashcard") }, leadingIcon = { Icon(Icons.Rounded.Add, null) }); AssistChip({ nav.go("quiz-edit/new") }, { Text("Quiz") }, leadingIcon = { Icon(Icons.Rounded.Add, null) }); AssistChip({ naming = true }, { Text("Subject") }, leadingIcon = { Icon(Icons.Rounded.Add, null) }) } }
@@ -147,7 +146,7 @@ fun ReviewPage(subjectId: String) {
             Surface({ shown = true }, Modifier.fillMaxWidth().weight(1f), shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainerLow) {
                 Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp), Arrangement.Center, Alignment.CenterHorizontally) {
                     Text(card.front, style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
-                    Box(Modifier.padding(vertical = 28.dp).width(120.dp).height(2.dp).background(Orange))
+                    Box(Modifier.padding(vertical = 28.dp).width(120.dp).height(2.dp).background(MaterialTheme.colorScheme.primary))
                     if (shown) Text(card.back, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center) else Quiet("Tap to see the answer")
                 }
             }
@@ -218,12 +217,87 @@ fun PacksPage() {
     val packs by produceState(emptyList<LearningPack>()) { value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { Packs.all(context) } }
     val subjects = remember { core.db.learn().subjects() }.seen().orEmpty()
     Page("Learning packs") {
-        item { Quiet("Short lessons, flashcards and a quiz on one topic. They work without internet, and you can change or delete everything in them.") }
-        // The pack about one faith appears only to those who switched on the section for prayer.
-        items(packs.filter { it.id != "faith" || settings.showReflect }, { it.id }) { pack ->
+        item { Quiet("Add a pack to keep its notes and flashcards. The cards then come back until you know them.") }
+        // A pack about a religion appears only to those who chose its words among the quotations. What fits the interests comes first.
+        items(packs.filter { DailyLearning.mayShow(it.id, settings.quoteTopics) }.sortedBy { it.id !in DailyLearning.packsFor(settings.quoteTopics) }, { it.id }) { pack ->
             val added = subjects.any { it.packId == pack.id }
             Tile { Text(pack.title, style = MaterialTheme.typography.titleLarge); Text(pack.summary, Modifier.padding(top = 4.dp)); Quiet("${many(pack.lessons.size, "lesson")} · ${many(pack.cards.size, "card")} · ${many(pack.quiz.size, "question")}", Modifier.padding(top = 6.dp)); Quiet("Sources: " + pack.sources.joinToString { it.title }, Modifier.padding(top = 4.dp))
-                if (added) Row(Modifier.padding(top = 10.dp), Arrangement.spacedBy(6.dp), Alignment.CenterVertically) { Icon(Icons.Rounded.CheckCircle, null, tint = Orange); Text("Added") } else Button({ actions.run({ actions.say("“${pack.title}” is ready under Learn") }) { core.store.install(pack) } }, Modifier.padding(top = 10.dp)) { Text("Add") } }
+                if (added) Row(Modifier.padding(top = 10.dp), Arrangement.spacedBy(6.dp), Alignment.CenterVertically) { Icon(Icons.Rounded.CheckCircle, null, tint = MaterialTheme.colorScheme.primary); Text("Added") } else Button({ actions.run({ actions.say("“${pack.title}” is ready under Learn") }) { core.store.install(pack) } }, Modifier.padding(top = 10.dp)) { Text("Add") } }
+        }
+    }
+}
+
+/** What there is to learn today, without having to add anything first. */
+@Composable
+private fun DailyLesson(today: java.time.LocalDate, streak: Int) {
+    val core = LocalCore.current; val nav = LocalNav.current; val settings = LocalSettings.current; val context = LocalContext.current
+    val lesson by produceState<Pair<LearningPack, Int>?>(null, today, settings.quoteTopics) { value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { todaysLesson(context, settings.quoteTopics, today) } }
+    val done = settings.learnDays[today.toString()]
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Surface({ nav.go("daily") }, shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.head, contentColor = MaterialTheme.colorScheme.onHead) {
+            Row(Modifier.fillMaxWidth().padding(20.dp, 18.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(if (done == null) "Five questions for today" else "$done of 5 right today", style = MaterialTheme.typography.headlineSmall)
+                    Text(if (streak > 1) "$streak days in a row" else if (done == null) "From what interests you" else "New ones come tomorrow", Modifier.padding(top = 4.dp), color = MaterialTheme.colorScheme.onHeadQuiet)
+                }
+                Face(5, MaterialTheme.colorScheme.onHead, size = 48.dp, filled = done ?: 0)
+            }
+        }
+        lesson?.let { (pack, n) -> Tile(onClick = { nav.go("lesson/${pack.id}-$n") }) { Text("Today's lesson", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary); Text(pack.lessons[n].title, Modifier.padding(top = 4.dp), style = MaterialTheme.typography.titleLarge); Quiet(pack.lessons[n].text.replace('\n', ' '), Modifier.padding(top = 4.dp), lines = 2) } }
+    }
+}
+
+private fun todaysLesson(context: android.content.Context, topics: List<QuoteTopic>, day: java.time.LocalDate): Pair<LearningPack, Int>? {
+    val wanted = DailyLearning.packsFor(topics); val packs = Packs.all(context).filter { it.id in wanted }.sortedBy { wanted.indexOf(it.id) }
+    // The packs take turns, and each goes on to its next lesson.
+    val pack = DailyLearning.ofTheDay(packs, day) ?: return null
+    return pack to Math.floorMod(Math.floorDiv(day.toEpochDay(), packs.size.toLong()), pack.lessons.size.toLong()).toInt()
+}
+
+@Composable
+fun LessonPage(id: String) {
+    val context = LocalContext.current; val core = LocalCore.current; val actions = LocalActions.current
+    val pack by produceState<LearningPack?>(null) { value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { Packs.all(context).firstOrNull { it.id == id.substringBeforeLast('-') } } }
+    val subjects = remember { core.db.learn().subjects() }.seen().orEmpty(); val lesson = pack?.lessons?.getOrNull(id.substringAfterLast('-').toIntOrNull() ?: 0)
+    Page(pack?.title ?: "Lesson") {
+        val p = pack ?: return@Page; if (lesson == null) return@Page
+        item { Text(lesson.title, style = MaterialTheme.typography.headlineMedium) }
+        item { Text(lesson.text, style = MaterialTheme.typography.bodyLarge.copy(lineHeight = androidx.compose.ui.unit.TextUnit(27f, androidx.compose.ui.unit.TextUnitType.Sp))) }
+        item { if (subjects.any { it.packId == p.id }) Quiet("Its notes and flashcards are in Learn.") else Button({ actions.run({ actions.say("“${p.title}” is now in Learn") }) { core.store.install(p) } }) { Text("Practise this with flashcards") } }
+        item { Heading("Read more") }
+        items(p.sources) { s -> val uri = androidx.compose.ui.platform.LocalUriHandler.current; Line(s.title, null, Icons.Rounded.Link, { runCatching { uri.openUri(s.url) } }) }
+    }
+}
+
+/** Five questions from the person's interests. */
+@Composable
+fun DailyPage() {
+    val core = LocalCore.current; val nav = LocalNav.current; val actions = LocalActions.current; val settings = LocalSettings.current; val context = LocalContext.current; val today = today()
+    val names = DailyLearning.questionsFor(settings.quoteTopics)
+    val questions by produceState<List<Trivia>?>(null, today) {
+        val packs = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { Packs.all(context).filter { it.id in DailyLearning.packsFor(settings.quoteTopics) } }.map { p -> p.quiz.map { Trivia(it.prompt, it.answer, it.wrong) } }
+        value = DailyLearning.questions(names.map { core.questions.list(it) } + packs, today)
+        // New ones for the days to come. Those of today stay as they are.
+        if (settings.learnOnline) core.questions.fetch(DailyLearning.ofTheDay(names, today)!!)
+    }
+    var index by rememberSaveable { mutableIntStateOf(0) }; var right by rememberSaveable { mutableIntStateOf(0) }; var chosen by rememberSaveable { mutableStateOf<String?>(null) }; var kept by rememberSaveable { mutableStateOf(false) }
+    Page("Questions for today") {
+        val list = questions ?: return@Page
+        if (index >= list.size) {
+            item { Column(Modifier.fillMaxWidth().padding(vertical = 28.dp), horizontalAlignment = Alignment.CenterHorizontally) { Face(5, MaterialTheme.colorScheme.primary, size = 96.dp, filled = right); Text("$right of ${list.size} right", Modifier.padding(top = 20.dp), style = MaterialTheme.typography.headlineLarge); Quiet("New questions come tomorrow.", Modifier.padding(top = 4.dp)) } }
+            item { Button(nav.back, Modifier.fillMaxWidth().height(52.dp)) { Text("Done") } }; item { Quiet("Questions from the Open Trivia Database (opentdb.com), CC BY-SA 4.0.", Modifier.padding(top = 8.dp)) }
+            return@Page
+        }
+        val q = list[index]
+        item { Quiet("Question ${index + 1} of ${list.size}") }; item { Text(q.prompt, style = MaterialTheme.typography.headlineSmall) }
+        items(q.options, { "$index/$it" }) { option ->
+            val good = chosen != null && option == q.answer; val bad = chosen == option && !good
+            Tile(onClick = if (chosen == null) { { chosen = option; if (option == q.answer) right++ } } else null, color = if (good) MaterialTheme.colorScheme.primaryContainer else if (bad) MaterialTheme.colorScheme.error.copy(alpha = .16f) else MaterialTheme.colorScheme.surfaceContainerLow) {
+                Row(verticalAlignment = Alignment.CenterVertically) { Text(option, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface); if (good) Icon(Icons.Rounded.CheckCircle, "Right answer", tint = MaterialTheme.colorScheme.primary); if (bad) Icon(Icons.Rounded.Close, "Not right", tint = MaterialTheme.colorScheme.error) } }
+        }
+        if (chosen != null) {
+            item { Button({ chosen = null; kept = false; index++; if (index == list.size) { val days = settings.learnDays.entries.toList().takeLast(400).filter { it.key != today.toString() }.map { "${it.key}=${it.value}" }; val result = right; actions.run { core.store.set("learnDays", (days + "$today=$result").joinToString(",")) } } }, Modifier.fillMaxWidth().height(52.dp)) { Text(if (index == list.size - 1) "See the result" else "Next") } }
+            item { TextButton({ kept = true; actions.run { core.store.save(listOf(Card(front = q.prompt, back = q.answer))) } }, enabled = !kept) { Text(if (kept) "Kept as a flashcard" else "Keep as a flashcard") } }
         }
     }
 }

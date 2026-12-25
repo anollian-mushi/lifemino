@@ -1,0 +1,236 @@
+{
+ "id": "islam",
+ "title": "Islam",
+ "summary": "The Five Pillars, the Quran, the life of the Prophet and the Islamic year.",
+ "symbol": "moon",
+ "lessons": [
+  {
+   "title": "The Five Pillars",
+   "text": "Five acts form the base of a Muslim's life:\n\n1. Shahada, the declaration of faith: there is no god but Allah, and Muhammad is the Messenger of Allah.\n2. Salah, prayer five times a day, facing the Kaaba in Mecca.\n3. Zakat, giving a set part of one's wealth to those in need.\n4. Sawm, fasting from dawn to sunset in the month of Ramadan.\n5. Hajj, the pilgrimage to Mecca, once in a lifetime for those who are able."
+  },
+  {
+   "title": "The Quran",
+   "text": "Muslims believe that the Quran is the word of God, revealed to the Prophet Muhammad in Arabic through the angel Jibril (Gabriel) over about 23 years.\n\nIt has 114 chapters, called surahs. The first is Al-Fatihah, “The Opening”, which is recited in every prayer. The longest is Al-Baqarah. A translation helps to understand the meaning, but the Arabic text is the Quran itself."
+  },
+  {
+   "title": "The five daily prayers",
+   "text": "Fajr is prayed at dawn, Dhuhr after midday, Asr in the afternoon, Maghrib just after sunset and Isha at night. The exact times follow the sun, so they change through the year and from place to place.\n\nBefore praying, Muslims wash with clean water. This is called wudu. The call to prayer is the adhan."
+  },
+  {
+   "title": "The Islamic year",
+   "text": "The Islamic calendar follows the moon. Its year has twelve months and is about eleven days shorter than the solar year, so Ramadan moves through all seasons.\n\nThe calendar counts from the Hijra, the move of the Prophet from Mecca to Medina in 622. Eid al-Fitr ends Ramadan. Eid al-Adha, the feast of the sacrifice, comes in the days of the Hajj."
+  }
+ ],
+ "cards": [
+  {
+   "front": "How many pillars does Islam have?",
+   "back": "Five"
+  },
+  {
+   "front": "What is the Shahada?",
+   "back": "The declaration of faith: there is no god but Allah, and Muhammad is the Messenger of Allah"
+  },
+  {
+   "front": "What is Salah?",
+   "back": "The prayer, five times a day"
+  },
+  {
+   "front": "What is Zakat?",
+   "back": "Giving a set part of one's wealth to those in need"
+  },
+  {
+   "front": "What is Sawm?",
+   "back": "Fasting, above all in Ramadan"
+  },
+  {
+   "front": "What is the Hajj?",
+   "back": "The pilgrimage to Mecca"
+  },
+  {
+   "front": "How many surahs does the Quran have?",
+   "back": "114"
+  },
+  {
+   "front": "What is the first surah of the Quran?",
+   "back": "Al-Fatihah, The Opening"
+  },
+  {
+   "front": "What is the longest surah?",
+   "back": "Al-Baqarah"
+  },
+  {
+   "front": "In which language was the Quran revealed?",
+   "back": "Arabic"
+  },
+  {
+   "front": "Which angel brought the revelation, according to Islam?",
+   "back": "Jibril (Gabriel)"
+  },
+  {
+   "front": "Name the five daily prayers.",
+   "back": "Fajr, Dhuhr, Asr, Maghrib and Isha"
+  },
+  {
+   "front": "When is Fajr prayed?",
+   "back": "At dawn, before sunrise"
+  },
+  {
+   "front": "When is Maghrib prayed?",
+   "back": "Just after sunset"
+  },
+  {
+   "front": "What is wudu?",
+   "back": "Washing before prayer"
+  },
+  {
+   "front": "What is the adhan?",
+   "back": "The call to prayer"
+  },
+  {
+   "front": "What is the qibla?",
+   "back": "The direction of prayer, towards the Kaaba in Mecca"
+  },
+  {
+   "front": "What was the Hijra?",
+   "back": "The move of the Prophet from Mecca to Medina in 622"
+  },
+  {
+   "front": "What does Eid al-Fitr celebrate?",
+   "back": "The end of Ramadan"
+  },
+  {
+   "front": "When is Eid al-Adha?",
+   "back": "In the days of the Hajj, in the month Dhu al-Hijjah"
+  },
+  {
+   "front": "In which city was the Prophet Muhammad born?",
+   "back": "Mecca"
+  },
+  {
+   "front": "What is a hadith?",
+   "back": "A report of what the Prophet said or did"
+  },
+  {
+   "front": "What does the Islamic calendar follow?",
+   "back": "The moon"
+  },
+  {
+   "front": "What does “Bismillah” mean?",
+   "back": "In the name of Allah"
+  },
+  {
+   "front": "In which month do Muslims fast?",
+   "back": "Ramadan"
+  }
+ ],
+ "quiz": [
+  {
+   "prompt": "How many times a day is the Salah prayed?",
+   "answer": "Five",
+   "wrong": [
+    "Three",
+    "Four",
+    "Seven"
+   ]
+  },
+  {
+   "prompt": "How many surahs are in the Quran?",
+   "answer": "114",
+   "wrong": [
+    "99",
+    "120",
+    "66"
+   ]
+  },
+  {
+   "prompt": "Which prayer comes just after sunset?",
+   "answer": "Maghrib",
+   "wrong": [
+    "Fajr",
+    "Asr",
+    "Dhuhr"
+   ]
+  },
+  {
+   "prompt": "What is the first surah?",
+   "answer": "Al-Fatihah",
+   "wrong": [
+    "Al-Baqarah",
+    "Al-Ikhlas",
+    "Ya-Sin"
+   ]
+  },
+  {
+   "prompt": "What is Zakat?",
+   "answer": "Giving to those in need",
+   "wrong": [
+    "Fasting",
+    "Pilgrimage",
+    "The call to prayer"
+   ]
+  },
+  {
+   "prompt": "In which month do Muslims fast?",
+   "answer": "Ramadan",
+   "wrong": [
+    "Muharram",
+    "Shawwal",
+    "Rajab"
+   ]
+  },
+  {
+   "prompt": "What ends Ramadan?",
+   "answer": "Eid al-Fitr",
+   "wrong": [
+    "Eid al-Adha",
+    "The Hajj",
+    "The Hijra"
+   ]
+  },
+  {
+   "prompt": "What does the Islamic calendar count from?",
+   "answer": "The Hijra",
+   "wrong": [
+    "The birth of the Prophet",
+    "The first revelation",
+    "The building of the Kaaba"
+   ]
+  },
+  {
+   "prompt": "What is wudu?",
+   "answer": "Washing before prayer",
+   "wrong": [
+    "The direction of prayer",
+    "A feast",
+    "A chapter of the Quran"
+   ]
+  },
+  {
+   "prompt": "What is the call to prayer?",
+   "answer": "The adhan",
+   "wrong": [
+    "The qibla",
+    "The hadith",
+    "The shahada"
+   ]
+  }
+ ],
+ "sources": [
+  {
+   "title": "Wikipedia: Five Pillars of Islam",
+   "url": "https://en.wikipedia.org/wiki/Five_Pillars_of_Islam"
+  },
+  {
+   "title": "Wikipedia: Quran",
+   "url": "https://en.wikipedia.org/wiki/Quran"
+  },
+  {
+   "title": "Wikipedia: Salah",
+   "url": "https://en.wikipedia.org/wiki/Salah"
+  },
+  {
+   "title": "Wikipedia: Islamic calendar",
+   "url": "https://en.wikipedia.org/wiki/Islamic_calendar"
+  }
+ ]
+}

@@ -23,7 +23,8 @@ abstract class Pages(private val route: String) {
     protected fun open(theme: String) {
         runBlocking {
             SampleData.fill(app.core.db)
-            app.core.settings.set("theme", theme); app.core.settings.set("reflect", "1")
+            app.core.settings.set("theme", theme); app.core.settings.set("learnOnline", "0"); 
+            if (route == "quotes" && theme == "dark") { app.core.settings.set("quoteTopics", "quran"); app.core.settings.set("quranLanguage", "both") }
             Packs.first(app).let { app.core.store.install(it) }
         }
         rule.waitUntil(10_000) { app.core.settings.values.value?.onboarded == true }
@@ -41,8 +42,8 @@ abstract class Pages(private val route: String) {
     companion object {
         val all = listOf("today", "plan", "task/new", "task/t2", "activity/a2", "goal/g1", "goal-edit/g1", "diary", "write", "write/d1", "entry/d1", "look-back",
             "money", "transactions", "transaction/x3", "transaction/opening", "repeating", "repeating/r1", "budgets", "savings", "saving/s1", "investments", "investment/i1", "growth", "loans", "loan/l1", "loan-edit/l2",
-            "more", "learn", "subject/sub1", "note/n1", "note-edit/n1", "cards", "card-list", "card/k1", "quiz/q1", "quiz-edit/q1", "packs",
-            "films", "film-search", "film/Q172241", "film-own", "film-settings", "reflect", "practice/pr1", "reflection/re1", "settings", "backup", "widgets", "privacy", "about", "task/gone")
+            "more", "learn", "subject/sub1", "note/n1", "note-edit/n1", "cards", "card-list", "card/k1", "quiz/q1", "quiz-edit/q1", "packs", "daily", "lesson/islam-1", "lesson/philosophy-3",
+            "films", "film-search", "film/Q172241", "film-list/watch", "film-list/seen", "film-own", "film-settings", "reflect", "practice/pr1", "practice/days", "pray/pr1", "pray/pr2", "reflection/re1", "reflection/new-prayer", "reflection/pra1", "quotes", "categories", "settings", "backup", "widgets", "privacy", "about", "task/gone")
         fun part(n: Int) = all.filterIndexed { i, _ -> i % 3 == n }
     }
 }
@@ -57,4 +58,27 @@ class PagesTestB(route: String) : Pages(route) { @Test fun light() = open("light
 @RunWith(ParameterizedRobolectricTestRunner::class) @Config(sdk = [36], qualifiers = PIXEL7)
 class PagesTestC(route: String) : Pages(route) { @Test fun light() = open("light"); companion object { @JvmStatic @ParameterizedRobolectricTestRunner.Parameters(name = "{0}") fun routes() = part(2) } }
 @RunWith(ParameterizedRobolectricTestRunner::class) @Config(sdk = [36], qualifiers = PIXEL7)
-class PagesDarkTest(route: String) : Pages(route) { @Test fun dark() = open("dark"); companion object { @JvmStatic @ParameterizedRobolectricTestRunner.Parameters(name = "{0}") fun routes() = listOf("today", "plan", "diary", "money", "learn", "films", "reflect", "settings", "write") } }
+class PagesDarkTest(route: String) : Pages(route) { @Test fun dark() = open("dark"); companion object { @JvmStatic @ParameterizedRobolectricTestRunner.Parameters(name = "{0}") fun routes() = listOf("today", "quotes", "pray/pr1", "plan", "diary", "money", "learn", "films", "reflect", "settings", "write") } }
+
+/** Pictures of the film pages with real posters. Runs only by hand, where TMDB can be reached. */
+@RunWith(org.robolectric.RobolectricTestRunner::class) @Config(sdk = [36], qualifiers = PIXEL7)
+class CinemaPictures : Pages("films") {
+    @Test fun real() {
+        Assume.assumeTrue(System.getProperty("tmdb").orEmpty().isNotEmpty())
+        // Robolectric's drawing library must be used once on this thread before posters are read on others.
+        Bitmap.createBitmap(4, 4, Bitmap.Config.ARGB_8888).run { val data = java.nio.ByteBuffer.allocateDirect(64); copyPixelsToBuffer(data); data.rewind(); copyPixelsFromBuffer(data) }
+        java.io.ByteArrayOutputStream().also { Bitmap.createBitmap(4, 4, Bitmap.Config.ARGB_8888).compress(Bitmap.CompressFormat.JPEG, 90, it) }.toByteArray().let { android.graphics.ImageDecoder.decodeBitmap(android.graphics.ImageDecoder.createSource(java.nio.ByteBuffer.wrap(it))); android.graphics.BitmapFactory.decodeByteArray(it, 0, it.size) }
+        val app = ApplicationProvider.getApplicationContext<App>()
+        app.core.tmdb = Tmdb(app, { "0".repeat(32) }, { })
+        runBlocking { SampleData.fill(app.core.db); app.core.settings.set("theme", "light")
+            for (id in listOf("Q44578", "Q172241", "Q25188", "Q47703", "Q184843")) app.core.catalogue.film(id)?.let { app.core.store.save(it.copy(watchlist = true)) } }
+        rule.waitUntil(10_000) { app.core.settings.values.value?.onboarded == true }
+        for (page in listOf("films", "film-list/watch", "film-search", "film/tmdb:tv:1396")) {
+            rule.runOnUiThread { rule.activity.asked.value = page }
+            repeat(24) { rule.waitForIdle(); Thread.sleep(500) }
+            File(System.getProperty("screenshots"), "tmdb-${page.replace('/', '_')}.png").outputStream().use { rule.onAllNodes(isRoot()).onFirst().captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, it) }
+            if (page == "films") { rule.onAllNodes(hasScrollToIndexAction()).onFirst().performScrollToIndex(4); repeat(8) { rule.waitForIdle(); Thread.sleep(500) }
+                File(System.getProperty("screenshots"), "tmdb-films-2.png").outputStream().use { rule.onAllNodes(isRoot()).onFirst().captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, it) } }
+        }
+    }
+}

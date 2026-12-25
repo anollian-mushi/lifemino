@@ -11,7 +11,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.*
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.*
 import com.anodomino.lifemino.core.*
 import com.anodomino.lifemino.data.*
 import java.time.*
@@ -40,41 +40,28 @@ fun TodayPage() {
     val diaryOpen = remember { core.lock.open }.seen()
     val question by produceState("", today, tasks, activities) { value = DiaryQuestions.of(today, core.store.factsOf(today)) }
 
-    Page(greeting(LocalTime.now().hour, settings.name), back = false, actions = { IconButton({ nav.go("settings") }) { Icon(Icons.Rounded.Settings, "Settings") } }) {
+    Page(greeting(LocalTime.now().hour, settings.name), back = false, actions = { IconButton({ nav.go("settings") }) { Icon(Icons.Rounded.Settings, "Settings") } }, top = { if (tasks != null) DayDomino(today, tasks.count { !it.done && it.dueDay != null && it.dueDay <= today }, tasks.count { it.completedAt?.local()?.toLocalDate() == today }) }) {
         if (tasks == null || activities == null || entries == null) return@Page
         val open = tasks.filter { !it.done && it.dueDay != null && it.dueDay <= today }.sortedWith(taskOrder)
-        val finished = tasks.count { it.completedAt?.local()?.toLocalDate() == today }
         val plans = activities.filter { Planner.occurs(it.startAt, it.endAt, today, zone) }
 
-        item("head") {
-            Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.hero, contentColor = Color.White) {
-                Row(Modifier.fillMaxWidth().padding(18.dp), Arrangement.spacedBy(18.dp), Alignment.CenterVertically) {
-                    DateTile(today, highlighted = true, large = true)
-                    Column(Modifier.weight(1f)) {
-                        Text(today.format(java.time.format.DateTimeFormatter.ofPattern("EEEE")), style = MaterialTheme.typography.headlineSmall)
-                        val total = open.size + finished
-                        Text(if (total == 0) "Nothing is due today" else if (open.isEmpty()) "Everything is done" else "$finished of $total done", style = MaterialTheme.typography.bodyLarge, color = Color(0xFFCFCBEF))
-                        if (total in 1..12) Row(Modifier.padding(top = 10.dp), Arrangement.spacedBy(5.dp)) {
-                            repeat(total) { Box(Modifier.size(10.dp).background(if (it < finished) Orange else Color(0xFF4A42A0), androidx.compose.foundation.shape.CircleShape)) }
-                        } else if (total > 12) Bar(finished.toFloat() / total, Modifier.padding(top = 10.dp))
-                    }
-                }
-            }
-        }
+        if (settings.showReflect && practices != null && practiceDays != null) item("prayer") { PrayerToday(practices.filter { it.lastDay == null || it.lastDay >= today }, practiceDays, today) }
 
-        item("tasks-head") { Heading("Tasks", "Add") { nav.go("task/new") } }
-        if (open.isEmpty()) item("tasks-none") { Line("Your list for today is clear", "Add something, or enjoy the space.", Icons.Rounded.WbSunny, { nav.go("task/new") }) }
-        else item("tasks") { Tile(padding = 0.dp) { open.take(6).forEachIndexed { i, task -> if (i > 0) HorizontalDivider(Modifier.padding(start = 56.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = .6f)); TaskRow(task, today) } } }
+        item("tasks-head") { In(Section.PLAN) { Heading("Tasks", "Add") { nav.go("task/new") } } }
+        if (open.isEmpty()) item("tasks-none") { In(Section.PLAN) { Line("Your list for today is clear", "Add something, or enjoy the space.", Icons.Rounded.WbSunny, { nav.go("task/new") }) } }
+        else item("tasks") { In(Section.PLAN) { Tile(padding = 0.dp) { open.take(6).forEachIndexed { i, task -> if (i > 0) HorizontalDivider(Modifier.padding(start = 56.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = .6f)); TaskRow(task, today) } } } }
         if (open.size > 6) item("tasks-more") { TextButton({ nav.go("plan") }) { Text("${open.size - 6} more") } }
 
         if (plans.isNotEmpty()) {
-            item("plan-head") { Heading("Plan", "Open") { nav.go("plan") } }
-            item("plan") { Tile(padding = 0.dp) { plans.forEach { ActivityRow(it) } } }
+            item("plan-head") { In(Section.PLAN) { Heading("Plan", "Open") { nav.go("plan") } } }
+            item("plan") { In(Section.PLAN) { Tile(padding = 0.dp) { plans.forEach { ActivityRow(it) } } } }
         }
 
-        item("diary-head") { Heading("Diary", "Open") { nav.go("diary") } }
+        item("quote") { Column(Modifier.padding(top = 8.dp)) { QuoteToday(today) } }
+
+        item("diary-head") { In(Section.DIARY) { Heading("Diary", "Open") { nav.go("diary") } } }
         val written = entries.count { it.day == today }
-        item("diary") {
+        item("diary") { In(Section.DIARY) {
             Tile(color = MaterialTheme.colorScheme.tertiaryContainer) {
                 Text(if (written > 0) "You kept something today" else question, style = MaterialTheme.typography.titleLarge)
                 Text(if (written > 0) "Add another moment if you like." else "One line, one photo or a voice note is enough.", Modifier.padding(top = 4.dp), style = MaterialTheme.typography.bodyMedium)
@@ -82,9 +69,9 @@ fun TodayPage() {
                     Button({ nav.go("write") }, colors = ButtonDefaults.buttonColors(MaterialTheme.colorScheme.onTertiaryContainer, MaterialTheme.colorScheme.tertiaryContainer)) { Icon(Icons.Rounded.Edit, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Write") }
                 }
             }
-        }
+        } }
         val memory = if (diaryOpen == true) Memories.of(today, entries.map { it.day }).firstOrNull() else null
-        if (memory != null) item("memory") {
+        if (memory != null) item("memory") { In(Section.DIARY) {
             val entry = entries.first { it.day == memory.day }
             val picture = media.orEmpty().firstOrNull { it.ownerId == entry.id && it.type != Media.AUDIO }
             Tile(onClick = { nav.go("entry/${entry.id}") }) {
@@ -97,38 +84,42 @@ fun TodayPage() {
                     if (picture != null) Picture(picture, Modifier.size(64.dp))
                 }
             }
-        }
+        } }
 
-        if (settings.showReflect && practices != null && practiceDays != null) {
-            val due = practices.filter { Practices.includes(today.dayOfWeek, it.weekdays) }
-            if (due.isNotEmpty()) {
-                item("practice-head") { Heading("Practices", "Open") { nav.go("reflect") } }
-                item("practices") { Tile(padding = 0.dp) { due.forEach { PracticeRow(it, practiceDays, today) } } }
-            }
-        }
-
-        if (settings.showMoney && !transactions.isNullOrEmpty()) item("money") {
+        if (settings.showMoney && !transactions.isNullOrEmpty()) item("money") { In(Section.MONEY) {
             val report = MoneyReport(transactions.map { it.entry() }, settings.currency, today.withDayOfMonth(1)..today)
             Column {
                 Heading("Money this month", "Open") { nav.go("money") }
                 Tile(onClick = { nav.go("money") }) { Row { Figure("In", report.income, settings.currency, Modifier.weight(1f), MaterialTheme.colorScheme.incoming); Figure("Out", report.expenses, settings.currency, Modifier.weight(1f)) } }
             }
-        }
+        } }
 
         val ready = cards.orEmpty().count { it.dueDay != null && it.dueDay <= today }
-        if (settings.showLearn && ready > 0) item("cards") { Column { Heading("Learning"); Line(many(ready, "card is", "cards are") + " ready to review", "A few minutes keep them fresh.", Icons.Rounded.Style, { nav.go("cards") }) } }
+        if (settings.showLearn && ready > 0) item("cards") { In(Section.LEARN) { Column { Heading("Learning"); Line(many(ready, "card is", "cards are") + " ready to review", "A few minutes keep them fresh.", Icons.Rounded.Style, { nav.go("cards") }) } } }
 
-        item("quote") {
-            val quote = Quote.ofTheDay(if (settings.showReflect && settings.scripture) Quote.scripture else Quote.everyday, today)
-            Column(Modifier.fillMaxWidth().padding(12.dp, 20.dp, 12.dp, 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("“${quote.text}”", style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onBackground)
-                Quiet(quote.source, Modifier.padding(top = 6.dp))
-            }
-        }
         val last = core.local.lastBackup
         val hasMuch = tasks.size + entries.size + transactions.orEmpty().size >= 15
         if (hasMuch && (last == null || ChronoUnit.DAYS.between(last, Instant.now()) > 30)) item("backup") {
             Line(if (last == null) "Your data exists only on this phone" else "Your last backup is more than a month old", "Make a backup when you have a minute.", Icons.Rounded.Backup, { nav.go("backup") })
+        }
+    }
+}
+
+/** The day as one domino: the date on one half, a dot for each task on the other. */
+@Composable
+private fun DayDomino(today: LocalDate, open: Int, finished: Int) {
+    val total = open + finished
+    Surface(Modifier.padding(16.dp, 2.dp, 16.dp, 18.dp).fillMaxWidth(), shape = MaterialTheme.shapes.extraLarge, color = Ink, contentColor = Color.White) {
+        Row(Modifier.height(IntrinsicSize.Min), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f).padding(20.dp, 14.dp)) {
+                Text(today.dayOfMonth.toString(), style = MaterialTheme.typography.displaySmall.copy(fontSize = 54.sp, lineHeight = 54.sp))
+                Text(today.format(java.time.format.DateTimeFormatter.ofPattern("EEEE, MMMM")), style = MaterialTheme.typography.titleSmall)
+            }
+            Box(Modifier.padding(vertical = 16.dp).width(2.dp).fillMaxHeight().background(Color.White.copy(alpha = .3f)))
+            Column(Modifier.weight(1f).padding(14.dp), Arrangement.spacedBy(8.dp), Alignment.CenterHorizontally) {
+                if (total in 1..9) Face(total, Sun, size = 62.dp, filled = finished) else if (total > 9) Text("$finished/$total", style = MaterialTheme.typography.headlineLarge, color = Sun)
+                Text(if (total == 0) "Nothing is due today" else if (open == 0) "Everything is done" else "$finished of $total done", style = MaterialTheme.typography.titleSmall, textAlign = TextAlign.Center)
+            }
         }
     }
 }

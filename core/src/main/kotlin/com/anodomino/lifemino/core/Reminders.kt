@@ -9,7 +9,7 @@ import java.time.ZoneId
 data class Reminder(val key: String, val at: Instant, val title: String, val text: String, val route: String, val channel: Channel) {
     enum class Channel(val id: String, val title: String) {
         PLAN("plan", "Tasks, plans and goals"), MONEY("money", "Payments and loans"), LEARN("learn", "Learning"),
-        DIARY("diary", "Diary"), REFLECT("reflect", "Practices"),
+        DIARY("diary", "Diary"), REFLECT("reflect", "Prayer and practices"),
     }
 }
 
@@ -36,10 +36,13 @@ object ReminderPlan {
     }
 
     /** For the coming week, without days that are already done. */
-    fun practice(id: String, title: String, weekdays: Int, time: LocalTime?, done: Set<LocalDate>, today: LocalDate, zone: ZoneId): List<Reminder> {
+    fun practice(id: String, title: String, weekdays: Int, time: LocalTime?, done: Set<LocalDate>, today: LocalDate, zone: ZoneId, first: LocalDate? = null, last: LocalDate? = null): List<Reminder> {
         if (time == null) return emptyList()
-        return (0L..6L).map { today.plusDays(it) }.filter { Practices.includes(it.dayOfWeek, weekdays) && it !in done }
-            .map { Reminder("practice-$id-$it", at(it, time, zone), title, "A moment for yourself", "reflect", Reminder.Channel.REFLECT) }
+        return (0L..6L).map { today.plusDays(it) }.filter { Practices.isOn(it, weekdays, first, last) && it !in done }
+            .map { day ->
+                val text = Practices.position(day, weekdays, first, last)?.let { (n, all) -> "Day $n of $all" } ?: "It is time"
+                Reminder("practice-$id-$day", at(day, time, zone), title, text, "pray/$id", Reminder.Channel.REFLECT)
+            }
     }
 
     /** What to show now and when to wake up next. Anything older than a day is no longer announced. */

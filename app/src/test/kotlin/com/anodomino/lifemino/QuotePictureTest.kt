@@ -2,7 +2,8 @@ package com.anodomino.lifemino
 
 import android.graphics.*
 import androidx.test.core.app.ApplicationProvider
-import com.anodomino.lifemino.core.Quote
+import com.anodomino.lifemino.core.*
+import com.anodomino.lifemino.data.QuoteBook
 import com.anodomino.lifemino.widget.QuotePicture
 import java.io.File
 import org.junit.Assert.*
@@ -25,7 +26,7 @@ class QuotePictureTest {
     @Test fun everyQuoteFillsTheWidgetAndIsComplete() {
         val folder = System.getProperty("screenshots").orEmpty()
         for ((name, width, height) in listOf(Triple("wide", 330, 170), Triple("small", 150, 90), Triple("flat", 330, 60))) {
-            val quotes = (Quote.everyday + Quote.scripture).filter { it.text.length <= 120 }
+            val quotes = QuoteTopic.entries.flatMap { QuoteBook(context).list(it).take(40) }.filter { it.text.length <= 130 }
             for (quote in quotes) {
                 val w = (width * 2.625f).toInt(); val h = (height * 2.625f).toInt()
                 val rows = ink(QuotePicture.draw(context, "“${quote.text}”", w, h))
@@ -35,8 +36,9 @@ class QuotePictureTest {
         }
         if (folder.isNotEmpty()) {
             val sheet = Bitmap.createBitmap(1900, 1500, Bitmap.Config.ARGB_8888); val canvas = Canvas(sheet); canvas.drawColor(Color.WHITE)
-            val paint = Paint().apply { colorFilter = PorterDuffColorFilter(0xFF130E43.toInt(), PorterDuff.Mode.SRC_IN) }
-            listOf(Quote.everyday[26], Quote.everyday[4], Quote.everyday[18], Quote.everyday[0], Quote.scripture[15], Quote.everyday[25]).forEachIndexed { i, q -> canvas.drawBitmap(QuotePicture.draw(context, "“${q.text}”", 866, 446), 30f + i % 2 * 940, 25f + i / 2 * 490, paint) }
+            val paint = Paint().apply { colorFilter = PorterDuffColorFilter(0xFF211D19.toInt(), PorterDuff.Mode.SRC_IN) }
+            val some = QuoteBook(context).list(QuoteTopic.WRITERS)
+            listOf(some[26], some[4], some[18], some[0], some[15], some[25]).forEachIndexed { i, q -> canvas.drawBitmap(QuotePicture.draw(context, "“${q.text}”", 866, 446), 30f + i % 2 * 940, 25f + i / 2 * 490, paint) }
             File(folder, "quotes.png").outputStream().use { sheet.compress(Bitmap.CompressFormat.PNG, 100, it) }
         }
     }

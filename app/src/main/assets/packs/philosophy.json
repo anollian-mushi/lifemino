@@ -1,0 +1,216 @@
+{
+ "id": "philosophy",
+ "title": "Philosophy to live by",
+ "summary": "Great questions and the people who asked them.",
+ "symbol": "idea",
+ "lessons": [
+  {
+   "title": "Socrates asks",
+   "text": "Socrates lived in Athens and died in 399 BC. He wrote nothing. We know him mostly from his pupil Plato.\n\nHe asked people simple questions, such as “What is courage?”, until they saw that they knew less than they thought. This way of asking is called the Socratic method. In Plato's Apology he says that the unexamined life is not worth living."
+  },
+  {
+   "title": "The Stoics",
+   "text": "Stoicism began in Athens around 300 BC with Zeno of Citium. Its most famous later voices are Seneca, a statesman; Epictetus, who had been a slave; and Marcus Aurelius, an emperor.\n\nTheir central idea: some things depend on us, such as our choices, and others do not, such as fame, weather and what people say. Peace comes from caring for the first and accepting the second."
+  },
+  {
+   "title": "Virtue is a habit",
+   "text": "Aristotle was a pupil of Plato and the teacher of Alexander the Great. In the Nicomachean Ethics he says that we become just by doing just things, and brave by doing brave things.\n\nA virtue often lies between two extremes. Courage, for example, stands between cowardice and recklessness."
+  },
+  {
+   "title": "Ubuntu",
+   "text": "Ubuntu is an idea found in many languages of southern Africa. It is often explained with the Zulu saying “umuntu ngumuntu ngabantu”: a person is a person through other people.\n\nIt says that we become fully human through our bonds with others. Archbishop Desmond Tutu made the idea known around the world."
+  }
+ ],
+ "cards": [
+  {
+   "front": "What is the Socratic method?",
+   "back": "Finding the truth by asking questions"
+  },
+  {
+   "front": "Who was the teacher of Plato?",
+   "back": "Socrates"
+  },
+  {
+   "front": "Who was the teacher of Aristotle?",
+   "back": "Plato"
+  },
+  {
+   "front": "Who founded Stoicism?",
+   "back": "Zeno of Citium"
+  },
+  {
+   "front": "Which Stoic was a Roman emperor?",
+   "back": "Marcus Aurelius"
+  },
+  {
+   "front": "Which Stoic had been a slave?",
+   "back": "Epictetus"
+  },
+  {
+   "front": "What book did Marcus Aurelius write?",
+   "back": "Meditations"
+  },
+  {
+   "front": "What does the word “philosophy” mean?",
+   "back": "Love of wisdom"
+  },
+  {
+   "front": "Who said “I think, therefore I am”?",
+   "back": "René Descartes"
+  },
+  {
+   "front": "What is ethics?",
+   "back": "The study of what is right and good"
+  },
+  {
+   "front": "What is logic?",
+   "back": "The study of correct reasoning"
+  },
+  {
+   "front": "Where does virtue often lie, for Aristotle?",
+   "back": "Between two extremes"
+  },
+  {
+   "front": "What does ubuntu say?",
+   "back": "A person is a person through other people"
+  },
+  {
+   "front": "Which Chinese thinker taught respect, duty and care in the family?",
+   "back": "Confucius"
+  },
+  {
+   "front": "Which book is linked with Laozi?",
+   "back": "The Tao Te Ching"
+  },
+  {
+   "front": "Who wrote The Republic?",
+   "back": "Plato"
+  },
+  {
+   "front": "What did Plato found in Athens?",
+   "back": "The Academy"
+  },
+  {
+   "front": "What did Kant ask of a rule for acting?",
+   "back": "That you could want everyone to follow it"
+  },
+  {
+   "front": "What do utilitarians want to increase?",
+   "back": "The happiness of the greatest number"
+  },
+  {
+   "front": "Who wrote On Liberty?",
+   "back": "John Stuart Mill"
+  }
+ ],
+ "quiz": [
+  {
+   "prompt": "Who drank hemlock in Athens in 399 BC?",
+   "answer": "Socrates",
+   "wrong": [
+    "Plato",
+    "Aristotle",
+    "Seneca"
+   ]
+  },
+  {
+   "prompt": "Which of these was a Stoic?",
+   "answer": "Epictetus",
+   "wrong": [
+    "Plato",
+    "Kant",
+    "Descartes"
+   ]
+  },
+  {
+   "prompt": "What does “philosophy” mean?",
+   "answer": "Love of wisdom",
+   "wrong": [
+    "Study of stars",
+    "Art of speaking",
+    "Love of truthfulness"
+   ]
+  },
+  {
+   "prompt": "Who wrote Meditations?",
+   "answer": "Marcus Aurelius",
+   "wrong": [
+    "Seneca",
+    "Aristotle",
+    "Confucius"
+   ]
+  },
+  {
+   "prompt": "Who said “I think, therefore I am”?",
+   "answer": "René Descartes",
+   "wrong": [
+    "John Locke",
+    "Immanuel Kant",
+    "David Hume"
+   ]
+  },
+  {
+   "prompt": "Who taught Alexander the Great?",
+   "answer": "Aristotle",
+   "wrong": [
+    "Plato",
+    "Socrates",
+    "Zeno"
+   ]
+  },
+  {
+   "prompt": "Between what does courage stand, for Aristotle?",
+   "answer": "Cowardice and recklessness",
+   "wrong": [
+    "Pride and shame",
+    "Wealth and poverty",
+    "Joy and sadness"
+   ]
+  },
+  {
+   "prompt": "Where does the word ubuntu come from?",
+   "answer": "Southern Africa",
+   "wrong": [
+    "Ancient Greece",
+    "China",
+    "India"
+   ]
+  },
+  {
+   "prompt": "Who wrote The Republic?",
+   "answer": "Plato",
+   "wrong": [
+    "Aristotle",
+    "Epictetus",
+    "Mill"
+   ]
+  },
+  {
+   "prompt": "What depends on us, for the Stoics?",
+   "answer": "Our choices",
+   "wrong": [
+    "The weather",
+    "Our fame",
+    "What others say"
+   ]
+  }
+ ],
+ "sources": [
+  {
+   "title": "Wikipedia: Socrates",
+   "url": "https://en.wikipedia.org/wiki/Socrates"
+  },
+  {
+   "title": "Wikipedia: Stoicism",
+   "url": "https://en.wikipedia.org/wiki/Stoicism"
+  },
+  {
+   "title": "Wikipedia: Nicomachean Ethics",
+   "url": "https://en.wikipedia.org/wiki/Nicomachean_Ethics"
+  },
+  {
+   "title": "Wikipedia: Ubuntu philosophy",
+   "url": "https://en.wikipedia.org/wiki/Ubuntu_philosophy"
+  }
+ ]
+}

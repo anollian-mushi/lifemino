@@ -52,7 +52,7 @@ fun ActivityRow(activity: Activity) {
     Row(Modifier.fillMaxWidth().clickable { nav.go("activity/${activity.id}") }.padding(16.dp, 6.dp, 4.dp, 6.dp).height(IntrinsicSize.Min), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
         val start = activity.startAt.local(); val end = activity.endAt.local()
         Column(Modifier.widthIn(min = 68.dp)) { Text(start.toLocalTime().short(), style = MaterialTheme.typography.titleSmall); Quiet(end.toLocalTime().short()) }
-        Box(Modifier.width(4.dp).fillMaxHeight().clip(CircleShapeSmall).background(if (activity.completedAt != null) Orange else MaterialTheme.colorScheme.primary))
+        Box(Modifier.width(4.dp).fillMaxHeight().clip(CircleShapeSmall).background(if (activity.completedAt != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primary))
         Column(Modifier.weight(1f)) {
             Text(activity.title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Quiet(listOfNotNull(Duration.between(activity.startAt, activity.endAt).text(), activity.category.ifEmpty { null }).joinToString(" · "))
@@ -122,7 +122,7 @@ fun PlanPage() {
                     Tile(onClick = { nav.go("goal/${goal.id}") }) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(goal.title, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-                            if (goal.completedAt != null) Icon(Icons.Rounded.EmojiEvents, "Reached", tint = Orange)
+                            if (goal.completedAt != null) Icon(Icons.Rounded.EmojiEvents, "Reached", tint = MaterialTheme.colorScheme.primary)
                         }
                         val parts = listOfNotNull(if (goal.completedAt != null) "Reached ${goal.completedAt.local().toLocalDate().inside(today)}" else goal.targetDay?.let { "By ${it.inside(today)}" }, goal.category.ifEmpty { null }, if (steps.isNotEmpty()) "$done of ${many(steps.size, "step")}" else null)
                         if (parts.isNotEmpty()) Quiet(parts.joinToString(" · "))
@@ -152,7 +152,7 @@ private fun WeekStrip(day: LocalDate, today: LocalDate, marked: Set<LocalDate>, 
                 val color = if (chosen) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
                 Text(d.dayOfWeek.getDisplayName(TextStyle.NARROW, Locale.getDefault()), style = MaterialTheme.typography.labelMedium, color = color.copy(alpha = .8f))
                 Text(d.dayOfMonth.toString(), style = MaterialTheme.typography.titleMedium, color = color, fontWeight = if (d == today) FontWeight.Bold else null)
-                Box(Modifier.padding(top = 3.dp).size(6.dp).clip(androidx.compose.foundation.shape.CircleShape).background(if (d in marked) Orange else androidx.compose.ui.graphics.Color.Transparent))
+                Box(Modifier.padding(top = 3.dp).size(6.dp).clip(androidx.compose.foundation.shape.CircleShape).background(if (d in marked) MaterialTheme.colorScheme.primary else androidx.compose.ui.graphics.Color.Transparent))
             }
         }
     }
@@ -162,9 +162,7 @@ private fun WeekStrip(day: LocalDate, today: LocalDate, marked: Set<LocalDate>, 
 fun rememberCategories(): List<String> {
     val core = LocalCore.current
     return produceState(emptyList<String>()) {
-        val plan = core.db.plan()
-        val used = plan.allTasks().map { it.category } + plan.allActivities().map { it.category } + plan.allGoals().map { it.category }
-        value = (used.filter { it.isNotBlank() }.groupingBy { it }.eachCount().entries.sortedByDescending { it.value }.map { it.key } + listOf("Home", "Work", "Family", "Health", "Study")).distinct()
+        value = core.store.categories()
     }.value
 }
 

@@ -1,0 +1,212 @@
+{
+ "id": "africa",
+ "title": "Africa",
+ "summary": "Lands, kingdoms and people of the second largest continent.",
+ "symbol": "globe",
+ "lessons": [
+  {
+   "title": "The continent",
+   "text": "Africa is the second largest continent, after Asia, and has the second largest population. The African Union has 55 member states.\n\nIts highest mountain is Kilimanjaro in Tanzania, 5,895 metres. The Nile flows north to the Mediterranean and is counted among the longest rivers on Earth. The Sahara is the largest hot desert in the world."
+  },
+  {
+   "title": "Great kingdoms",
+   "text": "The kingdom of Aksum, in today's Ethiopia and Eritrea, traded with Rome and India and struck its own coins.\n\nIn West Africa, the Mali Empire grew rich from gold and salt. Its ruler Mansa Musa made a famous pilgrimage to Mecca in 1324. Timbuktu became a centre of learning.\n\nGreat Zimbabwe was a city of stone built between the 11th and 15th centuries."
+  },
+  {
+   "title": "The way to independence",
+   "text": "Ghana became independent in 1957 under Kwame Nkrumah. In 1960, seventeen African countries became independent, so it is called the Year of Africa.\n\nIn South Africa, apartheid separated people by race by law. Nelson Mandela spent 27 years in prison and became president in 1994, after the first election open to all."
+  }
+ ],
+ "cards": [
+  {
+   "front": "What is the highest mountain in Africa?",
+   "back": "Kilimanjaro, 5,895 metres"
+  },
+  {
+   "front": "Into which sea does the Nile flow?",
+   "back": "The Mediterranean"
+  },
+  {
+   "front": "What is the largest hot desert in the world?",
+   "back": "The Sahara"
+  },
+  {
+   "front": "How many member states does the African Union have?",
+   "back": "55"
+  },
+  {
+   "front": "Which year is called the Year of Africa?",
+   "back": "1960"
+  },
+  {
+   "front": "Who led Ghana to independence?",
+   "back": "Kwame Nkrumah"
+  },
+  {
+   "front": "When did Ghana become independent?",
+   "back": "1957"
+  },
+  {
+   "front": "Who was Mansa Musa?",
+   "back": "A ruler of the Mali Empire, famous for his pilgrimage of 1324"
+  },
+  {
+   "front": "Where was the kingdom of Aksum?",
+   "back": "In today's Ethiopia and Eritrea"
+  },
+  {
+   "front": "What was Great Zimbabwe?",
+   "back": "A city of stone, built between the 11th and 15th centuries"
+  },
+  {
+   "front": "When did Nelson Mandela become president?",
+   "back": "1994"
+  },
+  {
+   "front": "Which African woman won the Nobel Peace Prize in 2004 for planting trees and democracy?",
+   "back": "Wangari Maathai of Kenya"
+  },
+  {
+   "front": "Who was the first elected woman to lead an African country?",
+   "back": "Ellen Johnson Sirleaf of Liberia"
+  },
+  {
+   "front": "Who wrote Things Fall Apart?",
+   "back": "Chinua Achebe"
+  },
+  {
+   "front": "What is the largest lake in Africa?",
+   "back": "Lake Victoria"
+  },
+  {
+   "front": "Which language is spoken widely in East Africa?",
+   "back": "Swahili"
+  },
+  {
+   "front": "What is the largest country in Africa by area?",
+   "back": "Algeria"
+  },
+  {
+   "front": "Which country in Africa has the most people?",
+   "back": "Nigeria"
+  },
+  {
+   "front": "What is the capital of Ethiopia?",
+   "back": "Addis Ababa"
+  },
+  {
+   "front": "Which large island lies off the coast of Mozambique?",
+   "back": "Madagascar"
+  }
+ ],
+ "quiz": [
+  {
+   "prompt": "What is the highest mountain in Africa?",
+   "answer": "Kilimanjaro",
+   "wrong": [
+    "Mount Kenya",
+    "Ras Dashen",
+    "Mount Elgon"
+   ]
+  },
+  {
+   "prompt": "Which is the largest country in Africa by area?",
+   "answer": "Algeria",
+   "wrong": [
+    "Sudan",
+    "Nigeria",
+    "Egypt"
+   ]
+  },
+  {
+   "prompt": "Who wrote Things Fall Apart?",
+   "answer": "Chinua Achebe",
+   "wrong": [
+    "Wole Soyinka",
+    "Ngũgĩ wa Thiong’o",
+    "Nadine Gordimer"
+   ]
+  },
+  {
+   "prompt": "Who led Ghana to independence?",
+   "answer": "Kwame Nkrumah",
+   "wrong": [
+    "Jomo Kenyatta",
+    "Julius Nyerere",
+    "Patrice Lumumba"
+   ]
+  },
+  {
+   "prompt": "Which year is called the Year of Africa?",
+   "answer": "1960",
+   "wrong": [
+    "1945",
+    "1975",
+    "1994"
+   ]
+  },
+  {
+   "prompt": "What is the capital of Ethiopia?",
+   "answer": "Addis Ababa",
+   "wrong": [
+    "Asmara",
+    "Nairobi",
+    "Khartoum"
+   ]
+  },
+  {
+   "prompt": "Which country has the most people?",
+   "answer": "Nigeria",
+   "wrong": [
+    "Egypt",
+    "Ethiopia",
+    "South Africa"
+   ]
+  },
+  {
+   "prompt": "Where was Timbuktu's empire of gold and salt?",
+   "answer": "Mali",
+   "wrong": [
+    "Aksum",
+    "Zimbabwe",
+    "Kongo"
+   ]
+  },
+  {
+   "prompt": "Who won the Nobel Peace Prize in 2004?",
+   "answer": "Wangari Maathai",
+   "wrong": [
+    "Desmond Tutu",
+    "Nelson Mandela",
+    "Kofi Annan"
+   ]
+  },
+  {
+   "prompt": "What is Africa's largest lake?",
+   "answer": "Lake Victoria",
+   "wrong": [
+    "Lake Tanganyika",
+    "Lake Malawi",
+    "Lake Chad"
+   ]
+  }
+ ],
+ "sources": [
+  {
+   "title": "Wikipedia: Africa",
+   "url": "https://en.wikipedia.org/wiki/Africa"
+  },
+  {
+   "title": "Wikipedia: Mali Empire",
+   "url": "https://en.wikipedia.org/wiki/Mali_Empire"
+  },
+  {
+   "title": "Wikipedia: Kingdom of Aksum",
+   "url": "https://en.wikipedia.org/wiki/Kingdom_of_Aksum"
+  },
+  {
+   "title": "Wikipedia: Year of Africa",
+   "url": "https://en.wikipedia.org/wiki/Year_of_Africa"
+  }
+ ]
+}

@@ -16,7 +16,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.*
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.*
 import com.anodomino.lifemino.core.*
 import com.anodomino.lifemino.data.*
 import java.math.BigDecimal
@@ -74,29 +74,26 @@ fun MoneyPage() {
     var chosen by rememberSaveable { mutableStateOf<String?>(null) }
     var month by rememberSaveable { mutableStateOf(LocalDate.now().withDayOfMonth(1)) }
     val today = today()
-    Page("Money", back = false, add = { nav.go("transaction/new") }, addText = "Record") {
-        if (transactions == null || savings == null || contributions == null || investments == null || loans == null || repayments == null || budgets == null || repeating == null) return@Page
-        val used = (listOf(settings.currency) + transactions.map { it.currency } + savings.map { it.currency } + investments.map { it.currency } + loans.map { it.currency }).distinct()
-        val currency = chosen?.takeIf { it in used } ?: settings.currency
-        val entries = transactions.map { it.entry() }
-        val setAside = savings.filter { it.currency == currency }.flatMap { s -> contributions.filter { it.savingId == s.id } }.map { it.amount }.total()
-        val position = MoneyPosition(entries, currency, setAside, investments.filter { it.currency == currency }.map { Holding(it.cost, it.value, it.returns, it.paidFromBalance) }, loans.filter { it.currency == currency }.map { it.status(repayments, today) })
-        if (used.size > 1) item("currencies") { Choices(used, currency, { it }) { chosen = it } }
-        item("position") {
-            Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.hero, contentColor = Color.White) {
-                Column(Modifier.fillMaxWidth().padding(20.dp)) {
-                    Text("Balance", style = MaterialTheme.typography.bodyMedium, color = Color(0xFFCFCBEF))
-                    Text(Amounts.show(position.balance, currency), style = MaterialTheme.typography.displaySmall)
-                    if (setAside.signum() > 0) Text("${Amounts.show(position.available, currency)} free, ${Amounts.show(setAside, currency)} saved for goals", style = MaterialTheme.typography.bodyMedium, color = Color(0xFFCFCBEF))
+    if (transactions == null || savings == null || contributions == null || investments == null || loans == null || repayments == null || budgets == null || repeating == null) { Page("Money", back = false) {}; return }
+    val used = (listOf(settings.currency) + transactions.map { it.currency } + savings.map { it.currency } + investments.map { it.currency } + loans.map { it.currency }).distinct()
+    val currency = chosen?.takeIf { it in used } ?: settings.currency
+    val entries = transactions.map { it.entry() }
+    val setAside = savings.filter { it.currency == currency }.flatMap { s -> contributions.filter { it.savingId == s.id } }.map { it.amount }.total()
+    val position = MoneyPosition(entries, currency, setAside, investments.filter { it.currency == currency }.map { Holding(it.cost, it.value, it.returns, it.paidFromBalance) }, loans.filter { it.currency == currency }.map { it.status(repayments, today) })
+    Page("Money", back = false, add = { nav.go("transaction/new") }, addText = "Record", top = {
+        Column(Modifier.fillMaxWidth().padding(16.dp, 0.dp, 16.dp, 20.dp)) {
+                    Text("Balance", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onHeadQuiet)
+                    Text(Amounts.show(position.balance, currency), style = MaterialTheme.typography.displaySmall.copy(fontSize = 38.sp, lineHeight = 44.sp))
+                    if (setAside.signum() > 0) Text("${Amounts.show(position.available, currency)} free, ${Amounts.show(setAside, currency)} saved for goals", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onHeadQuiet)
                     if (position.netWorth.compareTo(position.balance) != 0) {
-                        HorizontalDivider(Modifier.padding(vertical = 14.dp), color = Orange, thickness = 1.5.dp)
-                        Text("Everything together", style = MaterialTheme.typography.bodyMedium, color = Color(0xFFCFCBEF))
+                        HorizontalDivider(Modifier.padding(vertical = 14.dp), color = MaterialTheme.colorScheme.onHead.copy(alpha = .35f), thickness = 1.5.dp)
+                        Text("Everything together", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onHeadQuiet)
                         Text(Amounts.show(position.netWorth, currency), style = MaterialTheme.typography.titleLarge)
-                        Text(listOfNotNull(position.investments.takeIf { it.signum() > 0 }?.let { "investments ${Amounts.show(it, currency)}" }, position.owedToMe.takeIf { it.signum() > 0 }?.let { "owed to you ${Amounts.show(it, currency)}" }, position.owedByMe.takeIf { it.signum() > 0 }?.let { "you owe ${Amounts.show(it, currency)}" }).joinToString(", ").let { "With $it" }, style = MaterialTheme.typography.bodyMedium, color = Color(0xFFCFCBEF))
+                        Text(listOfNotNull(position.investments.takeIf { it.signum() > 0 }?.let { "investments ${Amounts.show(it, currency)}" }, position.owedToMe.takeIf { it.signum() > 0 }?.let { "owed to you ${Amounts.show(it, currency)}" }, position.owedByMe.takeIf { it.signum() > 0 }?.let { "you owe ${Amounts.show(it, currency)}" }).joinToString(", ").let { "With $it" }, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onHeadQuiet)
                     }
                 }
-            }
-        }
+    }) {
+        if (used.size > 1) item("currencies") { Choices(used, currency, { it }) { chosen = it } }
         if (transactions.isEmpty()) item("start") { Empty(Icons.Rounded.AccountBalanceWallet, "Know where it goes", "Start with the money you have now, then record what comes in and goes out.", "Add a starting balance") { nav.go("transaction/opening") } }
         else {
             val report = MoneyReport(entries, currency, month..month.plusMonths(1).minusDays(1))
@@ -242,7 +239,7 @@ fun BudgetsPage() {
             val spent = MoneyReport(transactions.map { it.entry() }, b.currency, today.withDayOfMonth(1)..today.withDayOfMonth(today.lengthOfMonth())).byCategory.filter { it.first.equals(b.category, true) }.map { it.second }.total()
             Tile(onClick = { editing = b }) {
                 Row { Text(b.category, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium); Text(Amounts.show(b.amount, b.currency), style = MaterialTheme.typography.titleSmall) }
-                Bar(spent.divide(b.amount, java.math.MathContext.DECIMAL32).toFloat(), Modifier.padding(vertical = 8.dp), if (spent > b.amount) MaterialTheme.colorScheme.error else Orange)
+                Bar(spent.divide(b.amount, java.math.MathContext.DECIMAL32).toFloat(), Modifier.padding(vertical = 8.dp), if (spent > b.amount) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary)
                 Quiet(if (spent > b.amount) "${Amounts.show(spent - b.amount, b.currency)} over" else "${Amounts.show(b.amount - spent, b.currency)} left")
             }
         }
@@ -272,7 +269,7 @@ fun SavingsPage() {
         items(savings, { it.id }) { s ->
             val saved = contributions.filter { it.savingId == s.id }.map { it.amount }.total()
             Tile(onClick = { nav.go("saving/${s.id}") }) {
-                Row { Text(s.title, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium); if (saved >= s.target) Icon(Icons.Rounded.EmojiEvents, "Reached", tint = Orange) }
+                Row { Text(s.title, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium); if (saved >= s.target) Icon(Icons.Rounded.EmojiEvents, "Reached", tint = MaterialTheme.colorScheme.primary) }
                 Bar(saved.divide(s.target, java.math.MathContext.DECIMAL32).toFloat(), Modifier.padding(vertical = 8.dp))
                 Quiet("${Amounts.show(saved, s.currency)} of ${Amounts.show(s.target, s.currency)}" + (s.targetDay?.let { " · by ${it.inside()}" } ?: ""))
             }

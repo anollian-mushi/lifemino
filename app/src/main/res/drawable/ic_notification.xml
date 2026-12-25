@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Two dominoes laid as an L, for Lifemino. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
-    <group android:scaleX="0.36" android:scaleY="0.36" android:translateX="-7.44" android:translateY="-7.44">
-    <group android:pivotX="54" android:pivotY="54" android:rotation="12" android:scaleX="0.94" android:scaleY="0.94">
-        <path android:fillColor="#FFFFFF" android:pathData="M45,24h18a7,7 0 0 1 7,7v46a7,7 0 0 1 -7,7h-18a7,7 0 0 1 -7,-7v-46a7,7 0 0 1 7,-7zM43.4,32a3.1,3.1 0 1,0 6.2,0a3.1,3.1 0 1,0 -6.2,0zM50.9,39a3.1,3.1 0 1,0 6.2,0a3.1,3.1 0 1,0 -6.2,0zM58.4,46a3.1,3.1 0 1,0 6.2,0a3.1,3.1 0 1,0 -6.2,0zM43,53.2h22v1.6h-22zM54,78.4c-1.2,-1.1 -9.6,-6.6 -9.6,-12.4c0,-3.4 2.5,-5.7 5.4,-5.7c1.8,0 3.3,0.9 4.2,2.4c0.9,-1.5 2.4,-2.4 4.2,-2.4c2.9,0 5.4,2.3 5.4,5.7c0,5.8 -8.4,11.3 -9.6,12.4z" android:fillType="evenOdd" />
-    </group>
+    <group android:scaleX="0.38" android:scaleY="0.38" android:translateX="-8.52" android:translateY="-8.52">
+        <path android:fillColor="#FFFFFF" android:fillType="evenOdd" android:pathData="M39.82,26.80h9.15a4.22,4.22 0 0 1 4.22,4.22v26.75a4.22,4.22 0 0 1 -4.22,4.22h-9.15a4.22,4.22 0 0 1 -4.22,-4.22v-26.75a4.22,4.22 0 0 1 4.22,-4.22zM39.82,63.60h28.35a4.22,4.22 0 0 1 4.22,4.22v9.15a4.22,4.22 0 0 1 -4.22,4.22h-28.35a4.22,4.22 0 0 1 -4.22,-4.22v-9.15a4.22,4.22 0 0 1 4.22,-4.22zM40.53,35.60a3.87,3.87 0 1 0 7.74,0a3.87,3.87 0 1 0 -7.74,0zM40.53,53.20a3.87,3.87 0 1 0 7.74,0a3.87,3.87 0 1 0 -7.74,0zM40.53,72.40a3.87,3.87 0 1 0 7.74,0a3.87,3.87 0 1 0 -7.74,0zM59.73,72.40a3.87,3.87 0 1 0 7.74,0a3.87,3.87 0 1 0 -7.74,0z" />
     </group>
 </vector>

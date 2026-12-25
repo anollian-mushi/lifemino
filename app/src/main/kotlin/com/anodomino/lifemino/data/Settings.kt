@@ -8,6 +8,8 @@ import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
 import com.anodomino.lifemino.core.Crypto
+import com.anodomino.lifemino.core.QuoteTopic
+import com.anodomino.lifemino.core.QuranLanguage
 import java.security.KeyStore
 import java.time.Instant
 import java.util.Currency
@@ -29,8 +31,17 @@ class Settings(private val db: Db, scope: CoroutineScope) {
         val showMoney get() = map["money"] != "0"
         val showLearn get() = map["learn"] != "0"
         val showFilms get() = map["films"] != "0"
-        val showReflect get() = map["reflect"] == "1"
-        val scripture get() = map["scripture"] == "1"
+        /** On until someone switches it off. Version 1.0.0 had another name for this and was off by default. */
+        val showReflect get() = map["prayer"] != "0"
+        val quoteTopics get() = map["quoteTopics"]?.split(',')?.mapNotNull { id -> QuoteTopic.entries.firstOrNull { it.id == id } }?.ifEmpty { null } ?: QuoteTopic.usual(map["scripture"] == "1")
+        val quranLanguage get() = QuranLanguage.of(map["quranLanguage"])
+        val hiddenQuotes get() = map["hiddenQuotes"].orEmpty().split(',').filter { it.isNotEmpty() }.toSet()
+        /** Null while the list was never changed. */
+        val categories get() = map["categories"]?.split('\n')?.filter { it.isNotBlank() }
+        /** Whether new questions may be fetched. */
+        val learnOnline get() = map["learnOnline"] != "0"
+        /** The days on which the daily questions were answered, with the number of right answers. */
+        val learnDays get() = map["learnDays"].orEmpty().split(',').filter { '=' in it }.associate { it.substringBefore('=') to (it.substringAfter('=').toIntOrNull() ?: 0) }
         /** Minutes after midnight, or null when switched off. */
         val eveningMinute get() = map["evening"]?.toIntOrNull()
         val reviewMinute get() = map["review"]?.toIntOrNull()

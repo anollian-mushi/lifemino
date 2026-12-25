@@ -21,16 +21,17 @@ import com.anodomino.lifemino.work.Links
 import java.time.*
 import java.time.format.DateTimeFormatter
 
-private val back = ColorProvider(Color.White, Color(0xFF1B1647))
-private val front = ColorProvider(Navy, Color(0xFFEDEAFB))
-private val quiet = ColorProvider(Color(0xFF544F73), Color(0xFFC0BADD))
-private val accent = ColorProvider(Orange, Orange)
+private val front = ColorProvider(Ink, Color(0xFFF0ECE6))
+private val quiet = ColorProvider(Color(0xFF5B554D), Color(0xFFC6BFB5))
+/** Each widget has the colour of its part of the app. */
+private fun back(section: Section) = when (section) { Section.TODAY -> ColorProvider(Color.White, Color(0xFF221F1C)); Section.LEARN -> ColorProvider(Sun, Color(0xFF4A3808)); else -> ColorProvider(section.soft, section.softDark) }
+private fun accent(section: Section) = ColorProvider(section.strong, section.strongDark)
 
 @Composable
-private fun Card(context: Context, route: String, centred: Boolean = false, content: @Composable ColumnScope.() -> Unit) = Column(
-    GlanceModifier.fillMaxSize().appWidgetBackground().cornerRadius(22.dp).background(back).padding(14.dp).clickable(actionStartActivity(Links.intent(context, route))), verticalAlignment = if (centred) Alignment.CenterVertically else Alignment.Top) { content() }
+private fun Card(context: Context, route: String, section: Section = Section.of(route), centred: Boolean = false, content: @Composable ColumnScope.() -> Unit) = Column(
+    GlanceModifier.fillMaxSize().appWidgetBackground().cornerRadius(22.dp).background(back(section)).padding(14.dp).clickable(actionStartActivity(Links.intent(context, route))), verticalAlignment = if (centred) Alignment.CenterVertically else Alignment.Top) { content() }
 
-@Composable private fun Title(text: String) = Column { Text(text, style = TextStyle(front, 15.sp, FontWeight.Bold)); Box(GlanceModifier.padding(vertical = 6.dp)) { Box(GlanceModifier.width(28.dp).height(3.dp).cornerRadius(2.dp).background(accent)) {} } }
+@Composable private fun Title(text: String, section: Section) = Box(GlanceModifier.padding(bottom = 6.dp)) { Text(text, style = TextStyle(accent(section), 15.sp, FontWeight.Bold)) }
 @Composable private fun Body(text: String, lines: Int = 4, size: TextUnit = 14.sp) = Text(text, maxLines = lines, style = TextStyle(front, size))
 @Composable private fun Small(text: String, lines: Int = 1) = Text(text, maxLines = lines, style = TextStyle(quiet, 12.sp))
 
@@ -46,7 +47,7 @@ abstract class Widget : GlanceAppWidget() {
     /** Reads what the widget shows. When the data cannot be read, it stays friendly and empty. */
     abstract suspend fun load(core: Core): @Composable (Context) -> Unit
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val content = try { load(App.of(context).core) } catch (problem: Exception) { Log.w("Lifemino", "widget: ${problem.javaClass.simpleName}"); { c: Context -> Card(c, "today") { Title("Lifemino") } } }
+        val content = try { load(App.of(context).core) } catch (problem: Exception) { Log.w("Lifemino", "widget: ${problem.javaClass.simpleName}"); { c: Context -> Card(c, "today") { Title("Lifemino", Section.TODAY) } } }
         provideContent { content(context) }
     }
 }
@@ -58,7 +59,7 @@ class TodayWidget : Widget() {
         val plans = core.db.plan().allActivities().filter { it.completedAt == null && Planner.occurs(it.startAt, it.endAt, today, zone) }
         return { context ->
             Card(context, "today") {
-                Title(today.format(DateTimeFormatter.ofPattern("EEEE, d MMMM")))
+                Title(today.format(DateTimeFormatter.ofPattern("EEEE, d MMMM")), Section.PLAN)
                 val rows = ((LocalSize.current.height.value - 60) / 22).toInt().coerceIn(1, 12)
                 val lines = plans.map { "${it.startAt.local().toLocalTime().short()}  ${it.title}" } + tasks.map { "○  ${it.title}" }
                 if (lines.isEmpty()) Big(context, "Nothing is due today", 76)
@@ -79,8 +80,8 @@ class DiaryWidget : Widget() {
         // The day's own question could name a film or task, so the widget asks a general one.
         val question = DiaryQuestions.of(today, DayFacts())
         return { context ->
-            if (entry != null) Card(context, "entry/${entry.id}") { Title(memory.label); Big(context, entry.text.ifEmpty { "A moment without words" }.let { if (it.length > 140) it.take(140).substringBeforeLast(' ') + "…" else it }, 76) }
-            else Card(context, "write") { Title(if (written) "You kept something today" else "Your diary"); Big(context, if (written) "Add another moment?" else question, 96); Small("Tap to write") }
+            if (entry != null) Card(context, "entry/${entry.id}") { Title(memory.label, Section.DIARY); Big(context, entry.text.ifEmpty { "A moment without words" }.let { if (it.length > 140) it.take(140).substringBeforeLast(' ') + "…" else it }, 76) }
+            else Card(context, "write") { Title(if (written) "You kept something today" else "Your diary", Section.DIARY); Big(context, if (written) "Add another moment?" else question, 96); Small("Tap to write") }
         }
     }
 }
@@ -88,15 +89,12 @@ class DiaryWidget : Widget() {
 class QuoteWidget : Widget() {
     override suspend fun load(core: Core): @Composable (Context) -> Unit {
         val settings = core.settings.now()
-        val quote = Quote.ofTheDay(if (settings.showReflect && settings.scripture) Quote.scripture else Quote.everyday, LocalDate.now(), 120)
+        val quote = core.quotes.ofTheDay(settings, LocalDate.now(), maximum = 130)
         return { context ->
             // The quote takes all the room there is, in the largest size that fits.
-            Card(context, "today", centred = true) {
-                Big(context, "“${quote.text}”", 52)
-                Row(GlanceModifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Box(GlanceModifier.width(18.dp).height(3.dp).cornerRadius(2.dp).background(accent)) {}
-                    Spacer(GlanceModifier.width(8.dp)); Small(quote.source)
-                }
+            Card(context, "quotes", Section.LEARN, centred = true) {
+                Big(context, if (quote.arabic.isNotEmpty() && quote.arabic.length + quote.text.length < 170) quote.copy(text = quote.arabic).marked + "\n" + quote.text else quote.marked, 52)
+                Box(GlanceModifier.padding(top = 6.dp)) { Small(quote.author) }
             }
         }
     }
@@ -124,9 +122,9 @@ object QuotePicture {
 class MoneyWidget : Widget() {
     override suspend fun load(core: Core): @Composable (Context) -> Unit {
         val settings = core.settings.now(); val today = LocalDate.now()
-        if (!settings.moneyOnWidget || !settings.showMoney) return { context -> Card(context, "settings") { Title("Money"); Small("Switch on amounts in Lifemino's settings", 3) } }
+        if (!settings.moneyOnWidget || !settings.showMoney) return { context -> Card(context, "settings", Section.MONEY) { Title("Money", Section.MONEY); Small("Switch on amounts in Lifemino's settings", 3) } }
         val report = MoneyReport(core.db.money().allTransactions().map { it.entry() }, settings.currency, today.withDayOfMonth(1)..today)
-        return { context -> Card(context, "money") { Title(today.format(DateTimeFormatter.ofPattern("MMMM"))); Small("In"); Body(Amounts.show(report.income, settings.currency), 1); Small("Out"); Body(Amounts.show(report.expenses, settings.currency), 1) } }
+        return { context -> Card(context, "money") { Title(today.format(DateTimeFormatter.ofPattern("MMMM")), Section.MONEY); Small("In"); Body(Amounts.show(report.income, settings.currency), 1); Small("Out"); Body(Amounts.show(report.expenses, settings.currency), 1) } }
     }
 }
 

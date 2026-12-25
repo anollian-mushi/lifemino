@@ -12,6 +12,9 @@ import java.net.URLEncoder
 import java.time.Duration
 import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.*
 
@@ -23,9 +26,12 @@ import kotlinx.serialization.json.*
 class Tmdb(context: Context, private val readKey: () -> String?, private val writeKey: (String?) -> Unit, private val server: String = "https://api.themoviedb.org/3") {
     constructor(context: Context, local: LocalSettings) : this(context, { local.tmdbKey }, { local.tmdbKey = it })
 
-    class Movie(val tmdbId: Int, val title: String, val originalTitle: String, val year: Int?, val poster: String?, val overview: String, val released: String?)
-    class Details(val movie: Movie, val minutes: Int?, val genres: List<String>, val directors: List<String>, val actors: List<String>) {
-        fun film() = Film(id = "tmdb:${movie.tmdbId}", tmdbId = movie.tmdbId, title = movie.title, originalTitle = movie.originalTitle.takeIf { it != movie.title }.orEmpty(), year = movie.year,
+    /** A film, a series or another programme. */
+    class Movie(val tmdbId: Int, val title: String, val originalTitle: String, val year: Int?, val poster: String?, val overview: String, val released: String?, val series: Boolean = false) {
+        val id get() = if (series) "tmdb:tv:$tmdbId" else "tmdb:$tmdbId"
+    }
+    class Details(val movie: Movie, val minutes: Int?, val genres: List<String>, val directors: List<String>, val actors: List<String>, val seasons: Int? = null, val episodes: Int? = null) {
+        fun film() = Film(id = movie.id, tmdbId = movie.tmdbId, title = movie.title, originalTitle = movie.originalTitle.takeIf { it != movie.title }.orEmpty(), year = movie.year,
             minutes = minutes, genres = genres.joinToString("|"), directors = directors.joinToString("|"), actors = actors.joinToString("|"))
     }
 
@@ -49,26 +55,48 @@ class Tmdb(context: Context, private val readKey: () -> String?, private val wri
         answers.listFiles().orEmpty().filter { it.lastModified() < limit }.forEach { it.delete() }
     }
 
-    suspend fun search(text: String) = list("/search/movie", mapOf("query" to text.trim(), "include_adult" to "false"), Duration.ofDays(1))
-    suspend fun trending() = list("/trending/movie/week", emptyMap(), Duration.ofHours(12))
+    /** Films, series and, through a person, what an actor or director is known for. */
+    suspend fun search(text: String) = list("/search/multi", mapOf("query" to text.trim(), "include_adult" to "false"), Duration.ofDays(1))
+    suspend fun trending() = list("/trending/all/week", emptyMap(), Duration.ofHours(12))
+    /** Without news, talk shows and daily soaps, which would fill the whole list. */
+    suspend fun series(page: Int = 1) = list("/discover/tv", mapOf("sort_by" to "popularity.desc", "vote_count.gte" to "300", "without_genres" to "10763,10766,10767", "include_adult" to "false", "page" to "$page"), Duration.ofDays(1), true)
+    suspend fun goodSeries() = list("/tv/top_rated", emptyMap(), Duration.ofDays(3), true)
+    /** Documentary films and series, mixed. 99 is TMDB's number for documentaries. */
+    suspend fun documentaries(page: Int = 1): List<Movie> {
+        val films = list("/discover/movie", mapOf("with_genres" to "99", "sort_by" to "vote_count.desc", "include_adult" to "false", "page" to "$page"), Duration.ofDays(3))
+        val series = list("/discover/tv", mapOf("with_genres" to "99", "sort_by" to "vote_count.desc", "include_adult" to "false", "page" to "$page"), Duration.ofDays(3), true)
+        return (0 until maxOf(films.size, series.size)).flatMap { listOfNotNull(films.getOrNull(it), series.getOrNull(it)) }
+    }
+    suspend fun popular() = list("/movie/popular", emptyMap(), Duration.ofDays(1))
     suspend fun coming(today: LocalDate = LocalDate.now()) = list("/movie/upcoming", emptyMap(), Duration.ofDays(1)).filter { (it.released ?: "") >= today.toString() }.sortedBy { it.released }
 
-    suspend fun details(id: Int): Details {
-        val json = get("/movie/$id", mapOf("append_to_response" to "credits"), Duration.ofDays(30))
+    /** [key] is "movie/" or "tv/" with the number. */
+    suspend fun details(key: String): Details {
+        val json = get("/$key", mapOf("append_to_response" to "credits"), Duration.ofDays(30))
         val credits = json["credits"] as? JsonObject
         fun people(name: String) = (credits?.get(name) as? JsonArray).orEmpty().mapNotNull { it as? JsonObject }
-        return Details(movie(json) ?: throw IOException("unexpected answer"), json.int("runtime")?.takeIf { it > 0 },
+        val series = key.startsWith("tv/")
+        return Details(movie(json, series) ?: throw IOException("unexpected answer"), json.int("runtime")?.takeIf { it > 0 },
             (json["genres"] as? JsonArray).orEmpty().mapNotNull { (it as? JsonObject)?.text("name")?.lowercase() },
-            people("crew").filter { it.text("job") == "Director" }.mapNotNull { it.text("name") }, people("cast").take(6).mapNotNull { it.text("name") })
+            if (series) (json["created_by"] as? JsonArray).orEmpty().mapNotNull { (it as? JsonObject)?.text("name") } else people("crew").filter { it.text("job") == "Director" }.mapNotNull { it.text("name") },
+            people("cast").take(6).mapNotNull { it.text("name") }, json.int("number_of_seasons"), json.int("number_of_episodes"))
+    }
+
+    /** The poster of each film by its number, asked for a few at a time. Null means that TMDB has none, and a film that could not be asked for is left out. */
+    suspend fun posters(ids: List<String>): Map<String, String?> = kotlinx.coroutines.coroutineScope {
+        val gate = kotlinx.coroutines.sync.Semaphore(6)
+        ids.distinct().map { id -> async { gate.withPermit { try { id to details(id).movie.poster } catch (stop: kotlinx.coroutines.CancellationException) { throw stop } catch (_: InputProblem) { id to null } catch (_: IOException) { null } } } }.awaitAll().filterNotNull().toMap()
     }
 
     fun picture(path: String, width: Int = 342) = "https://image.tmdb.org/t/p/w$width$path"
 
-    private suspend fun list(path: String, query: Map<String, String>, fresh: Duration) = (get(path, query, fresh)["results"] as? JsonArray).orEmpty().mapNotNull { movie(it as? JsonObject ?: return@mapNotNull null) }
+    private suspend fun list(path: String, query: Map<String, String>, fresh: Duration, series: Boolean = false) = (get(path, query, fresh)["results"] as? JsonArray).orEmpty().mapNotNull { it as? JsonObject }
+        .flatMap { one -> if (one.text("media_type") == "person") (one["known_for"] as? JsonArray).orEmpty().mapNotNull { it as? JsonObject } else listOf(one) }
+        .mapNotNull { movie(it, series || it.text("media_type") == "tv") }.distinctBy { it.id }
 
-    private fun movie(json: JsonObject): Movie? {
-        val released = json.text("release_date")?.ifEmpty { null }
-        return Movie(json.int("id") ?: return null, json.text("title") ?: return null, json.text("original_title").orEmpty(), released?.take(4)?.toIntOrNull(), json.text("poster_path"), json.text("overview").orEmpty(), released)
+    private fun movie(json: JsonObject, series: Boolean): Movie? {
+        val released = json.text(if (series) "first_air_date" else "release_date")?.ifEmpty { null }
+        return Movie(json.int("id") ?: return null, json.text(if (series) "name" else "title") ?: return null, json.text(if (series) "original_name" else "original_title").orEmpty(), released?.take(4)?.toIntOrNull(), json.text("poster_path"), json.text("overview").orEmpty(), released, series)
     }
 
     private fun JsonObject.text(name: String) = (this[name] as? JsonPrimitive)?.takeIf { it.isString }?.content

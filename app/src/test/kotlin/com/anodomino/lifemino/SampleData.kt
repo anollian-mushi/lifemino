@@ -66,8 +66,8 @@ object SampleData {
             save(Viewing("w1", "Q172241", t.minusDays(2)))
         }
         db.reflect().run {
-            save(Practice(id = "pr1", title = "Ten quiet minutes", reminderMinute = 6 * 60)); save(PracticeDay("pr1", t.minusDays(1))); save(PracticeDay("pr1", t))
-            save(Reflection(id = "re1", kind = "gratitude", text = "Good health")); save(Reflection(id = "re2", kind = "intention", text = "For my sister's exam"))
+            save(Practice(id = "pr1", title = "Morning prayer", reminderMinute = 6 * 60, prayerId = "pra1")); save(Practice(id = "pr2", title = "Evening prayer", reminderMinute = 21 * 60, remind = false)); save(Practice(id = "pr3", title = "Nine days for my family", reminderMinute = 20 * 60, firstDay = t.minusDays(2), lastDay = t.plusDays(6))); save(PracticeDay("pr1", t.minusDays(1))); save(PracticeDay("pr1", t))
+            save(Reflection(id = "pra1", kind = "prayer", text = "For my family\nBless the people I love, today and always.\nKeep us patient with one another.")); save(Reflection(id = "re1", kind = "gratitude", text = "Good health")); save(Reflection(id = "re2", kind = "intention", text = "For my sister's exam"))
         }
         db.settings().run { save(Setting("name", "Neema")); save(Setting("currency", "TZS")); save(Setting("onboarded", "1")) }
     }

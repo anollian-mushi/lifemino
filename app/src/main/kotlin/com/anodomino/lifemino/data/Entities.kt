@@ -153,13 +153,17 @@ data class Attempt(@PrimaryKey val id: String = newId(), val quizId: String, val
 /** A film the user did something with. Facts are copied from the film list, so they stay after an update. */
 @Entity(tableName = "film")
 data class Film(
-    /** The Wikidata number, `tmdb:` with TMDB's number, or a random id for one added by hand. */
+    /** The Wikidata number, `tmdb:` (for a series `tmdb:tv:`) with TMDB's number, or a random id for one added by hand. */
     @PrimaryKey val id: String, val tmdbId: Int? = null, val title: String, val originalTitle: String = "", val year: Int? = null, val minutes: Int? = null,
     val genres: String = "", val directors: String = "", val actors: String = "", val fame: Int = 0,
     val watchlist: Boolean = false, val stars: Int? = null, val review: String = "", val favourite: Boolean = false,
     val createdAt: Instant = Instant.now(), val updatedAt: Instant = Instant.now(),
 ) {
     fun taste() = FilmTaste.Film(id, year, genres.names(), directors.names(), actors.names(), fame)
+    val isSeries get() = id.startsWith("tmdb:tv:")
+    /** How TMDB is asked for it. Films and series are numbered apart from each other. */
+    val tmdbKey get() = tmdbId?.let { if (isSeries) "tv/$it" else "movie/$it" }
+
     companion object { fun String.names() = split('|').filter { it.isNotEmpty() } }
 }
 
@@ -169,7 +173,13 @@ data class Viewing(@PrimaryKey val id: String = newId(), val filmId: String, val
 
 @Entity(tableName = "practice")
 data class Practice(
-    @PrimaryKey val id: String = newId(), val title: String, val weekdays: Int = Practices.EVERY_DAY, val reminderMinute: Int? = null,
+    @PrimaryKey val id: String = newId(), val title: String, val weekdays: Int = Practices.EVERY_DAY,
+    /** The time of day, in minutes after midnight. It rings only when [remind] is on. */
+    val reminderMinute: Int? = null, @ColumnInfo(defaultValue = "1") val remind: Boolean = true,
+    /** Only for something with an end, such as nine days of prayer. */
+    val firstDay: LocalDate? = null, val lastDay: LocalDate? = null,
+    /** One of the user's own prayers, which is a [Reflection] of the kind "prayer". */
+    val prayerId: String? = null,
     val createdAt: Instant = Instant.now(),
 )
 

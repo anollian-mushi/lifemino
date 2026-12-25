@@ -10,6 +10,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.*
 import androidx.navigation.compose.*
@@ -49,14 +50,14 @@ private fun Shell(core: Core, settings: Settings.Values, asked: MutableState<Str
     val entry by controller.currentBackStackEntryAsState()
     val route = entry?.destination?.route
     CompositionLocalProvider(LocalCore provides core, LocalNav provides nav, LocalActions provides actions, LocalSettings provides settings) {
-        if (!settings.onboarded) { Box { Welcome(); SnackbarHost(snackbar, Modifier.safeDrawingPadding()) }; return@CompositionLocalProvider }
+        if (!settings.onboarded) { Box { In(Section.TODAY) { Welcome() }; SnackbarHost(snackbar, Modifier.safeDrawingPadding()) }; return@CompositionLocalProvider }
         val shown = tabs.filter { it.route != "money" || settings.showMoney }
         Scaffold(
             contentWindowInsets = WindowInsets(0, 0, 0, 0), snackbarHost = { SnackbarHost(snackbar, if (route in tabs.map { it.route }) Modifier else Modifier.navigationBarsPadding()) },
             bottomBar = {
-                if (route == null || tabs.any { it.route == route }) NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
-                    for (tab in shown) NavigationBarItem(route == tab.route, { controller.navigate(tab.route) { popUpTo("today") { saveState = true }; launchSingleTop = true; restoreState = true } },
-                        { Icon(if (route == tab.route) tab.selected else tab.icon, null) }, label = { Text(tab.title) })
+                if (route == null || tabs.any { it.route == route }) NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer, tonalElevation = 0.dp) {
+                    for (tab in shown) In(Section.of(tab.route)) { NavigationBarItem(route == tab.route, { controller.navigate(tab.route) { popUpTo("today") { saveState = true }; launchSingleTop = true; restoreState = true } },
+                        { Icon(if (route == tab.route) tab.selected else tab.icon, null) }, label = { Text(tab.title) }, colors = NavigationBarItemDefaults.colors(selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer, selectedTextColor = MaterialTheme.colorScheme.primary, indicatorColor = MaterialTheme.colorScheme.primaryContainer)) }
                 }
             },
         ) { padding ->
@@ -74,7 +75,7 @@ private fun Shell(core: Core, settings: Settings.Values, asked: MutableState<Str
 }
 
 private fun NavGraphBuilder.pages() {
-    fun page(route: String, content: @Composable (String) -> Unit) = composable(route) { content(it.arguments?.getString("id").orEmpty()) }
+    fun page(route: String, content: @Composable (String) -> Unit) = composable(route) { val body = @Composable { content(it.arguments?.getString("id").orEmpty()) }; if (Section.of(route) == Section.FILMS) Cinema(body) else In(Section.of(route), body) }
     page("today") { TodayPage() }
     page("plan") { PlanPage() }
     page("task/{id}") { TaskPage(it) }
@@ -111,8 +112,11 @@ private fun NavGraphBuilder.pages() {
     page("card/{id}") { CardEditPage(it) }
     page("quiz/{id}") { QuizPage(it) }
     page("quiz-edit/{id}") { QuizEditPage(it) }
+    page("daily") { DailyPage() }
+    page("lesson/{id}") { LessonPage(it) }
     page("packs") { PacksPage() }
     page("films") { FilmsPage() }
+    page("film-list/{id}") { FilmListPage(it) }
     page("film-search") { FilmSearchPage() }
     page("film/{id}") { FilmPage(it) }
     page("film-own") { OwnFilmPage() }
@@ -120,6 +124,9 @@ private fun NavGraphBuilder.pages() {
     page("reflect") { ReflectPage() }
     page("practice/{id}") { PracticePage(it) }
     page("reflection/{id}") { ReflectionPage(it) }
+    page("pray/{id}") { PrayPage(it) }
+    page("quotes") { QuotesPage() }
+    page("categories") { CategoriesPage() }
     page("settings") { SettingsPage() }
     page("backup") { BackupPage() }
     page("widgets") { WidgetsPage() }

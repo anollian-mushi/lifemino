@@ -62,11 +62,45 @@ class LearningTest {
     }
 
     @Test fun quotesGoRound() {
-        for (list in listOf(Quote.everyday, Quote.scripture)) {
-            assertEquals(list.size, list.indices.map { Quote.ofTheDay(list, today.plusDays(it.toLong())) }.toSet().size)
-            Quote.ofTheDay(list, LocalDate.of(1999, 1, 1), 60)
-        }
+        val a = List(7) { Quote("a$it", "A") }; val b = List(5) { Quote("b$it", "B") }; val book = { t: String -> if (t == "a") a else b }
+        val shown = (0L..13L).map { Quote.ofTheDay(listOf("a", "b"), book, today.plusDays(it))!! }
+        assertEquals("topics take turns", shown.map { it.author }.chunked(2).toSet().size, 1); assertEquals("none comes back too early", 7, shown.filter { it.author == "A" }.toSet().size)
+        assertEquals("a hidden one never comes", 4, (0L..40L).map { Quote.ofTheDay(listOf("b"), book, today.plusDays(it), hidden = setOf(b[2].key))!! }.also { assertFalse(b[2] in it) }.toSet().size)
+        assertNotEquals(Quote.ofTheDay(listOf("a"), book, today), Quote.ofTheDay(listOf("a"), book, today, step = 1))
+        assertNull(Quote.ofTheDay(listOf("b"), book, today, hidden = b.map { it.key }.toSet())); assertNotNull(Quote.ofTheDay(listOf("a"), book, LocalDate.of(1999, 1, 1)))
+        assertEquals(listOf(Quote("Be kind.", "Someone", "A book")), Quote.parse("Be kind.\tSomeone\tA book\n\n"))
+        assertFalse("religion is a choice", QuoteTopic.FAITH in QuoteTopic.usual(false)); assertTrue(QuoteTopic.BIBLE in QuoteTopic.usual(true))
     }
+}
+
+class DailyLearningTest {
+    private val day = LocalDate.of(2027, 1, 1)
+    @Test fun followsTheInterests() {
+        assertEquals(listOf("islam"), DailyLearning.packsFor(listOf(QuoteTopic.QURAN))); assertEquals(listOf("christian"), DailyLearning.packsFor(listOf(QuoteTopic.BIBLE)))
+        assertFalse(DailyLearning.mayShow("islam", QuoteTopic.usual(false))); assertFalse(DailyLearning.mayShow("faith", listOf(QuoteTopic.QURAN))); assertTrue(DailyLearning.mayShow("finance", listOf(QuoteTopic.QURAN)))
+        assertEquals("there is always something", listOf("general"), DailyLearning.questionsFor(listOf(QuoteTopic.QURAN)))
+    }
+    @Test fun fiveADayAndNoneTwiceTooEarly() {
+        val a = List(20) { Trivia("a$it", "x", listOf("1", "2", "3")) }; val b = List(20) { Trivia("b$it", "x", listOf("1", "2", "3")) }
+        val days = (0L..7L).map { DailyLearning.questions(listOf(a, b), day.plusDays(it)) }
+        assertTrue(days.all { it.size == 5 }); assertEquals(40, days.flatten().toSet().size); assertTrue(days.all { d -> d.any { it in a } && d.any { it in b } })
+        assertEquals(emptyList<Trivia>(), DailyLearning.questions(listOf(emptyList()), day)); assertEquals(4, a[0].options.toSet().size)
+    }
+}
+
+class PrayerTest {
+    private val monday = LocalDate.of(2027, 1, 4)
+    @Test fun aNumberOfDays() {
+        assertEquals(3 to 9, Practices.position(monday.plusDays(2), Practices.EVERY_DAY, monday, monday.plusDays(8)))
+        assertEquals("only planned days count", 2 to 2, Practices.position(monday.plusDays(7), 1, monday, monday.plusDays(8)))
+        assertNull(Practices.position(monday.minusDays(1), Practices.EVERY_DAY, monday, monday.plusDays(8))); assertNull(Practices.position(monday, Practices.EVERY_DAY, null, null))
+        assertTrue(Practices.isOn(monday.plusDays(8), 127, monday, monday.plusDays(8))); assertFalse(Practices.isOn(monday.plusDays(9), 127, monday, monday.plusDays(8)))
+        val zone = java.time.ZoneId.of("Africa/Dar_es_Salaam")
+        val rings = ReminderPlan.practice("p", "Nine days", 127, java.time.LocalTime.of(20, 0), setOf(monday), monday, zone, monday, monday.plusDays(3))
+        assertEquals(listOf("Day 2 of 4", "Day 3 of 4", "Day 4 of 4"), rings.map { it.text }); assertEquals("pray/p", rings.first().route)
+    }
+    @Test fun ownWords() { OwnPrayer.join(" For my family ", "Line one\nLine two\n").let { assertEquals("For my family", OwnPrayer.name(it)); assertEquals("Line one\nLine two", OwnPrayer.words(it)) } }
+    @Test fun questions() { assertEquals(40, ReflectionQuestions.all.toSet().size); assertEquals(40, (0L..39L).map { ReflectionQuestions.of(monday.plusDays(it)) }.toSet().size) }
 }
 
 class FilmTasteTest {

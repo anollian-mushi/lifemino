@@ -33,11 +33,15 @@ object Notifications {
         if (!allowed(context)) return
         val open = PendingIntent.getActivity(context, reminder.key.hashCode(), Links.intent(context, reminder.route), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val hidden = NotificationCompat.Builder(context, reminder.channel.id).setSmallIcon(R.drawable.ic_notification).setContentTitle("Lifemino").setContentText("A reminder").build()
-        val builder = NotificationCompat.Builder(context, reminder.channel.id).setSmallIcon(R.drawable.ic_notification).setColor(0xFF2E2590.toInt())
+        val builder = NotificationCompat.Builder(context, reminder.channel.id).setSmallIcon(R.drawable.ic_notification).setColor(0xFFC93A28.toInt())
             .setContentTitle(reminder.title).setContentText(reminder.text).setStyle(NotificationCompat.BigTextStyle().bigText(reminder.text))
             .setContentIntent(open).setAutoCancel(true).setPublicVersion(hidden)
         if (reminder.key.startsWith("task-")) {
             val done = Intent(context, ReminderReceiver::class.java).setAction(ReminderReceiver.DONE).putExtra("task", reminder.key.removePrefix("task-")).putExtra("key", reminder.key)
+            builder.addAction(0, "Done", PendingIntent.getBroadcast(context, reminder.key.hashCode(), done, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
+        } else if (reminder.channel == Reminder.Channel.REFLECT) {
+            // The key is "practice-", the id and the day. The day has ten characters.
+            val done = Intent(context, ReminderReceiver::class.java).setAction(ReminderReceiver.DONE).putExtra("practice", reminder.key.removePrefix("practice-").dropLast(11)).putExtra("day", reminder.key.takeLast(10)).putExtra("key", reminder.key)
             builder.addAction(0, "Done", PendingIntent.getBroadcast(context, reminder.key.hashCode(), done, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
         }
         NotificationManagerCompat.from(context).notify(reminder.key, 1, builder.build())
@@ -84,7 +88,7 @@ object Alarms {
         }
         if (settings.showReflect) {
             val done = db.reflect().allDays().groupBy({ it.practiceId }, { it.day })
-            for (p in db.reflect().allPractices()) ReminderPlan.practice(p.id, p.title, p.weekdays, p.reminderMinute?.let(::time), done[p.id].orEmpty().toSet(), today, zone).forEach { add(it, p.createdAt) }
+            for (p in db.reflect().allPractices()) ReminderPlan.practice(p.id, p.title, p.weekdays, p.reminderMinute?.takeIf { p.remind }?.let(::time), done[p.id].orEmpty().toSet(), today, zone, p.firstDay, p.lastDay).forEach { add(it, p.createdAt) }
         }
     }
 
@@ -127,6 +131,7 @@ class ReminderReceiver : BroadcastReceiver() {
             try {
                 if (intent.action == DONE) {
                     intent.getStringExtra("task")?.let { core.store.setDone(it, true) }
+                    intent.getStringExtra("practice")?.let { id -> core.db.reflect().allPractices().firstOrNull { it.id == id }?.let { core.store.setDone(it, LocalDate.parse(intent.getStringExtra("day")), true) } }
                     NotificationManagerCompat.from(context).cancel(intent.getStringExtra("key"), 1)
                 }
                 core.store.bookRepeatingPayments(LocalDate.now())

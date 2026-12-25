@@ -135,7 +135,7 @@ private fun EntryTile(entry: DiaryEntry, media: List<Media>, today: LocalDate, s
                     visual.take(3).forEachIndexed { i, m ->
                         Box(Modifier.weight(1f).height(if (visual.size == 1) 170.dp else 96.dp).clickable { show(visual to m) }) {
                             Picture(m, Modifier.fillMaxSize())
-                            if (i == 2 && visual.size > 3) Surface(Modifier.align(Alignment.BottomEnd).padding(6.dp), shape = CircleShape, color = Navy, contentColor = androidx.compose.ui.graphics.Color.White) { Text("+${visual.size - 3}", Modifier.padding(8.dp, 2.dp), style = MaterialTheme.typography.labelLarge) }
+                            if (i == 2 && visual.size > 3) Surface(Modifier.align(Alignment.BottomEnd).padding(6.dp), shape = CircleShape, color = Ink, contentColor = androidx.compose.ui.graphics.Color.White) { Text("+${visual.size - 3}", Modifier.padding(8.dp, 2.dp), style = MaterialTheme.typography.labelLarge) }
                         }
                     }
                 }

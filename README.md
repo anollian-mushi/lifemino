@@ -1,7 +1,7 @@
 # Lifemino
 
-A private life app for Android by AnoDomino: tasks, planner, goals, diary, money, learning, films and an
-optional place for prayer and reflection. Everything stays on the phone. No account, no ads, no tracking.
+A private life app for Android by AnoDomino: tasks, planner, goals, diary, money, learning, cinema and a
+place for prayer and reflection. Everything stays on the phone. No account, no ads, no tracking.
 
 ## Build it on your computer
 
@@ -28,6 +28,7 @@ The script never makes a new key; it stops and says so.
 - [docs/PRIVACY.md](docs/PRIVACY.md): privacy policy
 - `./gradlew :core:test :app:testDebugUnitTest` runs the tests that need no phone
 - `.github/workflows/device.yml` uses the release build on an emulated Pixel 7, see `tests/device/run.py`
-- `scripts/films` makes the film list from Wikidata
+- `scripts/films` makes the film list from Wikidata, `scripts/quotes` the quotations, `scripts/questions` the first questions
 
-© 2026 AnoDomino. All rights reserved. Film facts: Wikidata (CC0). Heading font: Bricolage Grotesque (OFL 1.1).
+© 2026 AnoDomino. All rights reserved. Film facts: Wikidata (CC0). Fonts: Bricolage Grotesque and Fraunces (OFL 1.1).
+Quotations: Wikiquote. Questions: Open Trivia Database (CC BY-SA 4.0). Quran in Arabic: Tanzil (CC BY 3.0).

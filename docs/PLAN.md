@@ -1,37 +1,39 @@
 # Lifemino: plan
 
-Version 1.0.0 contains everything below. **D** = decided by the owner. **P** = chosen while building.
+Version 1.1.0 contains everything below. **D** = decided by the owner. **P** = chosen while building.
 
 Lifemino is a private life app for Android: tasks, money, learning, diary, films and reflection in
 one place, on the phone, without an account. (D)
 
-## 1. What is in 1.0.0
+## 1. What is in 1.1.0
 
 The owner asked for one complete app instead of small versions (D).
 
 | Section | Contents |
 |---|---|
-| Today | Tasks, plans, question of the day, a memory, practices, money, cards, a quote |
-| Plan | Tasks with reminders, repetition, priority and category; day planner; goals with steps |
+| Today | Prayer times first (D), then tasks, plans, a quote, question of the day, a memory, money, cards |
+| Plan | Tasks with reminders, repetition, priority and own categories; day planner; goals with steps |
 | Diary | Text, mood, photos, videos, voice notes, place, lock, evening reminder, memories, weekly look back, search |
 | Money | Transactions, budgets, savings, investments, lent and borrowed, repeating payments, spreadsheet export |
-| Learn | Notes, subjects, flashcards, quizzes, five packs, cards from a text file |
-| Films | Offline list from Wikidata, watchlist, stars, reviews, viewings, suggestions, own films and pictures, optional TMDB key |
-| Reflect | Off at first. Practices, gratitude, intentions, thoughts, optional Bible verses |
+| Learn | Five questions and a lesson a day from the chosen interests (D), notes, subjects, flashcards, quizzes, nine packs, cards from a text file |
+| Cinema | With a TMDB key: films, series and documentaries with posters, and nothing without a poster (D). Always: offline film list from Wikidata, watchlist, stars, reviews, viewings, suggestions, own films and pictures, optional TMDB key |
+| Prayer | On at first (D). Own times, reminders, a number of days, own prayers, gratitude, intentions, thoughts. No built-in prayers, because people of every religion use the app (D) |
+| Quotes | 13 topics to choose from, about 8,800 quotations with sources, Bible and Quran (English, Arabic or both) (D) |
 | Everywhere | Four widgets, reminders, light and dark mode, both backups |
 
-Left out on purpose: AI, accounts, purchases, weather, online trivia, Anki files, film nights.
-**Internet** is used only with the user's own TMDB key.
+Left out on purpose: AI, accounts, purchases, weather, Anki files, film nights.
+**Internet** is used for a few new questions a day (can be switched off) and with the user's own TMDB key.
 
 ## 2. Design
 
-- Bottom bar: **Today, Plan, Diary, Money, More**. Learn, Films and Reflect are under More. Sections
+- Bottom bar: **Today, Plan, Diary, Money, More**. Prayer, Learn, Cinema and Quotes are under More, with Prayer on top (D). Sections
   can be hidden. Plain names, no "Ano" prefix (D).
 - The domino is the sign of the app: dates stand on a tile with a line, and dots show progress.
-- Colours: navy `#130E43`, orange `#E5941F`, indigo `#2E2590`. Orange is not used for text on white;
-  its contrast is only 2.5. Light and dark mode from the start.
+- Colours: as in a coloured set of dominoes, every part of life has its own colour and number of dots:
+  Today yellow, Plan red, Diary teal, Money green, Learn orange, Cinema black, Prayer plum. The ground is
+  neutral. The blue of the company belongs to its logo only (D: "one bluish colour everywhere").
 - The company logo is used only as cut from the owner's artwork, letters never separated from the
-  panel (D). Lifemino has its own icon: a domino with three dots and a heart.
+  panel (D). Lifemino has its own icon: two dominoes laid as an L.
 - English only for now. The texts are in the Kotlin files and must be moved to resource files before a translation.
 - Text scaling, TalkBack labels and 48 dp touch targets are part of "done" for each screen.
 

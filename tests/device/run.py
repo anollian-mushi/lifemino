@@ -43,16 +43,23 @@ adb("push", "tests/device/picture.jpg", "/sdcard/Pictures/lake.jpg")
 shell("content call --method scan_volume --uri content://media --arg external_primary >/dev/null 2>&1")
 shell("logcat -c; logcat -b crash -c")
 
-@step("Install the first version")
-def install():
+@step("Version 1.0.0 with data, then the new version over it")
+def old():
     if "Success" not in adb("install", "-r", "v1.apk", timeout=240): raise Failed("not installed")
+    launch(); see("Welcome to Lifemino", 25); fill("What should I call you?", "Amani"); scroll_tap("Begin"); see("Amani")
+    launch("task/new"); fill("What needs to be done?", "Old task"); tap("Save", exact=True); time.sleep(1)
+    launch("practice/new"); fill("What would you like to do?", "Old practice"); tap("Save", exact=True); time.sleep(1)
+    launch("write"); fill("One line is enough", "An old day"); tap("Keep it", exact=True); time.sleep(1); shot("00-version-1.0.0")
+    if "Success" not in adb("install", "-r", "v2.apk", timeout=240): raise Failed("the update was refused")
+    launch("today"); see("Amani", 25); see("Old practice"); shot("00-updated"); scroll_to("Old task"); launch("diary"); see("An old day"); launch("reflect"); see("Old practice")
+    shell(f"pm clear {PKG}")
 
 @step("Welcome page")
 def welcome():
     launch(); see("Welcome to Lifemino", 25); shot("01-welcome")
     fill("What should I call you?", "Neema")
-    scroll_tap("Reflection and prayer"); shot("02-welcome-filled"); scroll_tap("Begin")
-    see("Neema"); shot("03-today-empty")
+    shot("02-welcome-filled"); scroll_tap("Quran verses"); scroll_tap("Begin")
+    see("Neema"); see("When do you pray?"); shot("03-today-empty")
 
 @step("Tasks: add, remind, tick, repeat")
 def tasks():
@@ -148,7 +155,13 @@ def money():
 
 @step("Learning: pack, cards, quiz, note")
 def learn():
-    launch("packs"); see("Learning packs"); tap("Add", exact=True); see("Added", exact=True); shot("50-packs"); launch("learn"); see("ready"); shot("51-learn")
+    launch("packs"); see("Learning packs"); tap("Add", exact=True); see("Added", exact=True); shot("50-packs"); launch("learn"); see("Five questions for today"); shot("51-learn"); tap("Five questions for today")
+    for n in range(5):
+        see(f"Question {n + 1} of 5"); time.sleep(0.6); nodes = screen(); top = next(x for x in nodes if x.text.startswith("Question ")); options = [x for x in nodes if x.text and x.box[1] > top.box[3] + 60]
+        tap_at(*options[-1].middle); time.sleep(0.6)
+        if n == 0: shot("51-daily")
+        scroll_tap(lambda x: x.text in ("Next", "See the result"))
+    see("of 5 right"); shot("51-daily-result"); launch("learn"); see("of 5 right today"); scroll_to("ready")
     launch("cards")
     for _ in range(3): tap("Show the answer"); time.sleep(0.5); tap("Good", exact=True)
     shot("52-cards"); launch("learn"); scroll_tap("English vocabulary"); tap("Quiz", exact=True)
@@ -161,19 +174,36 @@ def learn():
     see("of 10 right"); shot("54-result")
     launch("note-edit/new"); fill("Title", "Ideas"); fill("Note", "Plant a mango tree"); tap("Save", exact=True); launch("learn"); scroll_to("Ideas")
 
-@step("Films: search offline, rate, watch, add by hand")
+@step("Cinema: search offline, rate, watch, add by hand")
 def films():
     shell("cmd connectivity airplane-mode enable"); time.sleep(2)
-    launch("film-search"); see("Find a film"); time.sleep(3); shot("60-browse"); fill("Title, director or actor", "amelie"); time.sleep(2); shot("61-search")
+    launch("film-search"); see("Find something to watch"); time.sleep(3); shot("60-browse"); fill("Title, director or actor", "amelie"); time.sleep(2); shot("61-search")
     launch("films"); launch("film-search"); time.sleep(1); node = see(lambda n: n.cls.endswith("EditText")); tap_at(*node.middle); shell("input keyevent 123 " + "67 " * 12); write("titanic 1997"); keyboard_away(); tap(lambda n: n.text == "Titanic", 10)
     see("To watch"); tap("4 stars"); time.sleep(1); tap("Watched", exact=True); see("When did you watch it?"); tap("Save", exact=True); time.sleep(1); shot("62-film")
-    launch("film-own"); fill("Title", "Family wedding"); fill("Year", "2019"); tap("Save", exact=True); see("Family wedding"); launch("films"); see("Family wedding"); shot("63-films"); tap("Watched", exact=True); see("Titanic"); tap("Ideas", exact=True); time.sleep(3); shot("64-ideas")
+    launch("film-own"); fill("Title", "Family wedding"); fill("Year", "2019"); tap("Save", exact=True); see("Family wedding"); launch("films"); see("Your list"); see("Family wedding"); shot("63-films")
+    launch("film-list/watch"); see("Family wedding"); launch("film-list/seen"); see("Titanic"); shot("64-watched")
     launch("film-settings"); see("TMDB key"); shell("cmd connectivity airplane-mode disable")
 
-@step("Reflection")
-def reflect():
-    launch("practice/new"); fill("What would you like to do?", "Evening prayer"); tap("Save", exact=True); launch("reflect"); see("Evening prayer"); tap("Done today: Evening prayer")
-    tap("Write", exact=True); fill("Your words", "Good friends"); tap("Save", exact=True); see("Good friends"); shot("70-reflect")
+@step("Prayer times, own prayer, nine days, reminder with Done")
+def prayer():
+    launch("reflect"); see("When do you pray?"); shot("70-prayer-start"); tap("Morning and evening"); see("Morning prayer"); see("Evening prayer")
+    launch("reflection/new-prayer"); fill("Name", "For my family"); fill("Words", "Bless the people I love"); tap("Save", exact=True); time.sleep(1)
+    launch("practice/days"); fill("Name", "Nine days"); scroll_tap("For my family"); tap("Save", exact=True); launch("reflect"); see("day 1 of 9"); shot("71-prayer")
+    tap("Nine days"); see("Bless the people I love"); shot("72-pray"); tap("Done", exact=True); launch("today"); see("Prayer"); shot("73-today-prayer")
+    launch("reflection/new-gratitude"); fill("Your words", "Good friends"); tap("Save", exact=True); launch("reflect"); scroll_to("Good friends")
+    clock("122420592026.40"); shell("input keyevent 3")
+    for _ in range(30):
+        if "Evening prayer" in shell("dumpsys notification --noredact | grep android.title"): break
+        time.sleep(2)
+    else: raise Failed("no reminder for the evening prayer")
+    shell("cmd statusbar expand-notifications"); time.sleep(1.5); shot("74-prayer-reminder"); tap(lambda n: n.text.lower() == "done"); time.sleep(2); shell("cmd statusbar collapse"); launch("pray/none"); launch("today"); tap("Evening prayer"); see("Done today")
+
+@step("Quotes and task categories")
+def quotes():
+    launch("quotes"); see("Whose words would you like?"); scroll_tap("Arabic, العربية"); shot("75-quotes"); tap("Another one"); tap("Keep this quote"); scroll_to("Quotes you kept")
+    launch("categories"); fill("New category", "Garden"); tap("Add category"); see("Garden"); tap("Delete Study"); tap("Delete", exact=True); time.sleep(1)
+    if find("Study", 1, exact=True): raise Failed("the category is still there")
+    shot("76-categories"); launch("task/new"); scroll_to("Garden")
 
 @step("Backup with a password, and the media folder")
 def backup():
@@ -228,7 +258,7 @@ def widgets():
         launch("widgets"); tap(name, exact=True); time.sleep(2)
         if name == "Today": shot("93-pin")
         tap(lambda n: n.text.lower() in ("add to home screen", "add automatically", "add"), 10); time.sleep(1.5)
-    shell("input keyevent 3"); time.sleep(4); shot("94-home"); wanted = {"today": lambda n: "Nothing is due" in n.text + n.desc or "Choir practice" in n.text, "diary": lambda n: n.text == "Tap to write", "quote": lambda n: (n.text + n.desc).startswith("“")}
+    shell("input keyevent 3"); time.sleep(4); shot("94-home"); wanted = {"today": lambda n: "Nothing is due" in n.text + n.desc or "Choir practice" in n.text, "diary": lambda n: n.text == "Tap to write", "quote": lambda n: (n.text + n.desc)[:1] in ("“", "\uFD3F")}
     for page in range(4):
         if page: shell("input swipe 150 1500 950 1500 200" if page < 3 else "input swipe 950 1500 150 1500 200"); time.sleep(2); shot(f"95-home-{page}")
         nodes = screen(); wanted = {name: test for name, test in wanted.items() if not any(test(n) for n in nodes)}
@@ -237,16 +267,16 @@ def widgets():
 
 @step("Install the next version over it: nothing is lost")
 def update():
-    if "Success" not in adb("install", "-r", "v2.apk", timeout=240): raise Failed("the update was refused")
-    if "versionCode=2" not in shell(f"dumpsys package {PKG} | grep versionCode"): raise Failed("not version 2")
+    if "Success" not in adb("install", "-r", "v3.apk", timeout=240): raise Failed("the update was refused")
+    if "versionCode=3" not in shell(f"dumpsys package {PKG} | grep versionCode"): raise Failed("not version 3")
     launch("diary"); see("A walk by the lake", 20); launch("money"); see("82,499.50"); launch("films"); see("Family wedding"); launch("today"); see("Neema"); shot("96-after-update")
 
 @step("Dark, large text and landscape")
 def looks():
     shell("cmd uimode night yes"); time.sleep(1)
-    for page in ("today", "diary", "money", "write"): launch(page); time.sleep(1); shot(f"97-dark-{page}")
+    for page in ("today", "diary", "money", "write", "reflect", "learn", "quotes"): launch(page); time.sleep(1); shot(f"97-dark-{page}")
     shell("cmd uimode night no; settings put system font_scale 1.5"); time.sleep(1)
-    for page in ("today", "plan", "diary", "money", "write", "settings", "film/Q44578"): launch(page); time.sleep(1.2); shot("98-large-" + page.replace("/", "_"))
+    for page in ("today", "plan", "diary", "money", "write", "settings", "film/Q44578", "reflect", "learn", "quotes"): launch(page); time.sleep(1.2); shot("98-large-" + page.replace("/", "_"))
     shell("settings put system font_scale 1.0; settings put system accelerometer_rotation 0; settings put system user_rotation 1"); time.sleep(2)
     for page in ("today", "write"): launch(page); time.sleep(1); shot(f"99-wide-{page}")
     shell("settings put system user_rotation 0"); time.sleep(1)

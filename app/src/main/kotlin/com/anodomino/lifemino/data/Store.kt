@@ -58,6 +58,28 @@ class Store(private val core: Core) {
     suspend fun deleteGoal(id: String) = write { db.plan().deleteGoal(id) }
     suspend fun deleteMilestone(id: String) = write { db.plan().deleteMilestone(id) }
 
+    // ---------- categories of tasks, activities and goals ----------
+
+    /** The chosen names, followed by those that are in use but not in the list. */
+    suspend fun categories(): List<String> {
+        val used = db.plan().allTasks().map { it.category } + db.plan().allActivities().map { it.category } + db.plan().allGoals().map { it.category }
+        return Categories.merge(core.settings.now().categories, used)
+    }
+    suspend fun addCategory(name: String) = write { saveCategories(Categories.add(categories(), name)) }
+    /** Tasks, activities and goals follow the new name. A name that exists already joins the two. */
+    suspend fun renameCategory(old: String, new: String) = write {
+        val list = Categories.rename(categories(), old, new); val name = list.first { it.equals(new.trim(), true) }
+        move(old, name); saveCategories(list)
+    }
+    /** Nothing but the name is deleted: its tasks, activities and goals stay, without a category. */
+    suspend fun deleteCategory(name: String) = write { val list = categories(); move(name, ""); saveCategories(list.filterNot { it.equals(name, true) }) }
+    private suspend fun saveCategories(list: List<String>) = core.settings.set("categories", list.joinToString("\n"))
+    private suspend fun move(old: String, new: String) = db.plan().run {
+        allTasks().filter { it.category.equals(old, true) }.forEach { save(it.copy(category = new)) }
+        allActivities().filter { it.category.equals(old, true) }.forEach { save(it.copy(category = new)) }
+        allGoals().filter { it.category.equals(old, true) }.forEach { save(it.copy(category = new)) }
+    }
+
     // ---------- diary ----------
 
     suspend fun save(entry: DiaryEntry, media: List<Media>) = write {
@@ -211,6 +233,7 @@ class Store(private val core: Core) {
 
     suspend fun save(practice: Practice) = write {
         if (practice.weekdays and Practices.EVERY_DAY == 0) throw InputProblem("Please choose at least one day.")
+        if (practice.firstDay != null && practice.lastDay != null && practice.lastDay < practice.firstDay) throw InputProblem("The last day is before the first day.")
         db.reflect().save(practice.copy(title = validTitle(practice.title, "a name")))
     }
     suspend fun setDone(practice: Practice, day: LocalDate, done: Boolean) = write { if (done) db.reflect().save(PracticeDay(practice.id, day)) else db.reflect().deleteDay(practice.id, day) }
@@ -219,7 +242,11 @@ class Store(private val core: Core) {
         db.reflect().save(reflection.copy(text = reflection.text.trim(), updatedAt = Instant.now()))
     }
     suspend fun deletePractice(id: String) = write { db.reflect().deletePractice(id) }
-    suspend fun deleteReflection(id: String) = write { db.reflect().deleteReflection(id) }
+    /** A deleted prayer is also taken out of the times that used it. */
+    suspend fun deleteReflection(id: String) = write {
+        db.reflect().allPractices().filter { it.prayerId == id }.forEach { db.reflect().save(it.copy(prayerId = null)) }
+        db.reflect().deleteReflection(id)
+    }
 
     suspend fun set(name: String, value: String?) {
         core.settings.set(name, value)

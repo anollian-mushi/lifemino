@@ -179,7 +179,7 @@ class Backup(private val context: Context, private val db: Db, private val appVe
             allReviews().forEach { require(it.rating in 0..3) }; allQuizzes(); allQuestions(); allAttempts()
         }
         copy.films().run { allFilms().forEach { require(it.stars == null || it.stars in 1..5) }; allViewings() }
-        copy.reflect().run { allPractices().forEach { require(it.reminderMinute == null || it.reminderMinute in 0..1439) }; allDays(); allReflections() }
+        copy.reflect().run { allPractices().forEach { require(it.reminderMinute == null || it.reminderMinute in 0..1439); require(it.weekdays in 1..Practices.EVERY_DAY) }; allDays(); allReflections() }
         copy.settings().list()
     }
 

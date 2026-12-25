@@ -29,10 +29,18 @@ abstract class Db : RoomDatabase() {
     abstract fun settings(): SettingDao
 
     companion object {
-        const val VERSION = 1
+        const val VERSION = 2
         const val FILE = "lifemino.db"
         /** Add each migration here. */
-        val migrations = arrayOf<androidx.room3.migration.Migration>()
+        val migrations = arrayOf<androidx.room3.migration.Migration>(
+            // 1.1.0: prayer times can be silent, can have a first and a last day, and can carry a prayer.
+            object : androidx.room3.migration.Migration(1, 2) {
+                override suspend fun migrate(connection: androidx.sqlite.SQLiteConnection) {
+                    for (column in listOf("remind INTEGER NOT NULL DEFAULT 1", "firstDay TEXT", "lastDay TEXT", "prayerId TEXT"))
+                        connection.prepare("ALTER TABLE practice ADD COLUMN $column").use { it.step() }
+                }
+            },
+        )
 
         fun open(context: Context, name: String = FILE): Db =
             Room.databaseBuilder<Db>(context, context.getDatabasePath(name).path).setDriver(AndroidSQLiteDriver()).addMigrations(*migrations).build()

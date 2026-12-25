@@ -133,4 +133,14 @@ object Practices {
     const val EVERY_DAY = 0b111_1111
     fun includes(day: DayOfWeek, weekdays: Int) = weekdays and (1 shl (day.value - 1)) != 0
     fun toggle(day: DayOfWeek, weekdays: Int) = weekdays xor (1 shl (day.value - 1))
+
+    /** Whether it is planned on this day. A first and a last day are only given for something like nine days of prayer. */
+    fun isOn(day: LocalDate, weekdays: Int, first: LocalDate?, last: LocalDate?) = includes(day.dayOfWeek, weekdays) && (first == null || day >= first) && (last == null || day <= last)
+
+    /** "Day 3 of 9", counted in planned days, or null without an end or outside of it. */
+    fun position(day: LocalDate, weekdays: Int, first: LocalDate?, last: LocalDate?): Pair<Int, Int>? {
+        if (first == null || last == null || day < first || day > last || java.time.temporal.ChronoUnit.DAYS.between(first, last) > 3660) return null
+        val days = generateSequence(first) { it.plusDays(1) }.takeWhile { it <= last }.filter { includes(it.dayOfWeek, weekdays) }.toList()
+        return days.count { it <= day } to days.size
+    }
 }

@@ -7,6 +7,7 @@ import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -28,7 +29,7 @@ import com.anodomino.lifemino.data.Film.Companion.names
 import java.time.LocalDate
 import kotlinx.coroutines.delay
 
-private val covers = listOf(Color(0xFF2E2590) to Color(0xFFE5941F), Color(0xFF7A2E4D) to Color(0xFFFFC98A), Color(0xFF1F5B5C) to Color(0xFFF1D7A0), Color(0xFF8A4F00) to Color(0xFFFFE6C4), Color(0xFF3C2A6E) to Color(0xFFFF9E80), Color(0xFF233A6B) to Color(0xFFB9D4FF), Color(0xFF4B3B2A) to Color(0xFFE8C48F))
+private val covers = listOf(Color(0xFF9C3D22) to Color(0xFFFFD9A8), Color(0xFF7A2E4D) to Color(0xFFFFC98A), Color(0xFF1F5B5C) to Color(0xFFF1D7A0), Color(0xFF8A4F00) to Color(0xFFFFE6C4), Color(0xFF5A2247) to Color(0xFFFFB3CF), Color(0xFF2C5E35) to Color(0xFFCBEFC9), Color(0xFF4B3B2A) to Color(0xFFE8C48F))
 
 /** A cover of our own: a domino with the title and the year. Posters belong to the film companies. */
 @Composable
@@ -61,44 +62,159 @@ private fun FilmRow(film: Film, note: String? = null, picture: Media? = null, po
             if (film.directors.isNotEmpty()) Quiet(film.directors.names().joinToString(", "), lines = 1)
             if (note != null) Text(note, Modifier.padding(top = 2.dp), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.tertiary)
         }
-        if (film.stars != null) Row(verticalAlignment = Alignment.CenterVertically) { Text("${film.stars}", style = MaterialTheme.typography.titleSmall); Icon(Icons.Rounded.Star, "stars", Modifier.size(18.dp), tint = Orange) }
+        if (film.stars != null) Row(verticalAlignment = Alignment.CenterVertically) { Text("${film.stars}", style = MaterialTheme.typography.titleSmall); Icon(Icons.Rounded.Star, "stars", Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary) }
     }
 }
 
-/** Opens a film from the list or from TMDB. TMDB's own film is matched with the list by its number. */
-private suspend fun openTmdb(core: com.anodomino.lifemino.Core, movie: Tmdb.Movie): String = core.db.films().allFilms().firstOrNull { it.tmdbId == movie.tmdbId }?.id ?: core.catalogue.byTmdb(movie.tmdbId)?.id ?: "tmdb:${movie.tmdbId}"
+/** A film as it is shown in a row or grid of covers. */
+private class Shown(val film: Film, val note: String? = null, val poster: String? = null, val picture: Media? = null)
 
-private enum class FilmTab(val title: String) { WATCHLIST("To watch"), SEEN("Watched"), IDEAS("Ideas") }
+/** Finds the posters. Until it knows, the answer is null. Without a key every film has a drawn cover, so nothing is missing. */
+@Composable
+private fun rememberPosters(films: List<Film>?): Map<String, String?>? {
+    val core = LocalCore.current; val numbers = films?.mapNotNull { it.tmdbKey }
+    return produceState<Map<String, String?>?>(null, numbers) {
+        if (numbers == null) return@produceState
+        if (!core.tmdb.active) { value = emptyMap(); return@produceState }
+        // The first ones appear while the rest is still on its way.
+        var known = emptyMap<String, String?>(); for (part in numbers.chunked(12)) { known = known + core.tmdb.posters(part); value = known }; value = known
+    }.value
+}
+
+/** With a TMDB key, a film without any picture is hidden, so that posters and drawn covers never mix. */
+private fun shown(films: List<Pair<Film, String?>>, posters: Map<String, String?>?, pictures: Map<String, Media>, active: Boolean): List<Shown> =
+    films.map { (film, note) -> Shown(film, note, film.tmdbKey?.let { posters?.get(it) }, pictures[film.id]) }.filter { !active || it.poster != null || it.picture != null }
+
+private fun shown(movies: List<Tmdb.Movie>, note: (Tmdb.Movie) -> String? = { listOfNotNull(it.year?.toString(), if (it.series) "series" else null).joinToString(", ") }) = movies.filter { it.poster != null }.map { Shown(Film(it.id, tmdbId = it.tmdbId, title = it.title, year = it.year), note(it), it.poster) }
+
+/** The same film in the list that comes with the app. The list has no series. */
+private suspend fun listed(core: com.anodomino.lifemino.Core, film: Film) = if (film.isSeries) null else film.tmdbId?.let { core.catalogue.byTmdb(it) }
+
+@Composable
+private fun rememberOpen(): (Film) -> Unit {
+    val core = LocalCore.current; val nav = LocalNav.current; val actions = LocalActions.current
+    return { film -> if (!film.id.startsWith("tmdb:")) nav.go("film/${film.id}") else { var id = film.id
+        actions.run({ nav.go("film/$id") }) { id = core.db.films().allFilms().firstOrNull { it.tmdbKey == film.tmdbKey }?.id ?: listed(core, film)?.id ?: film.id } } }
+}
+
+/** A cover with the title and one more line under it. */
+@Composable
+private fun Poster(shown: Shown, modifier: Modifier, open: (Film) -> Unit) = Column(modifier.clip(MaterialTheme.shapes.medium).clickable { open(shown.film) }.padding(bottom = 6.dp)) {
+    Cover(shown.film, Modifier.fillMaxWidth(), false, shown.picture, shown.poster)
+    Text(shown.film.title, Modifier.padding(top = 8.dp), style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    Quiet(shown.note ?: shown.film.year?.toString().orEmpty(), lines = 1)
+}
+
+@Composable
+private fun Shelf(title: String, films: List<Shown>, open: (Film) -> Unit, all: (() -> Unit)? = null) = Column {
+    Box(Modifier.padding(horizontal = 16.dp)) { Heading(title, if (all != null) "All" else null, all ?: {}) }
+    LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) { items(films, { it.film.id }) { Poster(it, Modifier.width(118.dp), open) } }
+}
+
+/** One film, up to the top edge of the screen, with its name on the picture. */
+@Composable
+private fun Hero(shown: Shown, open: (Film) -> Unit) {
+    val core = LocalCore.current; val actions = LocalActions.current; val back = MaterialTheme.colorScheme.background
+    val onList = remember { core.db.films().films() }.seen().orEmpty().any { it.tmdbKey == shown.film.tmdbKey && it.watchlist }
+    Box(Modifier.fillMaxWidth().height(520.dp).clickable { open(shown.film) }) {
+        AsyncImage(core.tmdb.picture(shown.poster!!, 780), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, alignment = Alignment.TopCenter)
+        Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(0f to Color.Black.copy(alpha = .62f), .24f to Color.Transparent, .52f to Color.Transparent, .86f to back.copy(alpha = .94f), 1f to back)))
+        Column(Modifier.align(Alignment.BottomCenter).padding(24.dp, 0.dp, 24.dp, 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(shown.film.title, style = MaterialTheme.typography.displaySmall, textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 3, overflow = TextOverflow.Ellipsis)
+            if (shown.note != null) Text(shown.note, Modifier.padding(top = 4.dp), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Row(Modifier.padding(top = 14.dp), Arrangement.spacedBy(10.dp)) {
+                Button({ actions.run { val film = core.db.films().allFilms().firstOrNull { it.tmdbKey == shown.film.tmdbKey } ?: listed(core, shown.film) ?: core.tmdb.details(shown.film.tmdbKey!!).film(); core.store.save(film.copy(watchlist = !onList)) } }) {
+                    Icon(if (onList) Icons.Rounded.BookmarkAdded else Icons.Rounded.BookmarkAdd, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text(if (onList) "On my list" else "To watch") }
+                FilledTonalButton({ open(shown.film) }) { Text("About it") }
+            }
+        }
+    }
+}
+
+@Composable
+private fun RowScope.Way(title: String, text: String, icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit) = Surface(onClick, Modifier.weight(1f), shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerLow) {
+    Column(Modifier.padding(8.dp, 14.dp), horizontalAlignment = Alignment.CenterHorizontally) { Icon(icon, null, tint = MaterialTheme.colorScheme.primary); Text(title, Modifier.padding(top = 6.dp), style = MaterialTheme.typography.titleSmall, maxLines = 1); Quiet(text, lines = 1) }
+}
 
 @Composable
 fun FilmsPage() {
-    val core = LocalCore.current; val nav = LocalNav.current; val actions = LocalActions.current
-    var tab by rememberSaveable { mutableStateOf(FilmTab.WATCHLIST) }
-    val films = remember { core.db.films().films() }.seen(); val viewings = remember { core.db.films().viewings() }.seen(); val pictures = remember { core.db.diary().media() }.seen()?.filter { it.owner == Media.FILM }?.associateBy { it.ownerId }.orEmpty()
-    val ideas by produceState<List<Pair<Film, String?>>?>(null, films, viewings) { if (films != null && viewings != null) value = suggest(core, films, viewings) }
-    val trending by produceState(emptyList<Tmdb.Movie>()) { if (core.tmdb.active) value = runCatching { core.tmdb.trending() }.getOrDefault(emptyList()) }
-    val coming by produceState(emptyList<Tmdb.Movie>()) { if (core.tmdb.active) value = runCatching { core.tmdb.coming() }.getOrDefault(emptyList()) }
-    Page("Films", actions = { IconButton({ nav.go("film-search") }) { Icon(Icons.Rounded.Search, "Search films") }; IconButton({ nav.go("film-settings") }) { Icon(Icons.Rounded.Tune, "Film settings") } }, add = { nav.go("film-search") }, addText = "Find a film", under = { Tabs(FilmTab.entries, tab, { it.title }) { tab = it } }) {
-        if (films == null || viewings == null) return@Page
-        when (tab) {
-            FilmTab.WATCHLIST -> {
-                val list = films.filter { it.watchlist }
-                if (list.isEmpty()) item { Empty(Icons.Rounded.Movie, "What would you like to see?", "Search more than a hundred thousand films, even without internet.", "Find a film") { nav.go("film-search") } }
-                else { if (list.size > 1) item { FilledTonalButton({ nav.go("film/${list.random().id}") }) { Icon(Icons.Rounded.Casino, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Pick one for me") } }; items(list, { it.id }) { FilmRow(it, picture = pictures[it.id]) { nav.go("film/${it.id}") } } }
-            }
-            FilmTab.SEEN -> {
-                val last = viewings.groupBy { it.filmId }.mapValues { e -> e.value.maxOf { it.day } }
-                val list = films.filter { it.id in last || it.stars != null || it.favourite }.sortedByDescending { last[it.id] ?: LocalDate.MIN }
-                if (list.isEmpty()) item { Empty(Icons.Rounded.Movie, "Your film diary", "Mark a film as watched, give it stars and write a line about it.", "Find a film") { nav.go("film-search") } }
-                items(list, { it.id }) { film -> FilmRow(film, last[film.id]?.let { "Watched ${it.inside()}" }, pictures[film.id]) { nav.go("film/${film.id}") } }
-            }
-            FilmTab.IDEAS -> {
-                if (trending.isNotEmpty()) item { TmdbRow("Popular this week", trending) }; if (coming.isNotEmpty()) item { TmdbRow("Coming to cinemas", coming) }
-                val list = ideas ?: return@Page
-                val personal = list.any { it.second != null }
-                item { Heading(if (personal) "Because of what you like" else "Well-known films"); Quiet(if (personal) "Worked out on this phone from your own ratings." else "Rate three films and this list becomes yours.") }
-                items(list, { it.first.id }) { (film, why) -> FilmRow(film, why) { nav.go("film/${film.id}") } }
-            }
+    val core = LocalCore.current; val nav = LocalNav.current; val open = rememberOpen(); val active = core.tmdb.active; val today = today()
+    val films = remember { core.db.films().films() }.seen(); val viewings = remember { core.db.films().viewings() }.seen(); val pictures = rememberPictures()
+    // Films that are only opened, rated or put on the list change the suggestions, but not while someone looks at them.
+    val ideas by produceState<List<Pair<Film, String?>>?>(null, films == null, viewings?.size) { if (films != null && viewings != null) value = suggest(core, films, viewings) }
+    fun load(ask: suspend () -> List<Tmdb.Movie>): suspend () -> List<Tmdb.Movie> = { if (active) runCatching { ask() }.getOrDefault(emptyList()) else emptyList() }
+    val trending by produceState<List<Tmdb.Movie>?>(null) { value = load { core.tmdb.trending() }() }; val popular by produceState(emptyList<Tmdb.Movie>()) { value = load { core.tmdb.popular() }() }; val series by produceState(emptyList<Tmdb.Movie>()) { value = load { core.tmdb.series() }() }; val goodSeries by produceState(emptyList<Tmdb.Movie>()) { value = load { core.tmdb.goodSeries() }() }; val documentaries by produceState(emptyList<Tmdb.Movie>()) { value = load { core.tmdb.documentaries() }() }
+    val coming by produceState(emptyList<Tmdb.Movie>()) { value = load { core.tmdb.coming() }() }
+    val watchlist = films?.filter { it.watchlist }; val posters = rememberPosters(if (films == null || ideas == null) null else watchlist!! + ideas!!.map { it.first })
+    if (films == null || viewings == null || ideas == null || trending == null) { Page("Cinema", root = true) {}; return }
+    val personal = ideas!!.any { it.second != null }; val forYou = shown(ideas!!, posters, pictures, active); val now = shown(trending!!)
+    val seen = films.filter { f -> f.stars != null || f.favourite || viewings.any { it.filmId == f.id } }
+    // A film for the top: the best suggestion, or else what many people watch this week.
+    val hero = if (!active) null else forYou.firstOrNull { personal && it.poster != null } ?: now.firstOrNull()?.let { Shown(it.film, "Popular this week", it.poster) }
+    val scroll = rememberLazyListState()
+    Box(Modifier.fillMaxSize()) {
+        LazyColumn(Modifier.fillMaxSize(), scroll, contentPadding = WindowInsets.navigationBars.asPaddingValues().let { PaddingValues(bottom = it.calculateBottomPadding() + 24.dp) }, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            item("top") { if (hero != null) Hero(hero, open) else Spacer(Modifier.windowInsetsPadding(WindowInsets.statusBars).height(76.dp)) }
+            item("ways") { Row(Modifier.padding(16.dp, 4.dp), Arrangement.spacedBy(10.dp)) {
+                Way("To watch", many(watchlist!!.size, "title"), Icons.Rounded.Bookmark) { nav.go("film-list/watch") }; Way("Watched", many(seen.size, "title"), Icons.Rounded.Visibility) { nav.go("film-list/seen") }
+                Way("Surprise me", if (watchlist.isEmpty()) "Anything" else "From my list", Icons.Rounded.Casino) { (watchlist.ifEmpty { forYou.map { it.film } }).randomOrNull()?.let { nav.go("film/${it.id}") } }
+            } }
+            val mine = shown(watchlist!!.map { it to null }, posters, pictures, active)
+            if (mine.isNotEmpty()) item("mine") { Shelf("Your list", mine, open) { nav.go("film-list/watch") } }
+            if (now.isNotEmpty()) item("now") { Shelf("Popular this week", now, open) }
+            if (series.isNotEmpty()) item("series") { val twice = now.map { it.film.id }.toSet(); Shelf("Popular series", shown(series) { it.year?.toString() }.filter { it.film.id !in twice }, open) }
+            val rest = forYou.filter { it.film.id != hero?.film?.id }
+            if (rest.isNotEmpty()) item("ideas") { Column { Shelf(if (personal) "Because of what you like" else "Well-known films", rest, open); Quiet(if (personal) "Worked out on this phone from your own ratings." else "Rate three films and this row becomes yours.", Modifier.padding(16.dp, 4.dp)) } }
+            if (coming.isNotEmpty()) item("coming") { Shelf("Coming to cinemas", shown(coming) { m -> m.released?.let { runCatching { LocalDate.parse(it).short(today) }.getOrNull() } }, open) }
+            if (popular.isNotEmpty()) item("popular") { val twice = now.map { it.film.id }.toSet(); Shelf("Popular films", shown(popular).filter { it.film.id !in twice }, open) }
+            if (documentaries.isNotEmpty()) item("documentaries") { Shelf("Documentaries", shown(documentaries), open) }
+            if (goodSeries.isNotEmpty()) item("good-series") { Shelf("Best rated series", shown(goodSeries) { it.year?.toString() }, open) }
+            item("end") { if (active) Quiet("Posters and film facts from TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.", Modifier.padding(16.dp, 8.dp))
+                else if (core.tmdb.available) Box(Modifier.padding(16.dp, 8.dp)) { Line("See real posters", "Add your own free TMDB key", Icons.Rounded.Image, { nav.go("film-settings") }) } }
+        }
+        // Clear on the picture, and solid as soon as the page moves under it.
+        val solid by remember { derivedStateOf { hero == null || scroll.firstVisibleItemIndex > 0 || scroll.firstVisibleItemScrollOffset > 700 } }
+        FilmBar(solid)
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun FilmBar(solid: Boolean) {
+    val nav = LocalNav.current; val back = MaterialTheme.colorScheme.background; val front = MaterialTheme.colorScheme.onBackground
+    BarIcons(false)
+    TopAppBar({ Text("Cinema", Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineLarge) }, navigationIcon = { IconButton(nav.back) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back") } },
+        actions = { IconButton({ nav.go("film-search") }) { Icon(Icons.Rounded.Search, "Search films and series") }; IconButton({ nav.go("film-settings") }) { Icon(Icons.Rounded.Tune, "Film settings") } },
+        colors = TopAppBarDefaults.topAppBarColors(containerColor = if (solid) back else Color.Transparent, titleContentColor = front, navigationIconContentColor = front, actionIconContentColor = front))
+}
+
+@Composable
+private fun rememberPictures(): Map<String, Media> { val core = LocalCore.current; return remember { core.db.diary().media() }.seen()?.filter { it.owner == Media.FILM }?.associateBy { it.ownerId }.orEmpty() }
+
+/** The covers in three columns, or more on a wide screen. */
+private fun LazyListScope.grid(films: List<Shown>, columns: Int, open: (Film) -> Unit) = items(films.chunked(columns), { it.first().film.id }) { row ->
+    Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp)) { row.forEach { Poster(it, Modifier.weight(1f), open) }; repeat(columns - row.size) { Spacer(Modifier.weight(1f)) } }
+}
+@Composable private fun columns() = (androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp / 128).coerceAtLeast(2)
+
+@Composable
+fun FilmListPage(which: String) {
+    val core = LocalCore.current; val nav = LocalNav.current; val open = rememberOpen(); val active = core.tmdb.active; val columns = columns()
+    val films = remember { core.db.films().films() }.seen(); val viewings = remember { core.db.films().viewings() }.seen(); val pictures = rememberPictures(); var all by rememberSaveable { mutableStateOf(false) }
+    val last = viewings.orEmpty().groupBy { it.filmId }.mapValues { e -> e.value.maxOf { it.day } }
+    val list = if (films == null || viewings == null) null else if (which == "watch") films.filter { it.watchlist } else films.filter { it.id in last || it.stars != null || it.favourite }.sortedByDescending { last[it.id] ?: LocalDate.MIN }
+    val posters = rememberPosters(list)
+    Page(if (which == "watch") "To watch" else "Watched", add = { nav.go("film-search") }, addText = "Find") {
+        if (list == null || posters == null) return@Page
+        if (list.isEmpty()) { item { if (which == "watch") Empty(Icons.Rounded.Movie, "What would you like to see?", "Search more than a hundred thousand films, even without internet.", "Find a film") { nav.go("film-search") }
+            else Empty(Icons.Rounded.Movie, "Your film diary", "Mark a film as watched, give it stars and write a line about it.", "Find a film") { nav.go("film-search") } }; return@Page }
+        val good = shown(list.map { f -> f to (f.stars?.let { "★".repeat(it) } ?: last[f.id]?.short()).takeIf { which != "watch" } }, posters, pictures, active)
+        grid(good, columns, open)
+        // Nothing of the user's own is ever lost from view: it is one tap away.
+        val hidden = list.filter { f -> good.none { it.film.id == f.id } }
+        if (hidden.isNotEmpty() && posters.size >= list.mapNotNull { it.tmdbKey }.distinct().size || hidden.isNotEmpty() && good.isEmpty()) {
+            item { TextButton({ all = !all }) { Text(if (all) "Hide those without a poster" else "${hidden.size} without a poster") } }
+            if (all) items(hidden, { it.id }) { Line(it.title, it.facts(), null, { open(it) }) }
         }
     }
 }
@@ -115,11 +231,7 @@ private suspend fun suggest(core: com.anodomino.lifemino.Core, films: List<Film>
     return core.catalogue.browse(limit = 40).filter { it.id !in known }.map { it to null }
 }
 
-@Composable
-private fun TmdbRow(title: String, movies: List<Tmdb.Movie>) {
-    val core = LocalCore.current; val nav = LocalNav.current; val actions = LocalActions.current
-    Column { Heading(title); LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) { items(movies, { it.tmdbId }) { m -> Cover(Film("tmdb:${m.tmdbId}", title = m.title, year = m.year), Modifier.width(112.dp).clickable { var id = ""; actions.run({ nav.go("film/$id") }) { id = openTmdb(core, m) } }, poster = m.poster) } }; Quiet("From TMDB", Modifier.padding(top = 4.dp)) }
-}
+private enum class Kind(val title: String) { FILMS("Films"), SERIES("Series"), DOCUMENTARIES("Documentaries") }
 
 @Composable
 fun FilmSearchPage() {
@@ -133,16 +245,35 @@ fun FilmSearchPage() {
         online = emptyList()
         if (core.tmdb.active && text.trim().length > 2) { delay(500); online = runCatching { core.tmdb.search(text) }.getOrDefault(emptyList()) }
     }
-    Page("Find a film") {
-        item { Input(text, { text = it }, "Title, director or actor") }
+    val active = core.tmdb.active; var kind by rememberSaveable { mutableStateOf(Kind.FILMS) }
+    val others by produceState<List<Tmdb.Movie>?>(null, kind) { value = null; if (kind != Kind.FILMS) value = (1..3).flatMap { page -> runCatching { if (kind == Kind.SERIES) core.tmdb.series(page) else core.tmdb.documentaries(page) }.getOrDefault(emptyList()) }.distinctBy { it.id } }
+    val open = rememberOpen(); val columns = columns(); val list = found; val pictures = rememberPictures()
+    val posters = rememberPosters(list?.take(60))
+    Page("Find something to watch") {
+        item { Input(text, { text = it }, if (core.tmdb.active) "Film, series, director or actor" else "Title, director or actor") }
+        if (active && text.isBlank()) item { Choices(Kind.entries, kind, { it.title }) { kind = it } }
+        if (active && text.isBlank() && kind != Kind.FILMS) {
+            val more = others
+            if (more == null) item { Box(Modifier.fillMaxWidth().padding(24.dp), Alignment.Center) { CircularProgressIndicator() } }
+            else if (more.isEmpty()) item { Empty(Icons.Rounded.WifiOff, "No answer from TMDB", "Please check your internet connection and open this page again.") }
+            else grid(shown(more) { it.year?.toString() }, columns, open)
+            return@Page
+        }
         if (text.isBlank()) { item { Row(Modifier.horizontalScroll(rememberScrollState()), Arrangement.spacedBy(8.dp)) { genres.take(20).forEach { FilterChip(it == genre, { genre = if (genre == it) null else it }, { Text(it) }) } } }
             item { Row(Modifier.horizontalScroll(rememberScrollState()), Arrangement.spacedBy(8.dp)) { (LocalDate.now().year / 10 * 10 downTo 1920 step 10).forEach { FilterChip(it == decade, { decade = if (decade == it) null else it }, { Text("${it}s") }) } } } }
-        val list = found ?: return@Page
-        items(list, { it.id }) { FilmRow(it) { nav.go("film/${it.id}") } }
-        val more = online.filter { m -> list.none { it.tmdbId == m.tmdbId } }
-        if (more.isNotEmpty()) { item { Heading("More from TMDB") }; items(more, { "tmdb-${it.tmdbId}" }) { m -> FilmRow(Film("tmdb:${m.tmdbId}", title = m.title, year = m.year), poster = m.poster) { var id = ""; actions.run({ nav.go("film/$id") }) { id = openTmdb(core, m) } } } }
-        if (list.isEmpty() && more.isEmpty()) item { Empty(Icons.Rounded.SearchOff, "Not in the list", "The list has more than a hundred thousand films, but not every one.", "Add it yourself") { nav.go("film-own") } }
-        else if (text.isNotBlank()) item { TextButton({ nav.go("film-own") }) { Text("Not here? Add it yourself") } }
+        if (list == null) return@Page
+        val offline = active && posters != null && posters.isEmpty() && online.isEmpty() && list.any { it.tmdbId != null }
+        if (active && !offline) {
+            val more = shown(online); val twice = online.filter { !it.series }.map { it.tmdbId }.toSet()
+            val all = more + shown(list.take(60).filter { it.tmdbId !in twice }.map { it to null }, posters, pictures, true)
+            grid(all, columns, open)
+            if (posters == null) item { Box(Modifier.fillMaxWidth().padding(24.dp), Alignment.Center) { CircularProgressIndicator() } }
+            else if (all.isEmpty()) item { Empty(Icons.Rounded.SearchOff, "Nothing found", "Try other words, or add the film yourself.", "Add it yourself") { nav.go("film-own") } }
+        } else {
+            items(list, { it.id }) { FilmRow(it) { nav.go("film/${it.id}") } }
+            if (list.isEmpty()) item { Empty(Icons.Rounded.SearchOff, "Not in the list", "The list has more than a hundred thousand films, but not every one.", "Add it yourself") { nav.go("film-own") } }
+        }
+        if (text.isNotBlank()) item { TextButton({ nav.go("film-own") }) { Text("Not here? Add it yourself") } }
     }
 }
 
@@ -152,26 +283,26 @@ fun FilmPage(id: String) {
     val mine = (remember { core.db.films().films() }.seen() ?: return).firstOrNull { it.id == id }
     val viewings = remember { core.db.films().viewings() }.seen()?.filter { it.filmId == id } ?: return
     val picture = remember { core.db.diary().media() }.seen()?.firstOrNull { it.owner == Media.FILM && it.ownerId == id }
-    val number = mine?.tmdbId ?: id.removePrefix("tmdb:").toIntOrNull()?.takeIf { id.startsWith("tmdb:") }
+    val number = mine?.tmdbKey ?: if (id.startsWith("tmdb:tv:")) "tv/" + id.removePrefix("tmdb:tv:") else if (id.startsWith("tmdb:")) "movie/" + id.removePrefix("tmdb:") else null
     var problem by remember { mutableStateOf(false) }
     val listed by produceState<Film?>(null, id) { value = core.catalogue.film(id); if (value == null && !id.startsWith("tmdb:")) problem = true }
-    val details by produceState<Tmdb.Details?>(null, number, listed) { val n = number ?: listed?.tmdbId; if (n != null && core.tmdb.active) runCatching { value = core.tmdb.details(n) }.onFailure { if (listed == null) problem = true } else if (n != null && listed == null) problem = true }
+    val details by produceState<Tmdb.Details?>(null, number, listed) { val n = number ?: listed?.tmdbKey; if (n != null && core.tmdb.active) runCatching { value = core.tmdb.details(n) }.onFailure { if (listed == null) problem = true } else if (n != null && listed == null) problem = true }
     val film = mine ?: listed ?: details?.film()
     var watched by rememberSaveable { mutableStateOf(false) }; var review by rememberSaveable { mutableStateOf<String?>(null) }; var deleting by rememberSaveable { mutableStateOf(false) }
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> if (uri != null && film != null) actions.run { core.store.setPicture(film, core.media.add(uri, Media.FILM, film.id)) } }
     val own = film != null && !film.id.startsWith("Q") && !film.id.startsWith("tmdb:")
-    Page("Film", actions = { if (film != null) { IconButton({ pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }) { Icon(Icons.Rounded.AddPhotoAlternate, "Use your own picture") }; if (own) IconButton({ deleting = true }) { Icon(Icons.Rounded.DeleteOutline, "Delete") } } }) {
+    Page(if (film?.isSeries == true) "Series" else "Film", actions = { if (film != null) { IconButton({ pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }) { Icon(Icons.Rounded.AddPhotoAlternate, "Use your own picture") }; if (own) IconButton({ deleting = true }) { Icon(Icons.Rounded.DeleteOutline, "Delete") } } }) {
         if (film == null) { if (problem) item { Empty(Icons.Rounded.SearchOff, "This film cannot be shown now", "It may need internet and a TMDB key.") }; return@Page }
         item { Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) { Cover(film, Modifier.width(132.dp), false, picture, details?.movie?.poster); Column(Modifier.weight(1f)) {
-            Text(film.title, style = MaterialTheme.typography.headlineSmall); if (film.originalTitle.isNotEmpty() && film.originalTitle != film.title) Quiet(film.originalTitle); Quiet(film.facts(), Modifier.padding(top = 6.dp))
-            if (film.directors.isNotEmpty()) { Quiet("Directed by", Modifier.padding(top = 10.dp)); Text(film.directors.names().joinToString(", ")) }
+            Text(film.title, style = MaterialTheme.typography.headlineSmall); if (film.originalTitle.isNotEmpty() && film.originalTitle != film.title) Quiet(film.originalTitle); Quiet(film.facts(), Modifier.padding(top = 6.dp)); details?.seasons?.let { n -> Quiet(listOfNotNull(many(n, "season"), details?.episodes?.let { many(it, "episode") }).joinToString(", ")) }
+            if (film.directors.isNotEmpty()) { Quiet(if (film.isSeries) "Created by" else "Directed by", Modifier.padding(top = 10.dp)); Text(film.directors.names().joinToString(", ")) }
             if (picture != null) TextButton({ actions.run { core.store.setPicture(film, null) } }, contentPadding = PaddingValues(0.dp)) { Text("Remove my picture") } } } }
         item { Row(Modifier.fillMaxWidth().padding(top = 6.dp), Arrangement.spacedBy(8.dp)) {
             val big = LocalDensity.current.fontScale > 1.25f
             FilledTonalButton({ actions.run { core.store.save(film.copy(watchlist = !film.watchlist)) } }, Modifier.weight(1f), contentPadding = PaddingValues(8.dp)) { if (!big) { Icon(if (film.watchlist) Icons.Rounded.BookmarkAdded else Icons.Rounded.BookmarkAdd, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)) }; Text(if (film.watchlist) "On my list" else "To watch", maxLines = 1) }
             Button({ watched = true }, Modifier.weight(1f), contentPadding = PaddingValues(8.dp)) { if (!big) { Icon(Icons.Rounded.Visibility, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)) }; Text("Watched", maxLines = 1) }
-            IconToggleButton(film.favourite, { actions.run { core.store.save(film.copy(favourite = it)) } }) { Icon(if (film.favourite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder, "Favourite", tint = if (film.favourite) Orange else LocalContentColor.current) } } }
-        item { Row(Modifier.fillMaxWidth(), Arrangement.Center) { for (n in 1..5) IconButton({ actions.run { core.store.save(film.copy(stars = if (film.stars == n) null else n)) } }, Modifier.size(56.dp)) { Icon(if ((film.stars ?: 0) >= n) Icons.Rounded.Star else Icons.Rounded.StarBorder, many(n, "star"), Modifier.size(38.dp), tint = if ((film.stars ?: 0) >= n) Orange else MaterialTheme.colorScheme.outline) } } }
+            IconToggleButton(film.favourite, { actions.run { core.store.save(film.copy(favourite = it)) } }) { Icon(if (film.favourite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder, "Favourite", tint = if (film.favourite) MaterialTheme.colorScheme.primary else LocalContentColor.current) } } }
+        item { Row(Modifier.fillMaxWidth(), Arrangement.Center) { for (n in 1..5) IconButton({ actions.run { core.store.save(film.copy(stars = if (film.stars == n) null else n)) } }, Modifier.size(56.dp)) { Icon(if ((film.stars ?: 0) >= n) Icons.Rounded.Star else Icons.Rounded.StarBorder, many(n, "star"), Modifier.size(38.dp), tint = if ((film.stars ?: 0) >= n) MaterialTheme.colorScheme.gold else MaterialTheme.colorScheme.outline) } } }
         item { if (film.review.isNotEmpty()) Tile(onClick = { review = film.review }) { Quiet("What you thought"); Text(film.review, Modifier.padding(top = 4.dp), style = MaterialTheme.typography.bodyLarge) } else TextButton({ review = "" }) { Icon(Icons.Rounded.Edit, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Write a line about it") } }
         details?.movie?.overview?.ifEmpty { null }?.let { item { Text(it, style = MaterialTheme.typography.bodyLarge); Quiet("From TMDB", Modifier.padding(top = 4.dp)) } }
         if (film.actors.isNotEmpty()) item { Heading("With"); Text(film.actors.names().joinToString(", ")) }

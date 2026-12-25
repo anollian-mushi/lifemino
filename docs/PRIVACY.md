@@ -1,6 +1,6 @@
 # Privacy policy of Lifemino
 
-Version of 24 December 2026. The same text is in the app under More → Privacy.
+Version of 25 December 2026. The same text is in the app under More → Privacy.
 
 ## In short
 
@@ -8,7 +8,7 @@ Lifemino has no account, no advertising and no tracking. What you write, record 
 
 ## What is kept on your phone
 
-Everything you enter: tasks, plans, diary entries with photos, videos, voice notes, moods and places, money records, notes, flashcards, film lists and reflections. Removing the app deletes it, unless you made a backup.
+Everything you enter: tasks, plans, diary entries with photos, videos, voice notes, moods and places, money records, notes, flashcards, film lists, prayer times, your own prayers and reflections. Removing the app deletes it, unless you made a backup.
 
 ## Permissions
 
@@ -16,7 +16,7 @@ Lifemino asks only when you use a function. The microphone is used while you rec
 
 ## Internet
 
-The app connects to the internet only if you add your own key for The Movie Database (TMDB). Your film searches and the numbers of films you open are then sent to TMDB, together with your key and, as with every connection, your internet address. TMDB's own privacy policy applies. Without a key, Lifemino makes no connection.
+Learn fetches a few new questions a day from the Open Trivia Database (opentdb.com). Only the number of a category is sent and, as with every connection, your internet address. You can switch this off in Settings. Films work the same way only if you add your own key for The Movie Database (TMDB). Your searches and the numbers of the films and series you see are then sent to TMDB, together with your key and, as with every connection, your internet address. TMDB's own privacy policy applies. With the questions switched off and without a key, Lifemino makes no connection.
 
 ## Backups
 

@@ -141,4 +141,36 @@ class BackupTest {
             Db.open(context, "old.db").run { assertEquals(0, plan().allTasks().size); close() }
         }
     }
+
+    /** What a phone with version 1.0.0 holds: its practices had neither days nor a prayer. */
+    private fun fillVersion1(file: android.database.sqlite.SQLiteDatabase) {
+        file.execSQL("INSERT INTO practice (id, title, weekdays, reminderMinute, createdAt) VALUES ('p', 'Evening prayer', 127, 1260, 0)")
+        file.execSQL("INSERT INTO practice_day (practiceId, day) VALUES ('p', '2026-12-24')")
+        file.execSQL("INSERT INTO setting (name, value) VALUES ('reflect', '0')")
+        file.execSQL("INSERT INTO reflection (id, kind, text, createdAt, updatedAt) VALUES ('r', 'gratitude', 'Good friends', 0, 0)")
+    }
+
+    @Test fun version1KeepsItsData() = runBlocking {
+        context.deleteDatabase("old.db")
+        Schema.load(context, 1).create(context.getDatabasePath("old.db")) { fillVersion1(it) }
+        Db.open(context, "old.db").run {
+            reflect().allPractices().single().run { assertEquals("Evening prayer", title); assertEquals(1260, reminderMinute); assertTrue("it still rings", remind); assertNull(lastDay); assertNull(prayerId) }
+            assertEquals(1, reflect().allDays().size); assertEquals("Good friends", reflect().allReflections().single().text)
+            assertTrue("prayer is shown", Settings.Values(settings().list().associate { it.name to it.value }).showReflect)
+            close()
+        }
+    }
+
+    @Test fun aBackupOfVersion1CanBeRestored() = runBlocking {
+        SampleData.fill(db)
+        val added = setOf("remind", "firstDay", "lastDay", "prayerId")
+        val old = changed(backup.create(null)) { all ->
+            val tables = all["tables"]!!.jsonObject.toMutableMap()
+            tables["practice"] = JsonArray(tables["practice"]!!.jsonArray.map { JsonObject(it.jsonObject.filterKeys { key -> key !in added }) })
+            all["tables"] = JsonObject(tables); all["version"] = JsonPrimitive(1)
+        }
+        backup.restore(backup.prepare(old))
+        assertEquals(3, db.reflect().allPractices().size); assertTrue(db.reflect().allPractices().all { it.remind && it.lastDay == null })
+        assertEquals(5, db.plan().allTasks().size)
+    }
 }

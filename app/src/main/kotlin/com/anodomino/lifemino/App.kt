@@ -42,7 +42,10 @@ class Core(val context: Context, val db: Db) {
     val backup = Backup(context, db, BuildConfig.VERSION_NAME)
     val mediaBackup = MediaBackup(context, db, media)
     val catalogue = Catalogue(context)
-    val tmdb = Tmdb(context, local)
+    val quotes = QuoteBook(context)
+    val questions = Questions(context)
+    var tmdb = Tmdb(context, local)
+        internal set
     val lock = DiaryLock(local)
 
     /** Set when the database cannot be opened. The file is left alone. */

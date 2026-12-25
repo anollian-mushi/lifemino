@@ -1,0 +1,232 @@
+{
+ "id": "christian",
+ "title": "The Christian faith",
+ "summary": "What Christians share: the Bible, the life of Jesus, and the main feasts.",
+ "symbol": "cross",
+ "lessons": [
+  {
+   "title": "The Bible",
+   "text": "The Bible is a collection of books written over many centuries. Christians call its two parts the Old Testament and the New Testament.\n\nThe New Testament has 27 books. It begins with the four Gospels, Matthew, Mark, Luke and John, which tell of the life of Jesus. Then come the Acts of the Apostles, the letters, and Revelation.\n\nThe number of books in the Old Testament differs: Protestant Bibles have 39, Catholic Bibles 46, and Orthodox Bibles have some more."
+  },
+  {
+   "title": "The life of Jesus",
+   "text": "The Gospels tell that Jesus was born in Bethlehem and grew up in Nazareth. He was baptised by John the Baptist in the Jordan, called twelve apostles, taught with parables and healed the sick.\n\nHe was crucified in Jerusalem under the Roman governor Pontius Pilate. Christians believe that he rose from the dead on the third day. This is the centre of their faith."
+  },
+  {
+   "title": "The greatest commandment",
+   "text": "When Jesus was asked for the greatest commandment, he answered: love God with all your heart, and love your neighbour as yourself (Matthew 22:37–39).\n\nIn the Sermon on the Mount (Matthew 5–7) he taught the Beatitudes, love for enemies, and the Our Father."
+  },
+  {
+   "title": "The Christian year",
+   "text": "Advent prepares for Christmas, the feast of the birth of Jesus. Lent prepares for Easter, the feast of his resurrection and the oldest and most important Christian feast. Pentecost, fifty days counted from Easter, remembers the coming of the Holy Spirit.\n\nMany Orthodox churches use the older Julian calendar, so their feasts can fall on other days."
+  }
+ ],
+ "cards": [
+  {
+   "front": "How many books does the New Testament have?",
+   "back": "27"
+  },
+  {
+   "front": "Name the four Gospels.",
+   "back": "Matthew, Mark, Luke and John"
+  },
+  {
+   "front": "Where was Jesus born, according to the Gospels?",
+   "back": "Bethlehem"
+  },
+  {
+   "front": "Where did Jesus grow up?",
+   "back": "Nazareth"
+  },
+  {
+   "front": "Who baptised Jesus?",
+   "back": "John the Baptist"
+  },
+  {
+   "front": "In which river was Jesus baptised?",
+   "back": "The Jordan"
+  },
+  {
+   "front": "How many apostles did Jesus choose?",
+   "back": "Twelve"
+  },
+  {
+   "front": "Who was the Roman governor at the crucifixion?",
+   "back": "Pontius Pilate"
+  },
+  {
+   "front": "What does Easter celebrate?",
+   "back": "The resurrection of Jesus"
+  },
+  {
+   "front": "What does Pentecost remember?",
+   "back": "The coming of the Holy Spirit"
+  },
+  {
+   "front": "What is Advent?",
+   "back": "The weeks that prepare for Christmas"
+  },
+  {
+   "front": "What is Lent?",
+   "back": "The time that prepares for Easter"
+  },
+  {
+   "front": "Where is the Sermon on the Mount?",
+   "back": "In Matthew, chapters 5 to 7"
+  },
+  {
+   "front": "What is the first book of the Bible?",
+   "back": "Genesis"
+  },
+  {
+   "front": "What is the last book of the Bible?",
+   "back": "Revelation"
+  },
+  {
+   "front": "What are the Beatitudes?",
+   "back": "The sayings of Jesus that begin with “Blessed are…” (Matthew 5)"
+  },
+  {
+   "front": "Which psalm begins “The Lord is my shepherd”?",
+   "back": "Psalm 23 (22 in some older Bibles)"
+  },
+  {
+   "front": "Who wrote many of the letters in the New Testament?",
+   "back": "The apostle Paul"
+  },
+  {
+   "front": "What does “Gospel” mean?",
+   "back": "Good news"
+  },
+  {
+   "front": "Who led the people of Israel out of Egypt?",
+   "back": "Moses"
+  },
+  {
+   "front": "What does the word “Christ” mean?",
+   "back": "The anointed one, the same as Messiah"
+  },
+  {
+   "front": "What does “Trinity” mean?",
+   "back": "One God in three persons: Father, Son and Holy Spirit"
+  },
+  {
+   "front": "Which story tells of a man who helped a stranger beaten by robbers?",
+   "back": "The Good Samaritan (Luke 10)"
+  },
+  {
+   "front": "Which book tells about the first Christians after the resurrection?",
+   "back": "The Acts of the Apostles"
+  }
+ ],
+ "quiz": [
+  {
+   "prompt": "Which of these is a Gospel?",
+   "answer": "Luke",
+   "wrong": [
+    "Romans",
+    "Genesis",
+    "Acts"
+   ]
+  },
+  {
+   "prompt": "How many books are in the New Testament?",
+   "answer": "27",
+   "wrong": [
+    "39",
+    "46",
+    "66"
+   ]
+  },
+  {
+   "prompt": "What does Easter celebrate?",
+   "answer": "The resurrection of Jesus",
+   "wrong": [
+    "The birth of Jesus",
+    "The coming of the Holy Spirit",
+    "The baptism of Jesus"
+   ]
+  },
+  {
+   "prompt": "Who baptised Jesus?",
+   "answer": "John the Baptist",
+   "wrong": [
+    "Peter",
+    "Paul",
+    "Moses"
+   ]
+  },
+  {
+   "prompt": "Where was Jesus born?",
+   "answer": "Bethlehem",
+   "wrong": [
+    "Nazareth",
+    "Jerusalem",
+    "Jericho"
+   ]
+  },
+  {
+   "prompt": "Which parable tells of a father who welcomes his lost son home?",
+   "answer": "The Prodigal Son",
+   "wrong": [
+    "The Sower",
+    "The Good Samaritan",
+    "The Mustard Seed"
+   ]
+  },
+  {
+   "prompt": "What is the first book of the Bible?",
+   "answer": "Genesis",
+   "wrong": [
+    "Exodus",
+    "Matthew",
+    "Psalms"
+   ]
+  },
+  {
+   "prompt": "Which time prepares for Christmas?",
+   "answer": "Advent",
+   "wrong": [
+    "Lent",
+    "Pentecost",
+    "Epiphany"
+   ]
+  },
+  {
+   "prompt": "Where do we find the Our Father?",
+   "answer": "In Matthew and Luke",
+   "wrong": [
+    "In Mark and John",
+    "In Acts",
+    "In Genesis"
+   ]
+  },
+  {
+   "prompt": "What does “Gospel” mean?",
+   "answer": "Good news",
+   "wrong": [
+    "Holy book",
+    "Old law",
+    "Letter"
+   ]
+  }
+ ],
+ "sources": [
+  {
+   "title": "Wikipedia: Bible",
+   "url": "https://en.wikipedia.org/wiki/Bible"
+  },
+  {
+   "title": "Wikipedia: Christianity",
+   "url": "https://en.wikipedia.org/wiki/Christianity"
+  },
+  {
+   "title": "Wikipedia: Liturgical year",
+   "url": "https://en.wikipedia.org/wiki/Liturgical_year"
+  },
+  {
+   "title": "Bible: Matthew 5–7",
+   "url": "https://en.wikipedia.org/wiki/Sermon_on_the_Mount"
+  }
+ ]
+}
