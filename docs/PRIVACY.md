@@ -16,7 +16,11 @@ Lifemino asks only when you use a function. The microphone is used while you rec
 
 ## Internet
 
-Learn fetches a few new questions a day from the Open Trivia Database (opentdb.com). Only the number of a category is sent and, as with every connection, your internet address. You can switch this off in Settings. Films work the same way only if you add your own key for The Movie Database (TMDB). Your searches and the numbers of the films and series you see are then sent to TMDB, together with your key and, as with every connection, your internet address. TMDB's own privacy policy applies. With the questions switched off and without a key, Lifemino makes no connection.
+Learn fetches a few new questions a day from the Open Trivia Database (opentdb.com). Only the number of a category is sent and, as with every connection, your internet address. You can switch this off in Settings. Films work the same way only if you add your own key for The Movie Database (TMDB). Your searches and the numbers of the films and series you see are then sent to TMDB, together with your key and, as with every connection, your internet address. TMDB's own privacy policy applies. With the questions switched off and without a key, Lifemino makes no connection to the internet.
+
+## Computer
+
+While the page "Use with a computer" is open, a computer you connect with the code on the screen can read and change your entries in its browser. This goes directly from the phone to the computer over Bluetooth, your Wi-Fi, the phone's hotspot or a cable, and it is encrypted. Nothing passes through us or anybody else, and nothing stays in the browser after its page is closed. When you leave the page on the phone, the connection ends.
 
 ## Backups
 

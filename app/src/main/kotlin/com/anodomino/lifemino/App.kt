@@ -47,6 +47,9 @@ class Core(val context: Context, val db: Db) {
     var tmdb = Tmdb(context, local)
         internal set
     val lock = DiaryLock(local)
+    val desk = com.anodomino.lifemino.link.Desk(this)
+    /** Counts every change, so that a connected computer knows when to look again. */
+    val changes = java.util.concurrent.atomic.AtomicLong()
 
     /** Set when the database cannot be opened. The file is left alone. */
     val broken = MutableStateFlow(false)
@@ -65,6 +68,7 @@ class Core(val context: Context, val db: Db) {
     private var following: Job? = null
     /** The slow part after a change: reminders and widgets. The screen does not wait for it. */
     fun changed() {
+        changes.incrementAndGet()
         following?.cancel()
         following = scope.launch {
             delay(300)

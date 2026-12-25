@@ -129,6 +129,7 @@ private fun NavGraphBuilder.pages() {
     page("categories") { CategoriesPage() }
     page("settings") { SettingsPage() }
     page("backup") { BackupPage() }
+    page("computer") { ComputerPage() }
     page("widgets") { WidgetsPage() }
     page("privacy") { PrivacyPage() }
     page("about") { AboutPage() }

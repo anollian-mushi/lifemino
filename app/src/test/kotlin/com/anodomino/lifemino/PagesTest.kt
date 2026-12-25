@@ -32,6 +32,9 @@ abstract class Pages(private val route: String) {
         rule.waitForIdle()
         Thread.sleep(700)
         rule.waitForIdle()
+        // A busy computer needs longer than the usual moment.
+        rule.waitUntil(10_000) { rule.onAllNodes(isHeading()).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitForIdle()
         rule.onAllNodes(isHeading()).onFirst().assertExists()
         val folder = System.getProperty("screenshots").orEmpty()
         if (folder.isNotEmpty()) File(folder, "$theme-${route.replace('/', '_')}.png").apply { parentFile!!.mkdirs() }.outputStream().use {
@@ -42,7 +45,7 @@ abstract class Pages(private val route: String) {
     companion object {
         val all = listOf("today", "plan", "task/new", "task/t2", "activity/a2", "goal/g1", "goal-edit/g1", "diary", "write", "write/d1", "entry/d1", "look-back",
             "money", "transactions", "transaction/x3", "transaction/opening", "repeating", "repeating/r1", "budgets", "savings", "saving/s1", "investments", "investment/i1", "growth", "loans", "loan/l1", "loan-edit/l2",
-            "more", "learn", "subject/sub1", "note/n1", "note-edit/n1", "cards", "card-list", "card/k1", "quiz/q1", "quiz-edit/q1", "packs", "daily", "lesson/islam-1", "lesson/philosophy-3",
+            "more", "computer", "learn", "subject/sub1", "note/n1", "note-edit/n1", "cards", "card-list", "card/k1", "quiz/q1", "quiz-edit/q1", "packs", "daily", "lesson/islam-1", "lesson/philosophy-3",
             "films", "film-search", "film/Q172241", "film-list/watch", "film-list/seen", "film-own", "film-settings", "reflect", "practice/pr1", "practice/days", "pray/pr1", "pray/pr2", "reflection/re1", "reflection/new-prayer", "reflection/pra1", "quotes", "categories", "settings", "backup", "widgets", "privacy", "about", "task/gone")
         fun part(n: Int) = all.filterIndexed { i, _ -> i % 3 == n }
     }

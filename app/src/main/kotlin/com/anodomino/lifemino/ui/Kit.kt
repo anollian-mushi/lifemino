@@ -125,7 +125,7 @@ fun Frame(title: String, back: Boolean, actions: @Composable RowScope.() -> Unit
                             navigationIcon = { if (back) IconButton(nav.back) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back") } },
                             actions = { actions(); if (dots > 0 && wide) Face(dots, onHead, Modifier.padding(start = 6.dp, end = 14.dp), 30.dp) },
                             colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent, titleContentColor = onHead, navigationIconContentColor = onHead, actionIconContentColor = onHead))
-                        top?.invoke()
+                        if (top != null) Box(Modifier.windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.displayCutout).only(WindowInsetsSides.Horizontal))) { top() }
                     }
                 }
                 under?.invoke()

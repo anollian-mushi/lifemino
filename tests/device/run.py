@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Uses the finished app on a phone from the first start to a restored backup, and takes pictures."""
-import os, re, sys, time, traceback
+import os, re, subprocess, sys, time, traceback
 sys.path.insert(0, os.path.dirname(__file__))
 from phone import *
 
@@ -43,14 +43,16 @@ adb("push", "tests/device/picture.jpg", "/sdcard/Pictures/lake.jpg")
 shell("content call --method scan_volume --uri content://media --arg external_primary >/dev/null 2>&1")
 shell("logcat -c; logcat -b crash -c")
 
-@step("Version 1.0.0 with data, then the new version over it")
+@step("Version 1.0.0 with data, then 1.1.0 and the new version over it")
 def old():
     if "Success" not in adb("install", "-r", "v1.apk", timeout=240): raise Failed("not installed")
     launch(); see("Welcome to Lifemino", 25); fill("What should I call you?", "Amani"); scroll_tap("Begin"); see("Amani")
     launch("task/new"); fill("What needs to be done?", "Old task"); tap("Save", exact=True); time.sleep(1)
     launch("practice/new"); fill("What would you like to do?", "Old practice"); tap("Save", exact=True); time.sleep(1)
     launch("write"); fill("One line is enough", "An old day"); tap("Keep it", exact=True); time.sleep(1); shot("00-version-1.0.0")
-    if "Success" not in adb("install", "-r", "v2.apk", timeout=240): raise Failed("the update was refused")
+    for file in ("v1-1.apk", "v2.apk"):
+        if "Success" not in adb("install", "-r", file, timeout=240): raise Failed(f"the update was refused: {file}")
+        launch("today"); see("Amani", 25); see("Old practice", 15)
     launch("today"); see("Amani", 25); see("Old practice"); shot("00-updated"); scroll_to("Old task"); launch("diary"); see("An old day"); launch("reflect"); see("Old practice")
     shell(f"pm clear {PKG}")
 
@@ -268,17 +270,31 @@ def widgets():
 @step("Install the next version over it: nothing is lost")
 def update():
     if "Success" not in adb("install", "-r", "v3.apk", timeout=240): raise Failed("the update was refused")
-    if "versionCode=3" not in shell(f"dumpsys package {PKG} | grep versionCode"): raise Failed("not version 3")
+    if "versionCode=4" not in shell(f"dumpsys package {PKG} | grep versionCode"): raise Failed("not version 4")
     launch("today"); see("Prayer", 20, exact=True); shot("96-today-opened"); launch("diary"); see("A walk by the lake", 20); launch("money"); see("82,499.50"); launch("films"); see("Family wedding"); launch("today"); see("Neema"); shot("96-after-update")
+
+@step("A computer connects, reads and writes")
+def computer():
+    launch("more"); shot("100-more"); scroll_tap("Use with a computer"); see("Enter this code", 15); shot("101-computer")
+    code = see(lambda n: n.desc.startswith("Code ")).desc[5:].replace(" ", "")
+    address = see(lambda n: re.fullmatch(r"\d+\.\d+\.\d+\.\d+:\d+", n.text)).text; port = address.split(":")[1]
+    adb("forward", f"tcp:{port}", f"tcp:{port}")
+    done = subprocess.run(["node", "tests/device/computer.js", f"http://127.0.0.1:{port}", code, "out"], capture_output=True, text=True, timeout=150)
+    if done.returncode: raise Failed(done.stdout + done.stderr[-400:])
+    see("How to connect"); shot("102-after-computer"); scroll_tap("Bluetooth", exact=True); see("Personal Area Network"); shot("103-bluetooth")
+    launch("diary"); see("Written with ten fingers"); shot("104-diary-from-computer"); launch("plan"); see("Typed on the computer"); launch("learn"); scroll_to("From the computer")
+    # Once the page is left, nobody can connect any more.
+    again = subprocess.run(["curl", "-s", "-m", "5", f"http://127.0.0.1:{port}/hello"], capture_output=True, text=True).stdout
+    if again: raise Failed("the phone still answers after the page was left: " + again[:100])
 
 @step("Dark, large text and landscape")
 def looks():
     shell("cmd uimode night yes"); time.sleep(1)
     for page in ("today", "diary", "money", "write", "reflect", "learn", "quotes"): launch(page); time.sleep(1); shot(f"97-dark-{page}")
     shell("cmd uimode night no; settings put system font_scale 1.5"); time.sleep(1)
-    for page in ("today", "plan", "diary", "money", "write", "settings", "film/Q44578", "reflect", "learn", "quotes"): launch(page); time.sleep(1.2); shot("98-large-" + page.replace("/", "_"))
+    for page in ("today", "plan", "diary", "money", "write", "settings", "film/Q44578", "reflect", "learn", "quotes", "computer"): launch(page); time.sleep(1.2); shot("98-large-" + page.replace("/", "_"))
     shell("settings put system font_scale 1.0; settings put system accelerometer_rotation 0; settings put system user_rotation 1"); time.sleep(2)
-    for page in ("today", "write"): launch(page); time.sleep(1); shot(f"99-wide-{page}")
+    for page in ("today", "money", "write", "computer"): launch(page); time.sleep(1); shot(f"99-wide-{page}")
     shell("settings put system user_rotation 0"); time.sleep(1)
 
 @step("No crash and no freeze in the whole session")

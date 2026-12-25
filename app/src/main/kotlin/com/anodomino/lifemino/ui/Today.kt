@@ -119,7 +119,7 @@ private fun DayDomino(today: LocalDate, open: Int, finished: Int) {
             Box(Modifier.padding(vertical = 16.dp).width(2.dp).fillMaxHeight().background(Color.White.copy(alpha = .3f)))
             Column(Modifier.weight(1f).padding(14.dp), Arrangement.spacedBy(8.dp), Alignment.CenterHorizontally) {
                 if (total in 1..9) Face(total, Sun, size = 62.dp, filled = finished) else if (total > 9) Text("$finished/$total", style = MaterialTheme.typography.headlineLarge, color = Sun)
-                Text(if (total == 0) "Nothing is due today" else if (open == 0) "Everything is done" else "$finished of $total done", style = MaterialTheme.typography.titleSmall, textAlign = TextAlign.Center)
+                Text(if (total == 0) "No task is due today" else if (open == 0) "All tasks are done" else "$finished of $total done", style = MaterialTheme.typography.titleSmall, textAlign = TextAlign.Center)
             }
         }
     }

@@ -5,7 +5,7 @@ Version 1.1.0 contains everything below. **D** = decided by the owner. **P** = c
 Lifemino is a private life app for Android: tasks, money, learning, diary, films and reflection in
 one place, on the phone, without an account. (D)
 
-## 1. What is in 1.1.0
+## 1. What is in 1.3.0
 
 The owner asked for one complete app instead of small versions (D).
 
@@ -19,7 +19,7 @@ The owner asked for one complete app instead of small versions (D).
 | Cinema | With a TMDB key: films, series and documentaries with posters, and nothing without a poster (D). Always: offline film list from Wikidata, watchlist, stars, reviews, viewings, suggestions, own films and pictures, optional TMDB key |
 | Prayer | On at first (D). Own times, reminders, a number of days, own prayers, gratitude, intentions, thoughts. No built-in prayers, because people of every religion use the app (D) |
 | Quotes | 13 topics to choose from, about 8,800 quotations with sources, Bible and Quran (English, Arabic or both) (D) |
-| Everywhere | Four widgets, reminders, light and dark mode, both backups |
+| Everywhere | Use with a computer nearby (D), four widgets, reminders, light and dark mode, both backups |
 
 Left out on purpose: AI, accounts, purchases, weather, Anki files, film nights.
 **Internet** is used for a few new questions a day (can be switched off) and with the user's own TMDB key.
@@ -69,6 +69,23 @@ Left out on purpose: AI, accounts, purchases, weather, Anki files, film nights.
 - Reminders are planned again after a restart, an update and a change of time zone.
 - Photos come through Android's photo picker, which needs no permission. They are copied into the app,
   so that deleting the original does not empty the diary.
+
+### Use with a computer (1.3.0)
+
+The phone hands out a page to a browser nearby (`core/.../Link.kt`, `LinkServer.kt`, `app/.../link`, `assets/desk`).
+
+- There is one set of data, on the phone. The page asks for every view and saves through `Store`, so nothing has
+  to be brought together later. If something was changed on the phone meanwhile, the person decides.
+- It works over every direct link: Bluetooth tethering, Wi-Fi, hotspot, USB. A browser cannot load a page over
+  Bluetooth itself; tethering makes a small network, which it can use. macOS dropped this in version 12.
+- It answers only while its page is open on the phone, never over mobile data or a VPN (`LinkKind`).
+- A code with six numbers works once; after five wrong tries there is a new one. One computer at a time.
+- A browser gives its own encryption only to pages with a certificate, so the page brings TweetNaCl; the phone uses
+  Bouncy Castle. Fresh X25519 keys, XSalsa20-Poly1305, numbered messages. **Limit:** someone who controls the network,
+  not only listens, could swap the page itself. The app therefore advises against the Wi-Fi of cafés and hotels.
+- A locked diary stays locked on the computer until it is opened on the phone. Hidden sections stay hidden.
+- When the target becomes API 37, `ACCESS_LOCAL_NETWORK` must be declared and asked for.
+- `DeskTest.serve` with `LIFEMINO_DESK=<folder>` keeps the page open for trying it in a browser without a phone.
 
 ### Ported from AnoLife
 

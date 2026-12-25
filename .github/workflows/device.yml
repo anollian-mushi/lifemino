@@ -18,7 +18,7 @@ concurrency:
 jobs:
   pixel7:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
@@ -37,17 +37,20 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
 
-      - name: Build version 1.0.0, this version and a later one, to test the updates
+      - name: Build versions 1.0.0 and 1.1.0, this version and a later one, to test the updates
         run: |
           mkdir -p out
           git worktree add ../first fdeb772
           (cd ../first && ./gradlew -q :app:assembleRelease -Plifemino.testKey && cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/v1.apk")
+          (cd ../first && git checkout -q c2cca58 && ./gradlew -q :app:assembleRelease -Plifemino.testKey && cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/v1-1.apk")
           ./gradlew -q :app:assembleRelease -Plifemino.testKey
           cp app/build/outputs/apk/release/app-release.apk v2.apk
-          ./gradlew -q :app:assembleRelease -Plifemino.testKey -Plifemino.versionCode=3
+          ./gradlew -q :app:assembleRelease -Plifemino.testKey -Plifemino.versionCode=4
           cp app/build/outputs/apk/release/app-release.apk v3.apk
           ls -la *.apk
           pip install -q pillow
+          # A real browser for the test with a computer. Chrome itself is already on this machine.
+          npm install --no-save --silent --prefix tests/device playwright-core@1.56.0
 
       - name: Use the app on a Pixel 7
         uses: reactivecircus/android-emulator-runner@v2

@@ -99,6 +99,7 @@ tasks.withType<Test>().configureEach {
     systemProperty("robolectric.graphicsMode", "NATIVE")
     systemProperty("robolectric.pixelCopyRenderMode", "hardware")
     systemProperty("screenshots", System.getenv("LIFEMINO_SCREENSHOTS") ?: "")
+    systemProperty("desk", System.getenv("LIFEMINO_DESK") ?: "")
     systemProperty("tmdb", System.getenv("LIFEMINO_TMDB") ?: "")
     maxHeapSize = "2g"
     maxParallelForks = 3
