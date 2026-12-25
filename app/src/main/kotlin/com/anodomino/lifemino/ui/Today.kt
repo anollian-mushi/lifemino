@@ -41,7 +41,8 @@ fun TodayPage() {
     val question by produceState("", today, tasks, activities) { value = DiaryQuestions.of(today, core.store.factsOf(today)) }
 
     Page(greeting(LocalTime.now().hour, settings.name), back = false, actions = { IconButton({ nav.go("settings") }) { Icon(Icons.Rounded.Settings, "Settings") } }, top = { if (tasks != null) DayDomino(today, tasks.count { !it.done && it.dueDay != null && it.dueDay <= today }, tasks.count { it.completedAt?.local()?.toLocalDate() == today }) }) {
-        if (tasks == null || activities == null || entries == null) return@Page
+        // Everything above the tasks must be there from the start. A part that arrives later would stay hidden above the first one shown.
+        if (tasks == null || activities == null || entries == null || settings.showReflect && (practices == null || practiceDays == null)) return@Page
         val open = tasks.filter { !it.done && it.dueDay != null && it.dueDay <= today }.sortedWith(taskOrder)
         val plans = activities.filter { Planner.occurs(it.startAt, it.endAt, today, zone) }
 

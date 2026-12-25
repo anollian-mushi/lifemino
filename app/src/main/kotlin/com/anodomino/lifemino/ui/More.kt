@@ -51,9 +51,15 @@ fun MorePage() {
 fun Welcome() {
     val core = LocalCore.current; val actions = LocalActions.current; val settings = LocalSettings.current
     var name by rememberSaveable { mutableStateOf("") }; var currency by rememberSaveable { mutableStateOf(settings.currency) }; var money by rememberSaveable { mutableStateOf(true) }; var learn by rememberSaveable { mutableStateOf(true) }; var films by rememberSaveable { mutableStateOf(true) }; var reflect by rememberSaveable { mutableStateOf(true) }; var quran by rememberSaveable { mutableStateOf(settings.quranLanguage.id) }; var topics by rememberSaveable { mutableStateOf(settings.quoteTopics.map { it.id }) }
-    Column(Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(20.dp, 24.dp), Arrangement.spacedBy(14.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(18.dp), verticalAlignment = Alignment.CenterVertically) { DateTile(LocalDate.now(), highlighted = true, large = true); Text("Welcome to Lifemino", style = MaterialTheme.typography.displaySmall) }
-        Text("Your days, your plans and your memories in one place. Everything stays on this phone, without an account.", style = MaterialTheme.typography.bodyLarge)
+    BarIcons(true)
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+        Surface(color = MaterialTheme.colorScheme.head, contentColor = MaterialTheme.colorScheme.onHead, shape = androidx.compose.foundation.shape.RoundedCornerShape(bottomStart = 26.dp, bottomEnd = 26.dp)) {
+            Column(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)).padding(20.dp, 20.dp, 20.dp, 24.dp), Arrangement.spacedBy(14.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(18.dp), verticalAlignment = Alignment.CenterVertically) { DateTile(LocalDate.now(), highlighted = true, large = true); Text("Welcome to Lifemino", style = MaterialTheme.typography.displaySmall) }
+                Text("Your days, your plans and your memories in one place. What you write stays on this phone, without an account.", style = MaterialTheme.typography.bodyLarge)
+            }
+        }
+        Column(Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal)).padding(20.dp, 20.dp), Arrangement.spacedBy(14.dp)) {
         Input(name, { name = it }, "What should I call you?", hint = "You can leave this empty")
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) { Text("Your currency", Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge); CurrencyInput(currency, { currency = it }) }
         Text("What would you like to use?", Modifier.padding(top = 6.dp), style = MaterialTheme.typography.titleMedium)
@@ -66,6 +72,7 @@ fun Welcome() {
         if (QuoteTopic.QURAN.id in topics) Choices(QuranLanguage.entries, QuranLanguage.of(quran), { "Quran: ${it.title}" }) { quran = it.id }
         Button({ actions.run { fun flag(on: Boolean) = if (on) "1" else "0"
             core.store.set("name", name.trim().take(40)); core.store.set("currency", currency); core.store.set("money", flag(money)); core.store.set("learn", flag(learn)); core.store.set("films", flag(films)); core.store.set("prayer", flag(reflect)); core.store.set("quoteTopics", topics.joinToString(",")); core.store.set("quranLanguage", quran); core.store.set("onboarded", "1") } }, Modifier.fillMaxWidth().height(54.dp)) { Text("Begin", style = MaterialTheme.typography.titleMedium) }
+        }
     }
 }
 

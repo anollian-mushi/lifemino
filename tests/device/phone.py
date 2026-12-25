@@ -92,3 +92,21 @@ def launch(route=None):
     extra = f" --es route {route}" if route else ""
     shell(f"am start -W -n {PKG}/.MainActivity -a android.intent.action.VIEW{extra}"); time.sleep(1.5)
 def clock(text): shell(f"date {text}"); time.sleep(1.5)
+
+def notification(title, action=None):
+    """Opens the notifications and taps one, or a button of it. Android may have put several into one group."""
+    shell("cmd statusbar expand-notifications"); time.sleep(1.5)
+    for _ in range(4):
+        node = see(title); nodes = [n for n in screen() if n.visible]
+        opened = [n for n in nodes if n.desc.lower().startswith("collapse") and n.box[1] <= node.box[3]]
+        button = [n for n in nodes if action and n.text.lower() == action.lower() and n.box[1] >= node.box[1]]
+        if button: tap_at(*button[0].middle); time.sleep(1.5); return
+        arrows = sorted((n for n in nodes if n.desc.lower().startswith("expand") and n.box[1] > 500), key=lambda n: abs(n.middle[1] - node.middle[1]))
+        # Alone, or in a group that is open: a tap reaches the notification itself.
+        if not action and (opened or not arrows): break
+        if not arrows: break
+        tap_at(*arrows[0].middle); time.sleep(1.5)
+        if not action:
+            node = see(title); break
+    if action: raise Failed(f"no button {action} at {title}")
+    tap_at(*node.middle); time.sleep(1.5)

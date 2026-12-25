@@ -36,6 +36,8 @@ object Notifications {
         val builder = NotificationCompat.Builder(context, reminder.channel.id).setSmallIcon(R.drawable.ic_notification).setColor(0xFFC93A28.toInt())
             .setContentTitle(reminder.title).setContentText(reminder.text).setStyle(NotificationCompat.BigTextStyle().bigText(reminder.text))
             .setContentIntent(open).setAutoCancel(true).setPublicVersion(hidden)
+        // The call to the morning prayer has no place on the screen in the evening. Today still shows what is open.
+        if (reminder.channel == Reminder.Channel.REFLECT) builder.setTimeoutAfter(6 * 3600_000L)
         if (reminder.key.startsWith("task-")) {
             val done = Intent(context, ReminderReceiver::class.java).setAction(ReminderReceiver.DONE).putExtra("task", reminder.key.removePrefix("task-")).putExtra("key", reminder.key)
             builder.addAction(0, "Done", PendingIntent.getBroadcast(context, reminder.key.hashCode(), done, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))

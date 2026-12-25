@@ -164,7 +164,7 @@ def learn():
     see("of 5 right"); shot("51-daily-result"); launch("learn"); see("of 5 right today"); scroll_to("ready")
     launch("cards")
     for _ in range(3): tap("Show the answer"); time.sleep(0.5); tap("Good", exact=True)
-    shot("52-cards"); launch("learn"); scroll_tap("English vocabulary"); tap("Quiz", exact=True)
+    shot("52-cards"); launch("learn"); scroll_tap("Africa"); tap("Quiz", exact=True)
     see("Question 1 of 10")
     for n in range(10):
         nodes = screen(); question = next(n for n in nodes if n.text.startswith("Question ")); options = [n for n in nodes if n.text and n.box[1] > question.box[3] + 60]
@@ -196,7 +196,7 @@ def prayer():
         if "Evening prayer" in shell("dumpsys notification --noredact | grep android.title"): break
         time.sleep(2)
     else: raise Failed("no reminder for the evening prayer")
-    shell("cmd statusbar expand-notifications"); time.sleep(1.5); shot("74-prayer-reminder"); tap(lambda n: n.text.lower() == "done"); time.sleep(2); shell("cmd statusbar collapse"); launch("pray/none"); launch("today"); tap("Evening prayer"); see("Done today")
+    notification("Evening prayer", "Done"); shot("74-prayer-reminder"); shell("cmd statusbar collapse"); launch("pray/none"); launch("today"); tap("Evening prayer"); see("Done today")
 
 @step("Quotes and task categories")
 def quotes():
@@ -250,7 +250,7 @@ def evening():
         if "Your diary" in shell("dumpsys notification --noredact | grep android.title"): break
         time.sleep(2)
     else: raise Failed("no evening reminder")
-    shell("cmd statusbar expand-notifications"); time.sleep(1.5); shot("91-evening"); tap("Your diary"); see("Today, a little"); shot("92-write-from-reminder")
+    notification("Your diary"); shot("91-evening"); see("Today, a little"); shot("92-write-from-reminder")
 
 @step("Widgets on the home screen")
 def widgets():
@@ -269,7 +269,7 @@ def widgets():
 def update():
     if "Success" not in adb("install", "-r", "v3.apk", timeout=240): raise Failed("the update was refused")
     if "versionCode=3" not in shell(f"dumpsys package {PKG} | grep versionCode"): raise Failed("not version 3")
-    launch("diary"); see("A walk by the lake", 20); launch("money"); see("82,499.50"); launch("films"); see("Family wedding"); launch("today"); see("Neema"); shot("96-after-update")
+    launch("today"); see("Prayer", 20, exact=True); shot("96-today-opened"); launch("diary"); see("A walk by the lake", 20); launch("money"); see("82,499.50"); launch("films"); see("Family wedding"); launch("today"); see("Neema"); shot("96-after-update")
 
 @step("Dark, large text and landscape")
 def looks():
