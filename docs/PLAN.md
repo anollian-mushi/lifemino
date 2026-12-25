@@ -5,7 +5,7 @@ Version 1.1.0 contains everything below. **D** = decided by the owner. **P** = c
 Lifemino is a private life app for Android: tasks, money, learning, diary, films and reflection in
 one place, on the phone, without an account. (D)
 
-## 1. What is in 1.4.0
+## 1. What is in 1.5.0
 
 The owner asked for one complete app instead of small versions (D).
 
@@ -85,6 +85,9 @@ The phone hands out a page to a browser nearby (`core/.../Link.kt`, `LinkServer.
   Bouncy Castle. Fresh X25519 keys, XSalsa20-Poly1305, numbered messages. **Limit:** someone who controls the network,
   not only listens, could swap the page itself. The app therefore advises against the Wi-Fi of cafés and hotels.
 - A locked diary stays locked on the computer until it is opened on the phone. Hidden sections stay hidden.
+- Books and cinema (1.5.0, `DeskShelf`, `assets/desk/shelf.js`): a free book goes over packed, as one text; the browser
+  splits it into the same paragraphs, so marks fit on both sides. Of an own PDF the phone draws each page as a picture;
+  the file itself is never handed over. Posters are fetched by the phone. Own PDFs, films and series are added on the phone.
 - When the target becomes API 37, `ACCESS_LOCAL_NETWORK` must be declared and asked for.
 - `DeskTest.serve` with `LIFEMINO_DESK=<folder>` keeps the page open for trying it in a browser without a phone.
 
@@ -95,7 +98,7 @@ The phone hands out a page to a browser nearby (`core/.../Link.kt`, `LinkServer.
   "The Art of Public Speaking" (quotes many people) and Coué's book (translator unknown).
 - **A published book file is never changed**, because marks point to the number of a paragraph. A better version of a
   text gets a new id.
-- Covers (1.4.1): a painting for each free book from three museums that release their pictures under CC0
+- Covers (1.5.0): a painting for each free book from three museums that release their pictures under CC0
   (`scripts/books/covers.tsv`). Cover services were not used: they mostly show modern covers, which are protected.
 - PDFs are shown with Android's `PdfRenderer`. Picking words and searching need Android 15; older ones have the
   marker for an area, notes and the pen. The PDF is a row in `media` with the owner `book`, so the media backup copies it.

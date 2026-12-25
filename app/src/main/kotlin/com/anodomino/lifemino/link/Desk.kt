@@ -24,7 +24,7 @@ class Desk(private val core: Core) {
     fun start() { port = server.start(); refresh() }
     /** The computer may come back with its key when the page is opened again shortly after. */
     fun pause() { server.stop(); port = 0; state.value = null }
-    fun stop() { pause(); desk.disconnect() }
+    fun stop() { pause(); desk.disconnect(); calls.close() }
     fun disconnect() = desk.disconnect()
 
     /** Networks come and go, for example when Bluetooth is switched on. */
@@ -36,8 +36,9 @@ class Desk(private val core: Core) {
 
     private fun file(name: String): Pair<String, ByteArray>? = when (name) {
         "index.html" -> "text/html; charset=utf-8" to asset(name); "desk.css" -> "text/css; charset=utf-8" to asset(name)
-        "desk.js", "nacl.js" -> "text/javascript; charset=utf-8" to asset(name)
+        "desk.js", "shelf.js", "nacl.js" -> "text/javascript; charset=utf-8" to asset(name)
         "bricolage.ttf" -> "font/ttf" to font(R.font.bricolage); "fraunces.ttf" -> "font/ttf" to font(R.font.fraunces)
+        "literata.ttf" -> "font/ttf" to font(R.font.literata); "literata-italic.ttf" -> "font/ttf" to font(R.font.literata_italic)
         else -> null
     }
     private fun asset(name: String) = core.context.assets.open("desk/$name").use { it.readBytes() }

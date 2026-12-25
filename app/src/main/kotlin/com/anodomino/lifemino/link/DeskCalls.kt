@@ -19,6 +19,8 @@ import kotlinx.serialization.json.*
  */
 class DeskCalls(private val core: Core) {
     private val db get() = core.db
+    private val shelf = DeskShelf(core, ::smaller)
+    fun close() = shelf.close()
     /** Pictures that arrived and wait for their diary entry to be saved. */
     private val waiting = ConcurrentHashMap<String, Media>()
 
@@ -72,12 +74,12 @@ class DeskCalls(private val core: Core) {
             val prayer = (old ?: Reflection(kind = "prayer", text = "")).copy(text = OwnPrayer.join(validTitle(w.text("title"), "a name"), w.text("text"))); core.store.save(prayer); done(prayer.id) }
         "save-thought" -> { section { showReflect }; val thought = Reflection(kind = w.text("kind").takeIf { it in KINDS } ?: "reflection", text = w.text("text")); core.store.save(thought); done(thought.id) }
         "delete-reflection" -> { section { showReflect }; val r = db.reflect().allReflections().firstOrNull { it.id == w.need("id") } ?: gone(); if (r.kind != "prayer" && r.kind !in KINDS) gone(); core.store.deleteReflection(r.id); done() }
-        else -> throw InputProblem("Please load this page again.")
+        else -> shelf.answer(what, w) ?: throw InputProblem("Please load this page again.")
     }
 
     private suspend fun state() = core.settings.now().let { s -> buildJsonObject {
         put("changes", core.changes.get()); put("name", s.name); put("theme", s.theme); put("day", LocalDate.now().toString()); put("hour", LocalTime.now().hour); put("currency", s.currency)
-        put("money", s.showMoney); put("notes", s.showLearn); put("prayer", s.showReflect); put("diary", core.lock.isOpen)
+        put("money", s.showMoney); put("notes", s.showLearn); put("prayer", s.showReflect); put("books", s.showBooks); put("films", s.showFilms); put("diary", core.lock.isOpen)
     } }
 
     private suspend fun today(): JsonObject { val day = LocalDate.now(); val zone = ZoneId.systemDefault(); val s = core.settings.now(); val tasks = db.plan().allTasks()
@@ -120,7 +122,8 @@ class DeskCalls(private val core: Core) {
         put("repeats", Recurrence.parse(t.recurrence)?.title); put("reminder", t.reminderAt?.atZone(ZoneId.systemDefault())?.let { "${it.toLocalDate()} ${it.toLocalTime().toString().take(5)}" }); put("seen", t.updatedAt.toEpochMilli()) }
 
     /** A smaller copy, turned the right way up. The file on the phone stays as it is. */
-    private fun small(media: Media, side: Int): ByteArray { val file = core.media.file(media); if (!file.exists()) throw InputProblem("This picture is not on the phone.")
+    private fun small(media: Media, side: Int): ByteArray { val file = core.media.file(media); if (!file.exists()) throw InputProblem("This picture is not on the phone."); return smaller(file, side) }
+    private fun smaller(file: java.io.File, side: Int): ByteArray {
         val picture = ImageDecoder.decodeBitmap(ImageDecoder.createSource(file)) { decoder, info, _ -> decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
             val part = side.toFloat() / maxOf(info.size.width, info.size.height); if (part < 1) decoder.setTargetSize((info.size.width * part).toInt().coerceAtLeast(1), (info.size.height * part).toInt().coerceAtLeast(1)) }
         return ByteArrayOutputStream().also { picture.compress(Bitmap.CompressFormat.JPEG, 84, it); picture.recycle() }.toByteArray()

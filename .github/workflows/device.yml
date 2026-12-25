@@ -45,7 +45,7 @@ jobs:
           (cd ../first && git checkout -q 8a8f413 && ./gradlew -q :app:assembleRelease -Plifemino.testKey && cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/v1-4.apk")
           ./gradlew -q :app:assembleRelease -Plifemino.testKey
           cp app/build/outputs/apk/release/app-release.apk v2.apk
-          ./gradlew -q :app:assembleRelease -Plifemino.testKey -Plifemino.versionCode=6
+          ./gradlew -q :app:assembleRelease -Plifemino.testKey -Plifemino.versionCode=7
           cp app/build/outputs/apk/release/app-release.apk v3.apk
           ls -la *.apk
           pip install -q pillow

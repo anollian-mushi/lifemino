@@ -311,7 +311,7 @@ def widgets():
 @step("Install the next version over it: nothing is lost")
 def update():
     if "Success" not in adb("install", "-r", "v3.apk", timeout=240): raise Failed("the update was refused")
-    if "versionCode=6" not in shell(f"dumpsys package {PKG} | grep versionCode"): raise Failed("not version 6")
+    if "versionCode=7" not in shell(f"dumpsys package {PKG} | grep versionCode"): raise Failed("not version 7")
     launch("today"); see("Prayer", 20, exact=True); shot("96-today-opened"); launch("diary"); see("A walk by the lake", 20); launch("money"); see("82,499.50"); launch("films"); see("Family wedding"); launch("today"); see("Neema"); shot("96-after-update")
 
 @step("A computer connects, reads and writes")
@@ -320,10 +320,11 @@ def computer():
     code = see(lambda n: n.desc.startswith("Code ")).desc[5:].replace(" ", "")
     address = see(lambda n: re.fullmatch(r"\d+\.\d+\.\d+\.\d+:\d+", n.text)).text; port = address.split(":")[1]
     adb("forward", f"tcp:{port}", f"tcp:{port}")
-    done = subprocess.run(["node", "tests/device/computer.js", f"http://127.0.0.1:{port}", code, "out"], capture_output=True, text=True, timeout=150)
+    done = subprocess.run(["node", "tests/device/computer.js", f"http://127.0.0.1:{port}", code, "out"], capture_output=True, text=True, timeout=240)
     if done.returncode: raise Failed(done.stdout + done.stderr[-400:])
     see("How to connect"); shot("102-after-computer"); scroll_tap("Bluetooth", exact=True); see("Personal Area Network"); shot("103-bluetooth")
     launch("diary"); see("Written with ten fingers"); shot("104-diary-from-computer"); launch("plan"); see("Typed on the computer"); launch("learn"); scroll_to("From the computer")
+    launch("read/free:meditations"); time.sleep(2); scroll_to("Noted on the computer"); shot("105-book-from-computer"); launch("films"); time.sleep(1); scroll_to("Casablanca"); shot("106-cinema-from-computer")
     # Once the page is left, nobody can connect any more.
     again = subprocess.run(["curl", "-s", "-m", "5", f"http://127.0.0.1:{port}/hello"], capture_output=True, text=True).stdout
     if again: raise Failed("the phone still answers after the page was left: " + again[:100])

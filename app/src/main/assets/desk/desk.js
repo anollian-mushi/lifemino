@@ -75,16 +75,16 @@ function door(message) {
 
 // ---------- the frame ----------
 
-const views = { today: { title: 'Today', dots: 1, draw: today }, plan: { title: 'Tasks', dots: 2, draw: tasks }, diary: { title: 'Diary', dots: 3, draw: diary }, money: { title: 'Money', dots: 4, draw: money }, notes: { title: 'Notes', dots: 5, draw: notes }, prayer: { title: 'Prayer', dots: 7, draw: prayer } }
-let view = 'today', editor = null, drawn = 0
+const views = { today: { title: 'Today', dots: 1, draw: today }, plan: { title: 'Tasks', dots: 2, draw: tasks }, diary: { title: 'Diary', dots: 3, draw: diary }, money: { title: 'Money', dots: 4, draw: money }, notes: { title: 'Notes', dots: 5, draw: notes }, books: { title: 'Books', dots: 8, draw: books }, films: { title: 'Cinema', dots: 6, draw: films }, prayer: { title: 'Prayer', dots: 7, draw: prayer } }
+let view = 'today', editor = null, drawn = 0, leaving = null
 const unsaved = () => !!(editor && editor.changed()), mayLeave = () => !unsaved() || confirm('What you wrote is not saved yet. Leave it?')
-const available = id => !(id in { money: 1, notes: 1, prayer: 1 }) || state[id]
+const available = id => !(id in { money: 1, notes: 1, prayer: 1, books: 1, films: 1 }) || state[id]
 addEventListener('beforeunload', e => { if (unsaved()) e.preventDefault() })
 
 async function begin() { state = await ask('state'); view = available(location.hash.slice(1)) && location.hash.slice(1) in views ? location.hash.slice(1) : 'today'; await show(view) }
 async function show(id, ...more) {
   if (!mayLeave()) return
-  editor = null; view = id; history.replaceState(null, '', '#' + id); const mine = ++drawn
+  leaving?.(); leaving = null; editor = null; view = id; history.replaceState(null, '', '#' + id); const mine = ++drawn
   document.body.className = state.theme === 'dark' || state.theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : ''
   await tryTo(async () => { const content = await views[id].draw(...more); if (mine !== drawn) return
     const spot = document.querySelector('main')?.scrollTop, same = document.querySelector('main')?.dataset.view === id
@@ -95,9 +95,9 @@ async function show(id, ...more) {
 const again = () => show(view, ...(views[view].keep || []))
 /** Looks every few seconds whether something changed on the phone. Nothing is redrawn while somebody types. */
 setInterval(async () => { if (!link || !state) return
-  try { const now = await ask('state'), moved = now.changes !== state.changes || now.day !== state.day || ['diary', 'money', 'notes', 'prayer', 'theme'].some(k => now[k] !== state[k]); if (!moved) return
+  try { const now = await ask('state'), moved = now.changes !== state.changes || now.day !== state.day || ['diary', 'money', 'notes', 'prayer', 'books', 'films', 'theme'].some(k => now[k] !== state[k]); if (!moved) return
     const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName) && document.activeElement.value; if (unsaved() || typing || document.querySelector('dialog')) return
-    state = now; if (!available(view)) view = 'today'; if (editor && editor.open) return; again() } catch (e) { if (e instanceof Lost && !unsaved()) failed(e) } }, 4000)
+    state = now; if (!available(view)) view = 'today'; if (editor && editor.open || busyHere()) return; again() } catch (e) { if (e instanceof Lost && !unsaved()) failed(e) } }, 4000)
 const page = (id, title, body, extra) => el('main', { class: id }, el('header', {}, el('h1', {}, title), extra, views[id].dots > 1 && face(views[id].dots)), body)
 const part = (title, ...inside) => el('section', {}, el('h2', {}, title), ...inside)
 const tick = (on, label, change) => el('button', { type: 'button', class: 'tick', role: 'checkbox', 'aria-checked': String(!!on), 'aria-label': label, onclick: async e => { const b = e.currentTarget, next = b.getAttribute('aria-checked') !== 'true'; b.setAttribute('aria-checked', String(next)); if (await tryTo(() => change(next))) again(); else b.setAttribute('aria-checked', String(!next)) } })

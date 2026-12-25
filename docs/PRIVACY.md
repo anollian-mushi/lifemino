@@ -20,7 +20,7 @@ Learn fetches a few new questions a day from the Open Trivia Database (opentdb.c
 
 ## Computer
 
-While the page "Use with a computer" is open, a computer you connect with the code on the screen can read and change your entries in its browser. This goes directly from the phone to the computer over Bluetooth, your Wi-Fi, the phone's hotspot or a cable, and it is encrypted. Nothing passes through us or anybody else, and nothing stays in the browser after its page is closed. When you leave the page on the phone, the connection ends.
+While the page "Use with a computer" is open, a computer you connect with the code on the screen can read and change your entries in its browser. This goes directly from the phone to the computer over Bluetooth, your Wi-Fi, the phone's hotspot or a cable, and it is encrypted. Nothing passes through us or anybody else. Film posters are fetched by the phone, never by the computer. Nothing stays in the browser after its page is closed. When you leave the page on the phone, the connection ends.
 
 ## Backups
 
