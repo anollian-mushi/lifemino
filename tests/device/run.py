@@ -187,7 +187,7 @@ def backup():
     time.sleep(1); node = find("Safe", 3)
     if node: tap_at(*node.middle); time.sleep(1)
     tap("USE THIS FOLDER"); tap("ALLOW"); scroll_tap("Copy new files"); fill("Password", "secret2"); fill("Password again", "secret2"); tap("Continue", exact=True)
-    see("copied", 60); shot("84-copied")
+    see("4 new files copied", 90); shot("84-copied")
     names = shell("ls '/sdcard/Documents/Safe/Lifemino Media'"); print("   ", names.replace("\n", " ")[:300])
     if names.count(".locked") != 4 or ".part" in names: raise Failed("expected four locked files: " + names)
 
