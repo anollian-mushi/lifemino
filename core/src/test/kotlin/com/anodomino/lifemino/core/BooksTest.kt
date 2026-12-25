@@ -10,7 +10,6 @@ class BooksTest {
         assertEquals(listOf("One", "Two"), book.chapters.map { it.title }); assertEquals(6, book.blocks.size)
         assertEquals("A quiet word.", book.blocks[1].text); assertEquals(listOf(2..6), book.blocks[1].italics); assertEquals("Line\nsecond line", book.blocks[3].text)
         assertEquals("One", book.chapterOf(3)!!.title); assertEquals("Two", book.chapterOf(5)!!.title)
-        assertEquals(0f, book.progress(0)); assertEquals(1f, book.progress(6)); assertTrue(book.progress(3) in .2f..0.6f)
         assertEquals(listOf(5), book.find("CAFE")); assertTrue(book.find("x").isEmpty())
     }
 

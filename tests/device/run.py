@@ -59,7 +59,7 @@ def old():
 
 @step("Welcome page")
 def welcome():
-    launch(); see("Welcome to Lifemino", 25); shot("01-welcome")
+    clock("122410302026.00"); launch(); see("Welcome to Lifemino", 25); shot("01-welcome")
     fill("What should I call you?", "Neema")
     shot("02-welcome-filled"); scroll_tap("Quran verses"); scroll_tap("Begin")
     see("Neema"); see("When do you pray?"); shot("03-today-empty")
@@ -217,8 +217,10 @@ def pdf():
     drag(250, top, 700, top); see("Yellow"); shot("77-picked"); tap("Pink"); time.sleep(1)
     tap("Pen", exact=True); shell(f"input swipe 250 {middle + 250} 800 {middle + 420} 500"); shell(f"input swipe 800 {middle + 250} 250 {middle + 420} 500"); time.sleep(1); shot("77-pen"); tap("Undo the last line"); time.sleep(1)
     tap("Marker", exact=True); shell(f"input swipe 200 {middle + 60} 850 {middle + 200} 600"); time.sleep(1.5); shot("77-marked")
-    tap("Read", exact=True); shell(f"input swipe 900 {middle} 150 {middle} 200"); see("2 of 3", 8); time.sleep(1); shot("77-page-two"); shell(f"input tap 540 {middle}; input tap 540 {middle}"); time.sleep(2); shot("77-zoomed"); shell(f"input tap 540 {middle}; input tap 540 {middle}"); time.sleep(1)
-    tap("Contents", exact=True); see("Drawn on the page"); tap("Find", exact=True); fill("Find in this book", "elephant"); see("Page 3", 20); shot("77-find"); tap("Page 3"); see("3 of 3"); launch("books"); launch("today"); launch("books"); tap("book", exact=True); see("3 of 3", 20)
+    tap("Read", exact=True); shell(f"input swipe 900 {middle} 150 {middle} 200"); see("2 of 3", 8); time.sleep(1); shot("77-page-two"); twice = f"input tap 540 {middle} & sleep 0.13; input tap 540 {middle}; wait"; shell(twice); time.sleep(2); shot("77-zoomed"); shell(twice); time.sleep(1)
+    tap("Contents", exact=True); see("Drawn on the page"); see("small book for a test", exact=True); shot("77-marks")
+    if find("room for a drawing", 1): raise Failed("the empty place took words from beside it")
+    tap("Find", exact=True); fill("Find in this book", "elephant"); see("Page 3", 20); shot("77-find"); tap("Page 3"); see("3 of 3"); launch("books"); launch("today"); launch("books"); tap("book", exact=True); see("3 of 3", 20)
     tap(lambda n: n.text == "3 of 3"); fill("Page, 1 to 3", "1"); tap("Save", exact=True); see("1 of 3"); time.sleep(1.5)
 
 @step("Prayer times, own prayer, nine days, reminder with Done")

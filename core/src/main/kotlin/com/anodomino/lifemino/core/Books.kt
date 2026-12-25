@@ -9,9 +9,6 @@ class Block(val level: Int, val text: String, val italics: List<IntRange>) { val
 class BookText(val blocks: List<Block>) {
     class Chapter(val block: Int, val title: String)
     val chapters = blocks.mapIndexedNotNull { i, b -> if (b.level == 1) Chapter(i, b.text) else null }
-    private val before = IntArray(blocks.size + 1).also { for (i in blocks.indices) it[i + 1] = it[i] + blocks[i].text.length }
-    /** How much was read when this paragraph is on top, from 0 to 1. */
-    fun progress(block: Int) = if (before.last() == 0) 0f else before[block.coerceIn(0, blocks.size)].toFloat() / before.last()
     fun chapterOf(block: Int) = chapters.lastOrNull { it.block <= block }
 
     /** The paragraphs that hold these words. Accents and capitals make no difference. */

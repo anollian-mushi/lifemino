@@ -69,7 +69,8 @@ fun PdfReader(book: Book, file: File) {
         if (contents) Contents(padding, marks, book, emptyList(), null, if (!now.knowsWords) null else { words -> buildList { for (n in 0 until now.pages) { if (now.find(n, words.trim()).isNotEmpty()) add(Found(n, "Page ${n + 1}", "")); if (size >= 200) break } } }, ::go)
         else HorizontalPager(pager, Modifier.fillMaxSize().background(if (settings.readPaper == "dark") Color(0xFF0B0A09) else MaterialTheme.colorScheme.surfaceVariant).padding(padding), userScrollEnabled = tool == Tool.READ && !zoomed && picked == null, beyondViewportPageCount = 1) { n ->
             PdfPage(now, n, n == page, marks.filter { it.place == n }, picked.takeIf { n == page }, tool, marker, pen, settings.readPaper == "dark", { if (n == page) zoomed = it }, { picked = it }, { editing = it to false },
-                { area -> tool = Tool.READ; ui.launch { val found = now.pick(n, area.left to area.top, area.right to area.bottom); actions.run { core.store.save(Mark(bookId = book.id, kind = Mark.HIGHLIGHT, place = n, color = marker, text = found?.text.orEmpty(), shape = Area.write(listOf(area)))) } } },
+                { area -> tool = Tool.READ; ui.launch { // Only words that really stand in the marked place belong to it.
+                    val found = now.pick(n, area.left to area.top, area.right to area.bottom)?.takeIf { p -> p.areas.all { (it.top + it.bottom) / 2 in area.top..area.bottom } }; actions.run { core.store.save(Mark(bookId = book.id, kind = Mark.HIGHLIGHT, place = n, color = marker, text = found?.text.orEmpty(), shape = Area.write(listOf(area)))) } } },
                 { strokes -> actions.run { val old = core.db.books().allMarks().firstOrNull { it.bookId == book.id && it.kind == Mark.DRAWING && it.place == n }; core.store.save((old ?: Mark(bookId = book.id, kind = Mark.DRAWING, place = n)).copy(shape = Stroke.write(strokes))) } })
         }
     }

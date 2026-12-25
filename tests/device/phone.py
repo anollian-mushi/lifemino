@@ -85,13 +85,22 @@ def write(text): shell("input text '" + text.replace(" ", "%s").replace("'", "")
 def fill(label, text):
     node = scroll_to(label); tap_at(*node.middle); write(text); keyboard_away()
 def shot(name):
+    name = re.sub(r"[/:]", "_", name)
     data = subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True).stdout
     open(f"out/{name}.png", "wb").write(data)
     return data
 def launch(route=None):
     extra = f" --es route {route}" if route else ""
     shell(f"am start -W -n {PKG}/.MainActivity -a android.intent.action.VIEW{extra}"); time.sleep(1.5)
-def clock(text): shell(f"date {text}"); time.sleep(1.5)
+def clock(text):
+    """Sets the time as MMDDhhmmYYYY.ss, and makes sure that the phone does not take the real time back."""
+    for _ in range(8):
+        shell(f"date {text}"); time.sleep(3)
+        now = shell("date +%m%d%H%M").strip()
+        # The minute may have changed meanwhile.
+        if now[:4] == text[:4] and 0 <= int(now[4:6]) * 60 + int(now[6:8]) - int(text[4:6]) * 60 - int(text[6:8]) <= 1: return
+        shell("settings put global auto_time 0; settings put global auto_time_zone 0")
+    raise Failed(f"the phone does not keep the time {text}, it is {now}")
 
 def notification(title, action=None):
     """Opens the notifications and taps one, or a button of it. Android may have put several into one group."""

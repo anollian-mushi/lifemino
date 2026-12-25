@@ -77,7 +77,7 @@ private fun TextReader(book: Book, text: BookText) {
         IconButton({ contents = !contents }) { Icon(Icons.AutoMirrored.Rounded.List, "Contents") }; IconButton({ look = true }) { Icon(Icons.Rounded.FormatSize, "How it looks") }
     }, bottom = { val s = selection
         if (!contents) Surface(color = MaterialTheme.colorScheme.surfaceContainer) { Column(Modifier.fillMaxWidth().navigationBarsPadding()) {
-            if (s == null) { val part = text.progress(if (!list.canScrollForward) text.blocks.size else place); Bar(part, Modifier.height(4.dp)); Quiet("${(part * 100).toInt()}%", Modifier.align(Alignment.CenterHorizontally).padding(6.dp)) }
+            if (s == null) { val part = if (!list.canScrollForward) 1f else place.toFloat() / text.blocks.size; Bar(part, Modifier.height(4.dp)); Quiet("${(part * 100).toInt()}%", Modifier.align(Alignment.CenterHorizontally).padding(6.dp)) }
             else Column(Modifier.padding(horizontal = 8.dp, vertical = 4.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) { Dots(MarkColors, MarkNames, null) { c -> selection = null; actions.run { core.store.save(picked(s).copy(color = c)) } }; Spacer(Modifier.weight(1f))
                     IconButton({ clip.setText(AnnotatedString(text.blocks[s.block].text.substring(s.range))); selection = null; actions.say("Copied") }) { Icon(Icons.Rounded.ContentCopy, "Copy") }
@@ -149,7 +149,7 @@ fun Contents(padding: PaddingValues, marks: List<Mark>, book: Book, chapters: Li
             Part.CHAPTERS -> items(chapters, { it.second }) { (title, at) -> Tile(onClick = { go(at) }, padding = 14.dp, color = if (at == current) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLow) { Text(title, style = MaterialTheme.typography.bodyLarge) } }
             Part.MARKS -> { if (marks.isEmpty()) item { Empty(Icons.Rounded.BorderColor, "Nothing marked yet", "Hold your finger on a word and pull it along. Then choose a colour, write a note or draw.") }; items(marks, { it.id }) { MarkCard(it, book) { go(it.place) } } }
             Part.FIND -> { item { Input(words, { words = it }, "Find in this book") }; val f = found; if (f == null) item { Box(Modifier.fillMaxWidth().padding(20.dp), Alignment.Center) { CircularProgressIndicator() } } else { if (words.trim().length > 1) item { Quiet(if (f.isEmpty()) "Nothing was found." else if (f.size >= 200) "The first 200 places" else many(f.size, "place")) }
-                items(f.take(200), { it.place }) { x -> Tile(onClick = { go(x.place) }, padding = 14.dp) { val at = TextSearch.fold(x.text).indexOf(TextSearch.fold(words.trim())).coerceAtLeast(0); Text((if (at > 60) "… " else "") + x.text.drop((at - 60).coerceAtLeast(0)).take(200), style = MaterialTheme.typography.bodyLarge); if (x.where.isNotEmpty()) Quiet(x.where) } } } }
+                items(f.take(200), { it.place }) { x -> Tile(onClick = { go(x.place) }, padding = 14.dp) { val at = TextSearch.fold(x.text).indexOf(TextSearch.fold(words.trim())).coerceAtLeast(0); Text((if (at > 60) "… " else "") + x.text.drop((at - 60).coerceAtLeast(0)).let { if (it.length > 200) it.take(200).substringBeforeLast(' ') + " …" else it }, style = MaterialTheme.typography.bodyLarge); if (x.where.isNotEmpty()) Quiet(x.where) } } } }
         } }
     }
 }
