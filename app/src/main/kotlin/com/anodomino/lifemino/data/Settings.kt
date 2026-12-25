@@ -31,6 +31,10 @@ class Settings(private val db: Db, scope: CoroutineScope) {
         val showMoney get() = map["money"] != "0"
         val showLearn get() = map["learn"] != "0"
         val showFilms get() = map["films"] != "0"
+        val showBooks get() = map["books"] != "0"
+        /** How a book looks: the size of the letters, and light, sepia or dark paper. */
+        val readSize get() = map["readSize"]?.toIntOrNull()?.coerceIn(14, 32) ?: 19
+        val readPaper get() = map["readPaper"] ?: "app"
         /** On until someone switches it off. Version 1.0.0 had another name for this and was off by default. */
         val showReflect get() = map["prayer"] != "0"
         val quoteTopics get() = map["quoteTopics"]?.split(',')?.mapNotNull { id -> QuoteTopic.entries.firstOrNull { it.id == id } }?.ifEmpty { null } ?: QuoteTopic.usual(map["scripture"] == "1")

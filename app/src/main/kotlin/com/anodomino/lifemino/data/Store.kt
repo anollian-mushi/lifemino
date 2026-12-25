@@ -220,14 +220,41 @@ class Store(private val core: Core) {
         if (picture != null) db.diary().save(listOf(picture))
         tidy(film.id)
     }
+    /** Saves what was thought of one episode. The series is kept as well, and an episode without anything is not. */
+    suspend fun save(film: Film, episode: Episode) = write {
+        if (episode.stars != null && episode.stars !in 1..5) throw InputProblem("Please choose one to five stars.")
+        if (episode.season !in 0..999 || episode.number !in 0..9999) throw InputProblem("Please enter the numbers of the season and the episode.")
+        if (db.films().film(film.id) == null) db.films().save(film)
+        val old = db.films().episode(film.id, episode.season, episode.number)
+        val clean = episode.copy(id = old?.id ?: episode.id, filmId = film.id, title = episode.title.trim(), note = episode.note.trim(), updatedAt = Instant.now())
+        if (clean.isEmpty && !(film.isOwn && clean.title.isNotEmpty())) { if (old != null) db.films().deleteEpisode(old.id) } else db.films().save(clean)
+        tidy(film.id)
+    }
+    /** Marks episodes as watched today. Those that were watched before keep their day. */
+    suspend fun setWatched(film: Film, episodes: List<Episode>, day: LocalDate) = write {
+        if (db.films().film(film.id) == null) db.films().save(film)
+        for (e in episodes) { val old = db.films().episode(film.id, e.season, e.number); if (old?.watchedDay == null) db.films().save((old ?: e.copy(filmId = film.id)).copy(watchedDay = day, updatedAt = Instant.now())) }
+    }
+    suspend fun deleteEpisode(episode: Episode) = write { db.films().deleteEpisode(episode.id); tidy(episode.filmId) }
     suspend fun deleteFilm(id: String) = write { db.diary().deleteMedia(Media.FILM, id); db.films().deleteFilm(id) }
     private suspend fun tidy(id: String) {
         val film = db.films().film(id) ?: return
-        val isOwn = !id.startsWith("Q") && !id.startsWith("tmdb:")
-        val used = isOwn || film.watchlist || film.stars != null || film.review.isNotEmpty() || film.favourite ||
+        val used = film.isOwn || db.films().allEpisodes().any { it.filmId == id } || film.watchlist || film.stars != null || film.review.isNotEmpty() || film.favourite ||
             db.films().allViewings().any { it.filmId == id } || db.diary().mediaOf(Media.FILM, id).isNotEmpty()
         if (!used) db.films().deleteFilm(id)
     }
+
+    // ---------- books ----------
+
+    /** Opens a book that comes with the app. The first time, it is written down so that marks can belong to it. */
+    suspend fun openFree(entry: Library.Entry, pages: Int): Book = write { (db.books().book(entry.bookId) ?: Book(id = entry.bookId, title = entry.title, author = entry.author, kind = Book.FREE, pages = pages)).copy(pages = pages, openedAt = Instant.now()).also { db.books().save(it) } }
+    suspend fun addPdf(book: Book, media: Media) = write { db.books().save(book.copy(title = validTitle(book.title), author = book.author.trim())); db.diary().save(listOf(media)) }
+    suspend fun save(book: Book) = write { db.books().save(book.copy(title = validTitle(book.title), author = book.author.trim())) }
+    /** Happens all the time while reading, so nothing else is woken up by it. */
+    suspend fun moveTo(book: Book, place: Int) = db.books().moveTo(book.id, place.coerceAtLeast(0), Instant.now())
+    suspend fun deleteBook(id: String) = write { db.diary().deleteMedia(Media.BOOK, id); db.books().deleteBook(id) }
+    suspend fun save(mark: Mark) = write { if (mark.kind == Mark.DRAWING && mark.shape.isEmpty()) db.books().deleteMark(mark.id) else db.books().save(mark.copy(note = mark.note.trim(), updatedAt = Instant.now())) }
+    suspend fun deleteMark(id: String) = write { db.books().deleteMark(id) }
 
     // ---------- reflection ----------
 

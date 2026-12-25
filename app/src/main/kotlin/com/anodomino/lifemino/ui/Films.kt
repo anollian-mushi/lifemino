@@ -290,8 +290,9 @@ fun FilmPage(id: String) {
     val film = mine ?: listed ?: details?.film()
     var watched by rememberSaveable { mutableStateOf(false) }; var review by rememberSaveable { mutableStateOf<String?>(null) }; var deleting by rememberSaveable { mutableStateOf(false) }
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> if (uri != null && film != null) actions.run { core.store.setPicture(film, core.media.add(uri, Media.FILM, film.id)) } }
-    val own = film != null && !film.id.startsWith("Q") && !film.id.startsWith("tmdb:")
-    Page(if (film?.isSeries == true) "Series" else "Film", actions = { if (film != null) { IconButton({ pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }) { Icon(Icons.Rounded.AddPhotoAlternate, "Use your own picture") }; if (own) IconButton({ deleting = true }) { Icon(Icons.Rounded.DeleteOutline, "Delete") } } }) {
+    val own = film?.isOwn == true; val context = LocalContext.current
+    val parts = rememberEpisodes(film, details); var episode by remember { mutableStateOf<Row1?>(null) }; var adding by rememberSaveable { mutableStateOf(false) }
+    Page(if (film?.isSeries == true) "Series" else "Film", actions = { if (film != null) { IconButton({ actions.run { ShareCard.send(core, film, parts?.mine.orEmpty(), picture?.let(core.media::file), details?.movie?.poster) { context.startActivity(it) } } }) { Icon(Icons.Rounded.Share, "Share a card") }; IconButton({ pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }) { Icon(Icons.Rounded.AddPhotoAlternate, "Use your own picture") }; if (own) IconButton({ deleting = true }) { Icon(Icons.Rounded.DeleteOutline, "Delete") } } }) {
         if (film == null) { if (problem) item { Empty(Icons.Rounded.SearchOff, "This film cannot be shown now", "It may need internet and a TMDB key.") }; return@Page }
         item { Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) { Cover(film, Modifier.width(132.dp), false, picture, details?.movie?.poster); Column(Modifier.weight(1f)) {
             Text(film.title, style = MaterialTheme.typography.headlineSmall); if (film.originalTitle.isNotEmpty() && film.originalTitle != film.title) Quiet(film.originalTitle); Quiet(film.facts(), Modifier.padding(top = 6.dp)); details?.seasons?.let { n -> Quiet(listOfNotNull(many(n, "season"), details?.episodes?.let { many(it, "episode") }).joinToString(", ")) }
@@ -302,25 +303,29 @@ fun FilmPage(id: String) {
             FilledTonalButton({ actions.run { core.store.save(film.copy(watchlist = !film.watchlist)) } }, Modifier.weight(1f), contentPadding = PaddingValues(8.dp)) { if (!big) { Icon(if (film.watchlist) Icons.Rounded.BookmarkAdded else Icons.Rounded.BookmarkAdd, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)) }; Text(if (film.watchlist) "On my list" else "To watch", maxLines = 1) }
             Button({ watched = true }, Modifier.weight(1f), contentPadding = PaddingValues(8.dp)) { if (!big) { Icon(Icons.Rounded.Visibility, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)) }; Text("Watched", maxLines = 1) }
             IconToggleButton(film.favourite, { actions.run { core.store.save(film.copy(favourite = it)) } }) { Icon(if (film.favourite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder, "Favourite", tint = if (film.favourite) MaterialTheme.colorScheme.primary else LocalContentColor.current) } } }
-        item { Row(Modifier.fillMaxWidth(), Arrangement.Center) { for (n in 1..5) IconButton({ actions.run { core.store.save(film.copy(stars = if (film.stars == n) null else n)) } }, Modifier.size(56.dp)) { Icon(if ((film.stars ?: 0) >= n) Icons.Rounded.Star else Icons.Rounded.StarBorder, many(n, "star"), Modifier.size(38.dp), tint = if ((film.stars ?: 0) >= n) MaterialTheme.colorScheme.gold else MaterialTheme.colorScheme.outline) } } }
+        item { Stars(film.stars) { actions.run { core.store.save(film.copy(stars = it)) } } }
         item { if (film.review.isNotEmpty()) Tile(onClick = { review = film.review }) { Quiet("What you thought"); Text(film.review, Modifier.padding(top = 4.dp), style = MaterialTheme.typography.bodyLarge) } else TextButton({ review = "" }) { Icon(Icons.Rounded.Edit, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Write a line about it") } }
         details?.movie?.overview?.ifEmpty { null }?.let { item { Text(it, style = MaterialTheme.typography.bodyLarge); Quiet("From TMDB", Modifier.padding(top = 4.dp)) } }
+        if (parts != null) episodes(parts, { episode = it }, { adding = true }) { list -> actions.run({ actions.say(many(list.size, "episode") + " marked as watched") }) { core.store.setWatched(film, list.map { Episode(filmId = film.id, season = it.season, number = it.number, title = it.title) }, LocalDate.now()) } }
         if (film.actors.isNotEmpty()) item { Heading("With"); Text(film.actors.names().joinToString(", ")) }
         if (viewings.isNotEmpty()) { item { Heading("Watched") }; items(viewings, { it.id }) { v -> Line(v.day.short(), icon = Icons.Rounded.Visibility) { IconButton({ actions.run({ actions.undo("Removed") { core.store.addViewing(film, v.day) } }) { core.store.deleteViewing(v) } }) { Icon(Icons.Rounded.Close, "Remove") } } } }
     }
+    if (film != null) episode?.let { EpisodeDialog(film, it) { episode = null } }
+    if (adding && parts != null) NewEpisodeDialog(parts, { adding = false }) { episode = it }
     if (watched && film != null) { var day by rememberSaveable { mutableStateOf(LocalDate.now()) }; EditDialog("When did you watch it?", { watched = false }, { actions.run({ watched = false }) { core.store.addViewing(film, minOf(day, LocalDate.now())) } }) { DayInput("Day", day, required = true) { day = it!! } } }
     review?.let { text -> EditDialog("What did you think?", { review = null }, { actions.run({ review = null }) { core.store.save(film!!.copy(review = text)) } }) { Input(text, { review = it }, "Your words", lines = 4) } }
-    if (deleting) Confirm("Delete this film and what you wrote about it?", "Delete", { deleting = false }) { deleting = false; actions.run(nav.back) { core.store.deleteFilm(id) } }
+    if (deleting) Confirm(if (film?.isSeries == true) "Delete this series and what you wrote about it?" else "Delete this film and what you wrote about it?", "Delete", { deleting = false }) { deleting = false; actions.run(nav.back) { core.store.deleteFilm(id) } }
 }
 
 @Composable
 fun OwnFilmPage() {
     val core = LocalCore.current; val nav = LocalNav.current; val actions = LocalActions.current
-    var title by rememberSaveable { mutableStateOf("") }; var year by rememberSaveable { mutableStateOf("") }; var director by rememberSaveable { mutableStateOf("") }; var genre by rememberSaveable { mutableStateOf("") }; val id = rememberSaveable { newId() }
-    Form("Add a film", onSave = { actions.run({ nav.back(); nav.go("film/$id") }) {
+    var title by rememberSaveable { mutableStateOf("") }; var year by rememberSaveable { mutableStateOf("") }; var director by rememberSaveable { mutableStateOf("") }; var genre by rememberSaveable { mutableStateOf("") }; val plain = rememberSaveable { newId() }; var series by rememberSaveable { mutableStateOf(false) }; val id = if (series) Film.OWN_SERIES + plain else plain
+    Form(if (series) "Add a series" else "Add a film", onSave = { actions.run({ nav.back(); nav.go("film/$id") }) {
         val y = if (year.isBlank()) null else year.trim().toIntOrNull()?.takeIf { it in 1880..2100 } ?: throw InputProblem("Please enter the year with four digits.")
         core.store.save(Film(id, title = title, year = y, directors = Tags.parse(director).joinToString("|"), genres = Tags.parse(genre.lowercase()).joinToString("|"), watchlist = true)) } }) {
-        Input(title, { title = it }, "Title"); Input(year, { year = it }, "Year", number = true); Input(director, { director = it }, "Director"); Input(genre, { genre = it }, "Kind", hint = "comedy, family")
+        Choices(listOf(false, true), series, { if (it) "Series" else "Film" }) { series = it }
+        Input(title, { title = it }, "Title"); Input(year, { year = it }, "Year", number = true); Input(director, { director = it }, if (series) "Created by" else "Director"); Input(genre, { genre = it }, "Kind", hint = "comedy, family")
     }
 }
 

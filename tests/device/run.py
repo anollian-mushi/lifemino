@@ -40,17 +40,18 @@ shell("settings put global auto_time 0; settings put global auto_time_zone 0; se
 shell("settings put secure show_ime_with_hard_keyboard 0")
 clock("122410302026.00")
 adb("push", "tests/device/picture.jpg", "/sdcard/Pictures/lake.jpg")
+adb("push", "tests/device/book.pdf", "/sdcard/Download/book.pdf")
 shell("content call --method scan_volume --uri content://media --arg external_primary >/dev/null 2>&1")
 shell("logcat -c; logcat -b crash -c")
 
-@step("Version 1.0.0 with data, then 1.1.0 and the new version over it")
+@step("Version 1.0.0 with data, then 1.3.0 and the new version over it")
 def old():
     if "Success" not in adb("install", "-r", "v1.apk", timeout=240): raise Failed("not installed")
     launch(); see("Welcome to Lifemino", 25); fill("What should I call you?", "Amani"); scroll_tap("Begin"); see("Amani")
     launch("task/new"); fill("What needs to be done?", "Old task"); tap("Save", exact=True); time.sleep(1)
     launch("practice/new"); fill("What would you like to do?", "Old practice"); tap("Save", exact=True); time.sleep(1)
     launch("write"); fill("One line is enough", "An old day"); tap("Keep it", exact=True); time.sleep(1); shot("00-version-1.0.0")
-    for file in ("v1-1.apk", "v2.apk"):
+    for file in ("v1-3.apk", "v2.apk"):
         if "Success" not in adb("install", "-r", file, timeout=240): raise Failed(f"the update was refused: {file}")
         launch("today"); see("Amani", 25); see("Old practice", 15)
     launch("today"); see("Amani", 25); see("Old practice"); shot("00-updated"); scroll_to("Old task"); launch("diary"); see("An old day"); launch("reflect"); see("Old practice")
@@ -186,6 +187,40 @@ def films():
     launch("film-list/watch"); see("Family wedding"); launch("film-list/seen"); see("Titanic"); shot("64-watched")
     launch("film-settings"); see("TMDB key"); shell("cmd connectivity airplane-mode disable")
 
+def drag(x1, y1, x2, y2, ms=1500):
+    """Holds a finger down until the phone notices, then pulls it along."""
+    shell(f"input draganddrop {x1} {y1} {x2} {y2} {ms}"); time.sleep(1.5)
+
+@step("Series: add episodes, rate each one, share a card")
+def episodes():
+    launch("film-own"); tap("Series", exact=True); fill("Title", "Lake stories"); tap("Save", exact=True); see("Lake stories"); scroll_tap("Rate every episode"); fill("Title", "The boat"); tap("Save", exact=True)
+    see("Season 1, episode 1"); tap("5 stars", exact=True); fill("What did you think?", "A fine beginning"); shot("65-episode"); tap("Save", exact=True); time.sleep(1); scroll_to("The boat")
+    scroll_tap("Add", exact=True); time.sleep(1); tap("Save", exact=True); see("Season 1, episode 2"); tap("3 stars", exact=True); tap("Save", exact=True); time.sleep(1); scroll_to("2 watched, 4.0 stars on average"); scroll_to("Episode 2"); shot("66-episodes")
+    launch("film-list/seen"); launch("films"); see("Lake stories"); tap("Lake stories"); tap("Share a card"); time.sleep(4); shot("67-share"); see(lambda n: "Lifemino-Lake-stories" in n.text or "Sharing" in n.text or "Share" in n.text); back()
+
+@step("Free book: read, highlight, note, draw, find, continue")
+def books():
+    launch("books"); see("Philosophy"); shot("68-books"); fill("Search titles and authors", "aurelius"); tap(lambda n: n.text == "Meditations" or n.desc == "Meditations"); see("Book I", 20); shot("69-read")
+    drag(250, 900, 700, 960); see("Yellow"); shot("69-selected"); tap("Sentence", exact=True); tap("Green"); time.sleep(1); shot("69-highlight")
+    drag(250, 1500, 600, 1500); tap("Write a note"); fill("Note", "Think about this"); tap("Save", exact=True); see("Think about this"); shot("69-note")
+    drag(250, 700, 500, 700); tap("Draw", exact=True); see("Draw beside the text"); paper = see("Drawing paper").box; tap("Red", exact=True)
+    shell(f"input swipe {paper[0] + 100} {paper[3] - 100} {paper[2] - 100} {paper[1] + 100} 600"); shell(f"input swipe {paper[0] + 100} {paper[1] + 100} {paper[2] - 100} {paper[3] - 100} 600"); time.sleep(1); shot("69-draw"); tap("Keep it", exact=True); time.sleep(1); scroll_to("Drawing", exact=True); shot("69-drawing")
+    tap("Contents", exact=True); scroll_tap("Book V", exact=True); time.sleep(1.5); see("Book V", exact=True); time.sleep(1); shot("69-book-five"); tap("Contents", exact=True); tap("Marked", exact=True); see("Think about this"); shot("69-marked"); tap("Find", exact=True); fill("Find in this book", "in the morning"); see("place", 15); shot("69-find"); back(3)
+    launch("books"); see("Keep reading"); launch("today"); launch("read/free:meditations"); see("Book V", 20, exact=True); tap("How it looks"); tap("Larger"); tap("Sepia"); shot("69-look"); tap("Done", exact=True); time.sleep(1); shot("69-sepia"); launch("marks"); see("Think about this"); shot("69-all-marks")
+
+@step("Own PDF: add, turn pages, pick words, mark, draw, erase")
+def pdf():
+    launch("books"); scroll_tap("Add your own PDF"); time.sleep(3)
+    if not find("book.pdf", 2): tap("Show roots", 5); tap(lambda n: n.text in ("Downloads", "Download"), 5); time.sleep(1)
+    tap("book.pdf"); see("Your book", 30); fill("Author", "A friend"); tap("Save", exact=True); time.sleep(1.5); scroll_to("Your PDFs"); shot("77-shelf"); scroll_tap("book", exact=True); see("1 of 3", 20); time.sleep(2); shot("77-pdf")
+    sheet = see("Page 1", exact=True).box; middle = (sheet[1] + sheet[3]) // 2; top = middle - 764 + 175
+    drag(250, top, 700, top); see("Yellow"); shot("77-picked"); tap("Pink"); time.sleep(1)
+    tap("Pen", exact=True); shell(f"input swipe 250 {middle + 250} 800 {middle + 420} 500"); shell(f"input swipe 800 {middle + 250} 250 {middle + 420} 500"); time.sleep(1); shot("77-pen"); tap("Undo the last line"); time.sleep(1)
+    tap("Marker", exact=True); shell(f"input swipe 200 {middle + 60} 850 {middle + 200} 600"); time.sleep(1.5); shot("77-marked")
+    tap("Read", exact=True); shell(f"input swipe 900 {middle} 150 {middle} 200"); see("2 of 3", 8); time.sleep(1); shot("77-page-two"); shell(f"input tap 540 {middle}; input tap 540 {middle}"); time.sleep(2); shot("77-zoomed"); shell(f"input tap 540 {middle}; input tap 540 {middle}"); time.sleep(1)
+    tap("Contents", exact=True); see("Drawn on the page"); tap("Find", exact=True); fill("Find in this book", "elephant"); see("Page 3", 20); shot("77-find"); tap("Page 3"); see("3 of 3"); launch("books"); launch("today"); launch("books"); tap("book", exact=True); see("3 of 3", 20)
+    tap(lambda n: n.text == "3 of 3"); fill("Page, 1 to 3", "1"); tap("Save", exact=True); see("1 of 3"); time.sleep(1.5)
+
 @step("Prayer times, own prayer, nine days, reminder with Done")
 def prayer():
     launch("reflect"); see("When do you pray?"); shot("70-prayer-start"); tap("Morning and evening"); see("Morning prayer"); see("Evening prayer")
@@ -219,9 +254,9 @@ def backup():
     time.sleep(1); node = find("Safe", 3)
     if node: tap_at(*node.middle); time.sleep(1)
     tap("USE THIS FOLDER"); tap("ALLOW"); scroll_tap("Copy new files"); fill("Password", "secret2"); fill("Password again", "secret2"); tap("Continue", exact=True)
-    see("4 new files copied", 90); shot("84-copied")
+    see("5 new files copied", 90); shot("84-copied")
     names = shell("ls '/sdcard/Documents/Safe/Lifemino Media'"); print("   ", names.replace("\n", " ")[:300])
-    if names.count(".locked") != 4 or ".part" in names: raise Failed("expected four locked files: " + names)
+    if names.count(".locked") != 5 or ".part" in names: raise Failed("expected five locked files: " + names)
 
 @step("Everything lost, then restored")
 def restore():
@@ -235,8 +270,8 @@ def restore():
     scroll_tap("Choose a folder"); time.sleep(2); node = find("Safe", 2)
     if node is None: tap("Documents", 5); node = see("Safe")
     if not find("USE THIS FOLDER", 1) or node: tap_at(*node.middle); time.sleep(1)
-    tap("USE THIS FOLDER"); tap("ALLOW"); scroll_tap("Bring back"); see("Password of this folder"); fill("Password", "secret2"); tap("Continue", exact=True); see("4 files brought back", 60); shot("87-back")
-    launch("diary"); see("A walk by the lake"); shot("88-diary-restored"); launch("money"); see("82,499.50"); launch("plan"); see("Water the plants"); launch("today"); see("Neema")
+    tap("USE THIS FOLDER"); tap("ALLOW"); scroll_tap("Bring back"); see("Password of this folder"); fill("Password", "secret2"); tap("Continue", exact=True); see("5 files brought back", 60); shot("87-back")
+    launch("books"); scroll_tap("book"); see("1 of 3", 20); tap("Contents", exact=True); see("Drawn on the page"); shot("88-pdf-restored"); launch("diary"); see("A walk by the lake"); shot("88-diary-restored"); launch("money"); see("82,499.50"); launch("plan"); see("Water the plants"); launch("today"); see("Neema")
 
 @step("Evening reminder on a day without an entry")
 def evening():
@@ -270,7 +305,7 @@ def widgets():
 @step("Install the next version over it: nothing is lost")
 def update():
     if "Success" not in adb("install", "-r", "v3.apk", timeout=240): raise Failed("the update was refused")
-    if "versionCode=4" not in shell(f"dumpsys package {PKG} | grep versionCode"): raise Failed("not version 4")
+    if "versionCode=5" not in shell(f"dumpsys package {PKG} | grep versionCode"): raise Failed("not version 5")
     launch("today"); see("Prayer", 20, exact=True); shot("96-today-opened"); launch("diary"); see("A walk by the lake", 20); launch("money"); see("82,499.50"); launch("films"); see("Family wedding"); launch("today"); see("Neema"); shot("96-after-update")
 
 @step("A computer connects, reads and writes")
@@ -290,9 +325,9 @@ def computer():
 @step("Dark, large text and landscape")
 def looks():
     shell("cmd uimode night yes"); time.sleep(1)
-    for page in ("today", "diary", "money", "write", "reflect", "learn", "quotes"): launch(page); time.sleep(1); shot(f"97-dark-{page}")
+    for page in ("today", "diary", "money", "write", "reflect", "learn", "quotes", "books", "read/free:meditations"): launch(page); time.sleep(1); shot(f"97-dark-{page}")
     shell("cmd uimode night no; settings put system font_scale 1.5"); time.sleep(1)
-    for page in ("today", "plan", "diary", "money", "write", "settings", "film/Q44578", "reflect", "learn", "quotes", "computer"): launch(page); time.sleep(1.2); shot("98-large-" + page.replace("/", "_"))
+    for page in ("today", "plan", "diary", "money", "write", "settings", "film/Q44578", "reflect", "learn", "quotes", "computer", "books", "read/free:meditations"): launch(page); time.sleep(1.2); shot("98-large-" + page.replace("/", "_"))
     shell("settings put system font_scale 1.0; settings put system accelerometer_rotation 0; settings put system user_rotation 1"); time.sleep(2)
     for page in ("today", "money", "write", "computer"): launch(page); time.sleep(1); shot(f"99-wide-{page}")
     shell("settings put system user_rotation 0"); time.sleep(1)

@@ -5,7 +5,7 @@ Version 1.1.0 contains everything below. **D** = decided by the owner. **P** = c
 Lifemino is a private life app for Android: tasks, money, learning, diary, films and reflection in
 one place, on the phone, without an account. (D)
 
-## 1. What is in 1.3.0
+## 1. What is in 1.4.0
 
 The owner asked for one complete app instead of small versions (D).
 
@@ -16,7 +16,8 @@ The owner asked for one complete app instead of small versions (D).
 | Diary | Text, mood, photos, videos, voice notes, place, lock, evening reminder, memories, weekly look back, search |
 | Money | Transactions, budgets, savings, investments, lent and borrowed, repeating payments, spreadsheet export |
 | Learn | Five questions and a lesson a day from the chosen interests (D), notes, subjects, flashcards, quizzes, nine packs, cards from a text file |
-| Cinema | With a TMDB key: films, series and documentaries with posters, and nothing without a poster (D). Always: offline film list from Wikidata, watchlist, stars, reviews, viewings, suggestions, own films and pictures, optional TMDB key |
+| Cinema | With a TMDB key: films, series and documentaries with posters, and nothing without a poster (D). Always: offline film list from Wikidata, watchlist, stars, reviews, viewings, suggestions, own films, series and pictures, optional TMDB key. Every episode can be rated; a card can be shared (D) |
+| Books | 35 free classics of philosophy and self-help, own PDFs; highlights, notes, drawings, bookmarks, search (D) |
 | Prayer | On at first (D). Own times, reminders, a number of days, own prayers, gratitude, intentions, thoughts. No built-in prayers, because people of every religion use the app (D) |
 | Quotes | 13 topics to choose from, about 8,800 quotations with sources, Bible and Quran (English, Arabic or both) (D) |
 | Everywhere | Use with a computer nearby (D), four widgets, reminders, light and dark mode, both backups |
@@ -86,6 +87,19 @@ The phone hands out a page to a browser nearby (`core/.../Link.kt`, `LinkServer.
 - A locked diary stays locked on the computer until it is opened on the phone. Hidden sections stay hidden.
 - When the target becomes API 37, `ACCESS_LOCAL_NETWORK` must be declared and asked for.
 - `DeskTest.serve` with `LIFEMINO_DESK=<folder>` keeps the page open for trying it in a browser without a phone.
+
+### Books (1.4.0)
+
+- The free books are inside the app (`assets/books`, made by `scripts/books/make.py`), so they work offline and nobody
+  learns what is read. Author and translator died at least 70 years ago; parts by others were taken out. Not used:
+  "The Art of Public Speaking" (quotes many people) and Coué's book (translator unknown).
+- **A published book file is never changed**, because marks point to the number of a paragraph. A better version of a
+  text gets a new id.
+- PDFs are shown with Android's `PdfRenderer`. Picking words and searching need Android 15; older ones have the
+  marker for an area, notes and the pen. The PDF is a row in `media` with the owner `book`, so the media backup copies it.
+- Drawings are lines in parts of the page (0 to 10,000), so they fit every screen.
+- Left out: chat and meeting other people. It would need accounts, a server and moderation, and would break the promise
+  that everything stays on the phone.
 
 ### Ported from AnoLife
 

@@ -15,7 +15,7 @@ import kotlinx.coroutines.flow.Flow
     version = Db.VERSION,
     entities = [Task::class, Activity::class, Goal::class, Milestone::class, DiaryEntry::class, Media::class, Transaction::class,
         RepeatingPayment::class, Budget::class, Saving::class, Contribution::class, Investment::class, Loan::class, Repayment::class,
-        Subject::class, Note::class, Card::class, Review::class, Quiz::class, Question::class, Attempt::class, Film::class, Viewing::class,
+        Subject::class, Note::class, Card::class, Review::class, Quiz::class, Question::class, Attempt::class, Film::class, Viewing::class, Episode::class, Book::class, Mark::class,
         Practice::class, PracticeDay::class, Reflection::class, Setting::class],
 )
 @ColumnTypeConverters(Converters::class)
@@ -26,10 +26,11 @@ abstract class Db : RoomDatabase() {
     abstract fun learn(): LearnDao
     abstract fun films(): FilmDao
     abstract fun reflect(): ReflectDao
+    abstract fun books(): BookDao
     abstract fun settings(): SettingDao
 
     companion object {
-        const val VERSION = 2
+        const val VERSION = 3
         const val FILE = "lifemino.db"
         /** Add each migration here. */
         val migrations = arrayOf<androidx.room3.migration.Migration>(
@@ -38,6 +39,18 @@ abstract class Db : RoomDatabase() {
                 override suspend fun migrate(connection: androidx.sqlite.SQLiteConnection) {
                     for (column in listOf("remind INTEGER NOT NULL DEFAULT 1", "firstDay TEXT", "lastDay TEXT", "prayerId TEXT"))
                         connection.prepare("ALTER TABLE practice ADD COLUMN $column").use { it.step() }
+                }
+            },
+            // 1.4.0: episodes of a series, books and what was marked in them.
+            object : androidx.room3.migration.Migration(2, 3) {
+                override suspend fun migrate(connection: androidx.sqlite.SQLiteConnection) {
+                    for (table in listOf(
+                        "CREATE TABLE IF NOT EXISTS `book` (`id` TEXT NOT NULL, `title` TEXT NOT NULL, `author` TEXT NOT NULL, `kind` TEXT NOT NULL, `pages` INTEGER NOT NULL, `place` INTEGER NOT NULL, `openedAt` INTEGER NOT NULL, `finishedAt` INTEGER, `createdAt` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+                        "CREATE TABLE IF NOT EXISTS `episode` (`id` TEXT NOT NULL, `filmId` TEXT NOT NULL, `season` INTEGER NOT NULL, `number` INTEGER NOT NULL, `title` TEXT NOT NULL, `stars` INTEGER, `note` TEXT NOT NULL, `watchedDay` TEXT, `updatedAt` INTEGER NOT NULL, PRIMARY KEY(`id`), FOREIGN KEY(`filmId`) REFERENCES `film`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+                        "CREATE UNIQUE INDEX IF NOT EXISTS `index_episode_filmId_season_number` ON `episode` (`filmId`, `season`, `number`)",
+                        "CREATE TABLE IF NOT EXISTS `book_mark` (`id` TEXT NOT NULL, `bookId` TEXT NOT NULL, `kind` TEXT NOT NULL, `place` INTEGER NOT NULL, `start` INTEGER NOT NULL, `end` INTEGER NOT NULL, `text` TEXT NOT NULL, `color` INTEGER NOT NULL, `note` TEXT NOT NULL, `shape` TEXT NOT NULL, `createdAt` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, PRIMARY KEY(`id`), FOREIGN KEY(`bookId`) REFERENCES `book`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+                        "CREATE INDEX IF NOT EXISTS `index_book_mark_bookId_place` ON `book_mark` (`bookId`, `place`)",
+                    )) connection.prepare(table).use { it.step() }
                 }
             },
         )
@@ -162,6 +175,26 @@ abstract class Db : RoomDatabase() {
     @Query("SELECT f.* FROM film f JOIN viewing v ON v.filmId = f.id WHERE v.day = :day") suspend fun watchedOn(day: LocalDate): List<Film>
     @Upsert suspend fun save(viewing: Viewing)
     @Query("DELETE FROM viewing WHERE id = :id") suspend fun deleteViewing(id: String)
+    @Query("SELECT * FROM episode ORDER BY season, number") fun episodes(): Flow<List<Episode>>
+    @Query("SELECT * FROM episode ORDER BY season, number") suspend fun allEpisodes(): List<Episode>
+    @Query("SELECT * FROM episode WHERE filmId = :id ORDER BY season, number") fun episodesOf(id: String): Flow<List<Episode>>
+    @Query("SELECT * FROM episode WHERE filmId = :id AND season = :season AND number = :number") suspend fun episode(id: String, season: Int, number: Int): Episode?
+    @Upsert suspend fun save(episode: Episode)
+    @Query("DELETE FROM episode WHERE id = :id") suspend fun deleteEpisode(id: String)
+}
+
+@Dao interface BookDao {
+    @Query("SELECT * FROM book ORDER BY openedAt DESC") fun books(): Flow<List<Book>>
+    @Query("SELECT * FROM book") suspend fun allBooks(): List<Book>
+    @Query("SELECT * FROM book WHERE id = :id") suspend fun book(id: String): Book?
+    @Upsert suspend fun save(book: Book)
+    @Query("UPDATE book SET place = :place, openedAt = :at WHERE id = :id") suspend fun moveTo(id: String, place: Int, at: Instant)
+    @Query("DELETE FROM book WHERE id = :id") suspend fun deleteBook(id: String)
+    @Query("SELECT * FROM book_mark ORDER BY place, start, createdAt") fun marks(): Flow<List<Mark>>
+    @Query("SELECT * FROM book_mark ORDER BY place, start, createdAt") suspend fun allMarks(): List<Mark>
+    @Query("SELECT * FROM book_mark WHERE bookId = :id ORDER BY place, start, createdAt") fun marksOf(id: String): Flow<List<Mark>>
+    @Upsert suspend fun save(mark: Mark)
+    @Query("DELETE FROM book_mark WHERE id = :id") suspend fun deleteMark(id: String)
 }
 
 @Dao interface ReflectDao {

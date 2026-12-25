@@ -60,7 +60,7 @@ data class Media(
     val size: Long, val position: Int = 0, val durationMs: Long? = null, val description: String = "", val createdAt: Instant = Instant.now(),
 ) {
     val fileName get() = "$sha256.$extension"
-    companion object { const val DIARY = "diary"; const val FILM = "film"; const val PHOTO = "photo"; const val VIDEO = "video"; const val AUDIO = "audio" }
+    companion object { const val DIARY = "diary"; const val FILM = "film"; const val BOOK = "book"; const val PHOTO = "photo"; const val VIDEO = "video"; const val AUDIO = "audio"; const val PDF = "pdf" }
 }
 
 @Entity(tableName = "money_transaction", indices = [Index("day")])
@@ -153,23 +153,51 @@ data class Attempt(@PrimaryKey val id: String = newId(), val quizId: String, val
 /** A film the user did something with. Facts are copied from the film list, so they stay after an update. */
 @Entity(tableName = "film")
 data class Film(
-    /** The Wikidata number, `tmdb:` (for a series `tmdb:tv:`) with TMDB's number, or a random id for one added by hand. */
+    /** The Wikidata number, `tmdb:` (for a series `tmdb:tv:`) with TMDB's number, or a random id for one added by hand (for a series after `own:tv:`). */
     @PrimaryKey val id: String, val tmdbId: Int? = null, val title: String, val originalTitle: String = "", val year: Int? = null, val minutes: Int? = null,
     val genres: String = "", val directors: String = "", val actors: String = "", val fame: Int = 0,
     val watchlist: Boolean = false, val stars: Int? = null, val review: String = "", val favourite: Boolean = false,
     val createdAt: Instant = Instant.now(), val updatedAt: Instant = Instant.now(),
 ) {
     fun taste() = FilmTaste.Film(id, year, genres.names(), directors.names(), actors.names(), fame)
-    val isSeries get() = id.startsWith("tmdb:tv:")
+    val isSeries get() = id.startsWith("tmdb:tv:") || id.startsWith(OWN_SERIES)
+    val isOwn get() = !id.startsWith("Q") && !id.startsWith("tmdb:")
     /** How TMDB is asked for it. Films and series are numbered apart from each other. */
     val tmdbKey get() = tmdbId?.let { if (isSeries) "tv/$it" else "movie/$it" }
 
-    companion object { fun String.names() = split('|').filter { it.isNotEmpty() } }
+    companion object { const val OWN_SERIES = "own:tv:"; fun String.names() = split('|').filter { it.isNotEmpty() } }
 }
 
 @Entity(tableName = "viewing", indices = [Index("filmId")],
     foreignKeys = [ForeignKey(Film::class, ["id"], ["filmId"], onDelete = ForeignKey.CASCADE)])
 data class Viewing(@PrimaryKey val id: String = newId(), val filmId: String, val day: LocalDate)
+
+/** One episode of a series that the user watched, rated or wrote about. */
+@Entity(tableName = "episode", indices = [Index("filmId", "season", "number", unique = true)],
+    foreignKeys = [ForeignKey(Film::class, ["id"], ["filmId"], onDelete = ForeignKey.CASCADE)])
+data class Episode(
+    @PrimaryKey val id: String = newId(), val filmId: String, val season: Int, val number: Int, val title: String = "",
+    val stars: Int? = null, val note: String = "", val watchedDay: LocalDate? = null, val updatedAt: Instant = Instant.now(),
+) { val isEmpty get() = stars == null && note.isEmpty() && watchedDay == null }
+
+/** A book that was opened. Those that come with the app have the id `free:` and their name; the others are the user's own PDFs. */
+@Entity(tableName = "book")
+data class Book(
+    @PrimaryKey val id: String = newId(), val title: String, val author: String = "", val kind: String,
+    /** The number of paragraphs or pages, and the one that was on top when the book was closed. */
+    val pages: Int, val place: Int = 0, val openedAt: Instant = Instant.now(), val finishedAt: Instant? = null, val createdAt: Instant = Instant.now(),
+) { val isPdf get() = kind == PDF; companion object { const val PDF = "pdf"; const val FREE = "free" } }
+
+/** A highlight, a drawing or a bookmark in a book. */
+@Entity(tableName = "book_mark", indices = [Index("bookId", "place")],
+    foreignKeys = [ForeignKey(Book::class, ["id"], ["bookId"], onDelete = ForeignKey.CASCADE)])
+data class Mark(
+    @PrimaryKey val id: String = newId(), val bookId: String, val kind: String, val place: Int,
+    /** Where a highlight begins and ends in its paragraph. */
+    val start: Int = 0, val end: Int = 0, val text: String = "", val color: Int = 0, val note: String = "",
+    /** The lines of a drawing ([Stroke]), or the places of a highlight on a page of a PDF ([Area]). */
+    val shape: String = "", val createdAt: Instant = Instant.now(), val updatedAt: Instant = Instant.now(),
+) { companion object { const val HIGHLIGHT = "highlight"; const val DRAWING = "drawing"; const val BOOKMARK = "bookmark"; val KINDS = setOf(HIGHLIGHT, DRAWING, BOOKMARK) } }
 
 @Entity(tableName = "practice")
 data class Practice(

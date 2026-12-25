@@ -33,6 +33,12 @@ class MediaFiles(private val context: Context) {
         input.use { store(it, type, extension, owner, ownerId) }
     }
 
+    /** A copy of the user's own PDF. */
+    suspend fun addPdf(uri: Uri, bookId: String): Media = withContext(Dispatchers.IO) {
+        val input = context.contentResolver.openInputStream(uri) ?: throw InputProblem("This file could not be opened.")
+        input.use { store(it, Media.PDF, "pdf", Media.BOOK, bookId) }
+    }
+
     suspend fun add(file: File, type: String, owner: String, ownerId: String): Media = withContext(Dispatchers.IO) {
         file.inputStream().use { store(it, type, file.extension, owner, ownerId) }.also { file.delete() }
     }
@@ -44,7 +50,7 @@ class MediaFiles(private val context: Context) {
             part.outputStream().use { out -> DigestInputStream(input, digest).copyTo(out, 1 shl 16); out.fd.sync() }
             if (part.length() == 0L) throw InputProblem("This file is empty.")
             val media = Media(owner = owner, ownerId = ownerId, type = type, sha256 = Crypto.hex(digest.digest()), extension = extension,
-                size = part.length(), durationMs = if (type == Media.PHOTO) null else duration(part))
+                size = part.length(), durationMs = if (type == Media.PHOTO || type == Media.PDF) null else duration(part))
             val target = file(media)
             if (!target.exists() && !part.renameTo(target)) part.copyTo(target)
             return media

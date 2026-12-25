@@ -85,6 +85,9 @@ class BackupTest {
                 val t = a["tables"]!!.jsonObject; a["tables"] = JsonObject(t + ("task" to JsonArray(t["task"]!!.jsonArray + t["task"]!!.jsonArray[0])))
             },
             "bad stars" to row(good, "film") { it["stars"] = JsonPrimitive(9) },
+            "bad episode" to row(good, "episode") { it["stars"] = JsonPrimitive(6) },
+            "bad drawing" to changed(good) { a -> val t = a["tables"]!!.jsonObject; a["tables"] = JsonObject(t + ("book_mark" to JsonArray(t["book_mark"]!!.jsonArray.map { m -> if (m.jsonObject["kind"]!!.jsonPrimitive.content == "drawing") JsonObject(m.jsonObject + ("shape" to JsonPrimitive("rubbish"))) else m }))) },
+            "mark without a book" to row(good, "book_mark") { it["bookId"] = JsonPrimitive("nobody") },
         )
         for ((name, data) in bad) assertThrows(name, BackupProblem::class.java) { runBlocking { backup.prepare(data) } }
         assertEquals(tables(good), tables(backup.create(null)))
@@ -159,6 +162,29 @@ class BackupTest {
             assertTrue("prayer is shown", Settings.Values(settings().list().associate { it.name to it.value }).showReflect)
             close()
         }
+    }
+
+    /** Versions 1.1.0 and 1.3.0 had the second database. */
+    @Test fun version2KeepsItsData() = runBlocking {
+        context.deleteDatabase("old.db")
+        Schema.load(context, 2).create(context.getDatabasePath("old.db")) { file ->
+            file.execSQL("INSERT INTO film (id, title, originalTitle, genres, directors, actors, fame, watchlist, stars, review, favourite, createdAt, updatedAt) VALUES ('tmdb:tv:1396', 'A series', '', '', '', '', 0, 0, 5, 'Good', 0, 0, 0)")
+            file.execSQL("INSERT INTO viewing (id, filmId, day) VALUES ('v', 'tmdb:tv:1396', '2026-12-25')")
+            file.execSQL("INSERT INTO practice (id, title, weekdays, remind, createdAt, lastDay) VALUES ('p', 'Nine days', 127, 0, 0, '2026-12-31')")
+        }
+        Db.open(context, "old.db").run {
+            films().allFilms().single().run { assertEquals(5, stars); assertTrue(isSeries) }; assertEquals(1, films().allViewings().size); assertFalse(reflect().allPractices().single().remind)
+            films().save(Episode(filmId = "tmdb:tv:1396", season = 1, number = 1, stars = 4)); assertEquals(4, films().allEpisodes().single().stars)
+            books().save(Book(id = "b", title = "B", kind = Book.PDF, pages = 2)); books().save(Mark(bookId = "b", kind = Mark.BOOKMARK, place = 1)); books().deleteBook("b"); assertTrue("marks go with their book", books().allMarks().isEmpty())
+            close()
+        }
+    }
+
+    @Test fun aBackupOfVersion2CanBeRestored() = runBlocking {
+        SampleData.fill(db)
+        val old = changed(backup.create(null)) { all -> all["tables"] = JsonObject(all["tables"]!!.jsonObject - setOf("episode", "book", "book_mark")); all["version"] = JsonPrimitive(2) }
+        backup.restore(backup.prepare(old))
+        assertEquals(3, db.films().allFilms().size); assertTrue(db.films().allEpisodes().isEmpty() && db.books().allBooks().isEmpty())
     }
 
     @Test fun aBackupOfVersion1CanBeRestored() = runBlocking {

@@ -126,6 +126,10 @@ private fun NavGraphBuilder.pages() {
     page("reflection/{id}") { ReflectionPage(it) }
     page("pray/{id}") { PrayPage(it) }
     page("quotes") { QuotesPage() }
+    page("books") { BooksPage() }
+    page("read/{id}") { ReadPage(it) }
+    page("marks") { MarksPage("") }
+    page("marks/{id}") { MarksPage(it) }
     page("categories") { CategoriesPage() }
     page("settings") { SettingsPage() }
     page("backup") { BackupPage() }

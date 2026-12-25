@@ -178,14 +178,16 @@ class Backup(private val context: Context, private val db: Db, private val appVe
             allSubjects(); allNotes(); allCards().forEach { require(it.ease in 1300..3500 && it.intervalDays >= 0) }
             allReviews().forEach { require(it.rating in 0..3) }; allQuizzes(); allQuestions(); allAttempts()
         }
-        copy.films().run { allFilms().forEach { require(it.stars == null || it.stars in 1..5) }; allViewings() }
+        copy.films().run { allFilms().forEach { require(it.stars == null || it.stars in 1..5) }; allViewings(); allEpisodes().forEach { require((it.stars == null || it.stars in 1..5) && it.season >= 0 && it.number >= 0) } }
+        copy.books().run { allBooks().forEach { require(it.kind == Book.PDF || it.kind == Book.FREE); require(it.pages >= 0 && it.place >= 0) }
+            allMarks().forEach { require(it.kind in Mark.KINDS && it.place >= 0 && it.start >= 0 && it.end >= it.start); if (it.kind == Mark.DRAWING) Stroke.read(it.shape) else Area.read(it.shape) } }
         copy.reflect().run { allPractices().forEach { require(it.reminderMinute == null || it.reminderMinute in 0..1439); require(it.weekdays in 1..Practices.EVERY_DAY) }; allDays(); allReflections() }
         copy.settings().list()
     }
 
     private suspend fun count(copy: Db) = mapOf(
         "tasks" to copy.plan().allTasks().size, "diary entries" to copy.diary().all().size, "transactions" to copy.money().allTransactions().size,
-        "notes" to copy.learn().allNotes().size, "flashcards" to copy.learn().allCards().size, "films" to copy.films().allFilms().size,
+        "notes" to copy.learn().allNotes().size, "flashcards" to copy.learn().allCards().size, "films" to copy.films().allFilms().size, "books" to copy.books().allBooks().size,
     ).filterValues { it > 0 }
 
     /** Replaces the current data with the prepared backup, in one step. A safety copy is made first. */
@@ -238,7 +240,7 @@ class Backup(private val context: Context, private val db: Db, private val appVe
         private const val MAX_SIZE = 200 shl 20
         private val SHA = Regex("[0-9a-f]{64}")
         private val EXTENSION = Regex("[A-Za-z0-9]{1,8}")
-        private val MEDIA_TYPES = setOf(Media.PHOTO, Media.VIDEO, Media.AUDIO)
+        private val MEDIA_TYPES = setOf(Media.PHOTO, Media.VIDEO, Media.AUDIO, Media.PDF)
         private fun damaged(): Nothing = throw BackupProblem("This backup is damaged, so nothing was changed.")
         fun fileName(prefix: String = "Lifemino", now: LocalDateTime = LocalDateTime.now()) = "$prefix-${now.format(DateTimeFormatter.ofPattern("yyyy-MM-dd-HHmmss"))}.lifemino"
     }

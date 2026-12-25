@@ -8,7 +8,7 @@ Lifemino has no account, no advertising and no tracking. What you write, record 
 
 ## What is kept on your phone
 
-Everything you enter: tasks, plans, diary entries with photos, videos, voice notes, moods and places, money records, notes, flashcards, film lists, prayer times, your own prayers and reflections. Removing the app deletes it, unless you made a backup.
+Everything you enter: tasks, plans, diary entries with photos, videos, voice notes, moods and places, money records, notes, flashcards, film lists, your own PDFs with everything you mark or draw in them, prayer times, your own prayers and reflections. Removing the app deletes it, unless you made a backup.
 
 ## Permissions
 
@@ -29,6 +29,10 @@ You decide whether to make a backup and where it goes. With a password it is enc
 ## Widgets
 
 Widgets show tasks on your home screen. Diary memories and amounts of money appear there only if you switch them on.
+
+## Books
+
+The free books are part of the app, so reading them needs no connection, and nobody learns what you read. A PDF you add is copied into the app and never leaves the phone, except into a backup you make. A card or a text you share goes only to the app you choose for it.
 
 ## Your choice
 

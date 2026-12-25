@@ -30,7 +30,7 @@ class Tmdb(context: Context, private val readKey: () -> String?, private val wri
     class Movie(val tmdbId: Int, val title: String, val originalTitle: String, val year: Int?, val poster: String?, val overview: String, val released: String?, val series: Boolean = false) {
         val id get() = if (series) "tmdb:tv:$tmdbId" else "tmdb:$tmdbId"
     }
-    class Details(val movie: Movie, val minutes: Int?, val genres: List<String>, val directors: List<String>, val actors: List<String>, val seasons: Int? = null, val episodes: Int? = null) {
+    class Details(val movie: Movie, val minutes: Int?, val genres: List<String>, val directors: List<String>, val actors: List<String>, val seasons: Int? = null, val episodes: Int? = null, /** The numbers of the seasons. Number 0 holds specials and comes last. */ val seasonNumbers: List<Int> = emptyList()) {
         fun film() = Film(id = movie.id, tmdbId = movie.tmdbId, title = movie.title, originalTitle = movie.originalTitle.takeIf { it != movie.title }.orEmpty(), year = movie.year,
             minutes = minutes, genres = genres.joinToString("|"), directors = directors.joinToString("|"), actors = actors.joinToString("|"))
     }
@@ -79,8 +79,13 @@ class Tmdb(context: Context, private val readKey: () -> String?, private val wri
         return Details(movie(json, series) ?: throw IOException("unexpected answer"), json.int("runtime")?.takeIf { it > 0 },
             (json["genres"] as? JsonArray).orEmpty().mapNotNull { (it as? JsonObject)?.text("name")?.lowercase() },
             if (series) (json["created_by"] as? JsonArray).orEmpty().mapNotNull { (it as? JsonObject)?.text("name") } else people("crew").filter { it.text("job") == "Director" }.mapNotNull { it.text("name") },
-            people("cast").take(6).mapNotNull { it.text("name") }, json.int("number_of_seasons"), json.int("number_of_episodes"))
+            people("cast").take(6).mapNotNull { it.text("name") }, json.int("number_of_seasons"), json.int("number_of_episodes"), (json["seasons"] as? JsonArray).orEmpty().mapNotNull { (it as? JsonObject)?.int("season_number") }.sortedBy { if (it == 0) Int.MAX_VALUE else it })
     }
+
+    class Part(val number: Int, val title: String, val day: LocalDate?, val overview: String)
+    /** The episodes of one season. */
+    suspend fun season(key: String, number: Int): List<Part> = (get("/$key/season/$number", emptyMap(), Duration.ofDays(3))["episodes"] as? JsonArray).orEmpty().mapNotNull { it as? JsonObject }.mapNotNull { e ->
+        Part(e.int("episode_number") ?: return@mapNotNull null, e.text("name").orEmpty(), e.text("air_date")?.let { runCatching { LocalDate.parse(it) }.getOrNull() }, e.text("overview").orEmpty()) }
 
     /** The poster of each film by its number, asked for a few at a time. Null means that TMDB has none, and a film that could not be asked for is left out. */
     suspend fun posters(ids: List<String>): Map<String, String?> = kotlinx.coroutines.coroutineScope {

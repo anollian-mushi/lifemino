@@ -64,6 +64,15 @@ object SampleData {
             save(Film(id = "Q172241", tmdbId = 278, title = "The Shawshank Redemption", year = 1994, minutes = 142, genres = "drama|prison", directors = "Frank Darabont", actors = "Tim Robbins|Morgan Freeman", fame = 90, stars = 5, favourite = true, review = "Hope."))
             save(Film(id = "Q44578", tmdbId = 597, title = "Titanic", year = 1997, minutes = 194, genres = "drama|romance", directors = "James Cameron", actors = "Leonardo DiCaprio|Kate Winslet", fame = 120, watchlist = true))
             save(Viewing("w1", "Q172241", t.minusDays(2)))
+            save(Film(id = "own:tv:lake", title = "Stories from the lake", year = 2024, directors = "Neema Joseph", stars = 4, review = "Slow, warm and funny."))
+            save(Episode("e1", "own:tv:lake", 1, 1, "The boat", 5, "The best beginning in years.", t.minusDays(3))); save(Episode("e2", "own:tv:lake", 1, 2, "Rain", 3, "", t.minusDays(2))); save(Episode("e3", "own:tv:lake", 1, 3, "The market"))
+            save(Episode("e4", "own:tv:lake", 2, 1, "A letter", null, "", t.minusDays(1)))
+        }
+        db.books().run {
+            save(Book(id = "free:meditations", title = "Meditations", author = "Marcus Aurelius", kind = Book.FREE, pages = 800, place = 3))
+            save(Mark("bm1", "free:meditations", Mark.HIGHLIGHT, 4, 0, 40, "From my grandfather Verus I learned good", 0, "Read this again on Sunday"))
+            save(Mark("bm2", "free:meditations", Mark.DRAWING, 5, shape = "1;70;1000,5000 3000,2000 6000,8000 9000,1000\n0;70;2000,9000 8000,9000")); save(Mark("bm3", "free:meditations", Mark.BOOKMARK, 9, text = "A place to come back to"))
+            save(Book(id = "mybook", title = "My own book", author = "Someone", kind = Book.PDF, pages = 12, place = 4)); save(Mark("bm4", "mybook", Mark.HIGHLIGHT, 4, text = "words on a page", color = 2, shape = "1000,2000,5000,2300 1000,2400,3000,2700"))
         }
         db.reflect().run {
             save(Practice(id = "pr1", title = "Morning prayer", reminderMinute = 6 * 60, prayerId = "pra1")); save(Practice(id = "pr2", title = "Evening prayer", reminderMinute = 21 * 60, remind = false)); save(Practice(id = "pr3", title = "Nine days for my family", reminderMinute = 20 * 60, firstDay = t.minusDays(2), lastDay = t.plusDays(6))); save(PracticeDay("pr1", t.minusDays(1))); save(PracticeDay("pr1", t))

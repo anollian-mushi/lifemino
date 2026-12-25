@@ -1,0 +1,317 @@
+[
+ {
+  "id": "meditations",
+  "shelf": "philosophy",
+  "title": "Meditations",
+  "author": "Marcus Aurelius",
+  "translator": "George Long",
+  "words": 50525,
+  "gutenberg": 15877
+ },
+ {
+  "id": "the-enchiridion",
+  "shelf": "philosophy",
+  "title": "The Enchiridion",
+  "author": "Epictetus",
+  "translator": "Thomas Wentworth Higginson",
+  "words": 7185,
+  "gutenberg": 45109
+ },
+ {
+  "id": "discourses-a-selection",
+  "shelf": "philosophy",
+  "title": "Discourses, a selection",
+  "author": "Epictetus",
+  "translator": "George Long",
+  "words": 60838,
+  "gutenberg": 10661
+ },
+ {
+  "id": "minor-dialogues",
+  "shelf": "philosophy",
+  "title": "Minor Dialogues",
+  "author": "Seneca",
+  "translator": "Aubrey Stewart",
+  "words": 148252,
+  "gutenberg": 64576
+ },
+ {
+  "id": "apology",
+  "shelf": "philosophy",
+  "title": "Apology",
+  "author": "Plato",
+  "translator": "Benjamin Jowett",
+  "words": 16079,
+  "gutenberg": 1656
+ },
+ {
+  "id": "crito",
+  "shelf": "philosophy",
+  "title": "Crito",
+  "author": "Plato",
+  "translator": "Benjamin Jowett",
+  "words": 6564,
+  "gutenberg": 1657
+ },
+ {
+  "id": "phaedo",
+  "shelf": "philosophy",
+  "title": "Phaedo",
+  "author": "Plato",
+  "translator": "Benjamin Jowett",
+  "words": 42719,
+  "gutenberg": 1658
+ },
+ {
+  "id": "symposium",
+  "shelf": "philosophy",
+  "title": "Symposium",
+  "author": "Plato",
+  "translator": "Benjamin Jowett",
+  "words": 32584,
+  "gutenberg": 1600
+ },
+ {
+  "id": "the-republic",
+  "shelf": "philosophy",
+  "title": "The Republic",
+  "author": "Plato",
+  "translator": "Benjamin Jowett",
+  "words": 216247,
+  "gutenberg": 1497
+ },
+ {
+  "id": "ethics",
+  "shelf": "philosophy",
+  "title": "Ethics",
+  "author": "Aristotle",
+  "translator": "Drummond Percy Chase",
+  "words": 105052,
+  "gutenberg": 8438
+ },
+ {
+  "id": "on-friendship-and-old-age",
+  "shelf": "philosophy",
+  "title": "On Friendship and Old Age",
+  "author": "Cicero",
+  "translator": "Evelyn Shirley Shuckburgh",
+  "words": 28426,
+  "gutenberg": 2808
+ },
+ {
+  "id": "the-consolation-of-philosophy",
+  "shelf": "philosophy",
+  "title": "The Consolation of Philosophy",
+  "author": "Boethius",
+  "translator": "Henry Rosher James",
+  "words": 41243,
+  "gutenberg": 14328
+ },
+ {
+  "id": "tao-te-ching",
+  "shelf": "philosophy",
+  "title": "Tao Te Ching",
+  "author": "Lao Tzu",
+  "translator": "James Legge",
+  "words": 10595,
+  "gutenberg": 216
+ },
+ {
+  "id": "the-analects",
+  "shelf": "philosophy",
+  "title": "The Analects",
+  "author": "Confucius",
+  "translator": "James Legge",
+  "words": 29223,
+  "gutenberg": 3330
+ },
+ {
+  "id": "discourse-on-the-method",
+  "shelf": "philosophy",
+  "title": "Discourse on the Method",
+  "author": "René Descartes",
+  "translator": "John Veitch",
+  "words": 23013,
+  "gutenberg": 59
+ },
+ {
+  "id": "on-liberty",
+  "shelf": "philosophy",
+  "title": "On Liberty",
+  "author": "John Stuart Mill",
+  "translator": "",
+  "words": 47777,
+  "gutenberg": 34901
+ },
+ {
+  "id": "thus-spake-zarathustra",
+  "shelf": "philosophy",
+  "title": "Thus Spake Zarathustra",
+  "author": "Friedrich Nietzsche",
+  "translator": "Thomas Common",
+  "words": 90002,
+  "gutenberg": 1998
+ },
+ {
+  "id": "beyond-good-and-evil",
+  "shelf": "philosophy",
+  "title": "Beyond Good and Evil",
+  "author": "Friedrich Nietzsche",
+  "translator": "Helen Zimmern",
+  "words": 61899,
+  "gutenberg": 4363
+ },
+ {
+  "id": "the-wisdom-of-life",
+  "shelf": "philosophy",
+  "title": "The Wisdom of Life",
+  "author": "Arthur Schopenhauer",
+  "translator": "Thomas Bailey Saunders",
+  "words": 38084,
+  "gutenberg": 10741
+ },
+ {
+  "id": "walden",
+  "shelf": "philosophy",
+  "title": "Walden",
+  "author": "Henry David Thoreau",
+  "translator": "",
+  "words": 115737,
+  "gutenberg": 205
+ },
+ {
+  "id": "essays-first-series",
+  "shelf": "philosophy",
+  "title": "Essays, First Series",
+  "author": "Ralph Waldo Emerson",
+  "translator": "",
+  "words": 74146,
+  "gutenberg": 2944
+ },
+ {
+  "id": "pragmatism",
+  "shelf": "philosophy",
+  "title": "Pragmatism",
+  "author": "William James",
+  "translator": "",
+  "words": 51941,
+  "gutenberg": 5116
+ },
+ {
+  "id": "the-prophet",
+  "shelf": "philosophy",
+  "title": "The Prophet",
+  "author": "Kahlil Gibran",
+  "translator": "",
+  "words": 12285,
+  "gutenberg": 58585
+ },
+ {
+  "id": "sadhana",
+  "shelf": "philosophy",
+  "title": "Sadhana",
+  "author": "Rabindranath Tagore",
+  "translator": "",
+  "words": 36663,
+  "gutenberg": 6842
+ },
+ {
+  "id": "self-help",
+  "shelf": "self",
+  "title": "Self-Help",
+  "author": "Samuel Smiles",
+  "translator": "",
+  "words": 136076,
+  "gutenberg": 935
+ },
+ {
+  "id": "as-a-man-thinketh",
+  "shelf": "self",
+  "title": "As a Man Thinketh",
+  "author": "James Allen",
+  "translator": "",
+  "words": 7471,
+  "gutenberg": 4507
+ },
+ {
+  "id": "the-way-of-peace",
+  "shelf": "self",
+  "title": "The Way of Peace",
+  "author": "James Allen",
+  "translator": "",
+  "words": 17146,
+  "gutenberg": 10740
+ },
+ {
+  "id": "autobiography",
+  "shelf": "self",
+  "title": "Autobiography",
+  "author": "Benjamin Franklin",
+  "translator": "",
+  "words": 64395,
+  "gutenberg": 20203
+ },
+ {
+  "id": "how-to-live-on-24-hours-a-day",
+  "shelf": "self",
+  "title": "How to Live on 24 Hours a Day",
+  "author": "Arnold Bennett",
+  "translator": "",
+  "words": 12785,
+  "gutenberg": 2274
+ },
+ {
+  "id": "the-science-of-getting-rich",
+  "shelf": "self",
+  "title": "The Science of Getting Rich",
+  "author": "Wallace D. Wattles",
+  "translator": "",
+  "words": 22714,
+  "gutenberg": 59844
+ },
+ {
+  "id": "an-iron-will",
+  "shelf": "self",
+  "title": "An Iron Will",
+  "author": "Orison Swett Marden",
+  "translator": "",
+  "words": 12331,
+  "gutenberg": 13160
+ },
+ {
+  "id": "architects-of-fate",
+  "shelf": "self",
+  "title": "Architects of Fate",
+  "author": "Orison Swett Marden",
+  "translator": "",
+  "words": 99604,
+  "gutenberg": 21622
+ },
+ {
+  "id": "the-art-of-money-getting",
+  "shelf": "self",
+  "title": "The Art of Money Getting",
+  "author": "P. T. Barnum",
+  "translator": "",
+  "words": 13573,
+  "gutenberg": 8581
+ },
+ {
+  "id": "acres-of-diamonds",
+  "shelf": "self",
+  "title": "Acres of Diamonds",
+  "author": "Russell Conwell",
+  "translator": "",
+  "words": 15333,
+  "gutenberg": 368
+ },
+ {
+  "id": "up-from-slavery",
+  "shelf": "self",
+  "title": "Up from Slavery",
+  "author": "Booker T. Washington",
+  "translator": "",
+  "words": 73489,
+  "gutenberg": 2376
+ }
+]

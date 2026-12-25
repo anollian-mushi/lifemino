@@ -44,6 +44,7 @@ class Core(val context: Context, val db: Db) {
     val catalogue = Catalogue(context)
     val quotes = QuoteBook(context)
     val questions = Questions(context)
+    val library = Library(context)
     var tmdb = Tmdb(context, local)
         internal set
     val lock = DiaryLock(local)

@@ -29,6 +29,7 @@ enum class Section(val dots: Int, val head: Color, val onHead: Color, val strong
     LEARN(5, Color(0xFFF29A45), Color(0xFF2A1905), Color(0xFFA04A00), Color(0xFFFFE2C5), Color(0xFF4F2700), Color(0xFFE58D38), Color(0xFFFFB978), Color(0xFF50300F)),
     FILMS(6, Color(0xFF26211F), Color.White, Color(0xFF26211F), Color(0xFFE9E3DD), Color(0xFF26211F), Color(0xFF141210), Color(0xFFE8DFD8), Color(0xFF3F3834)),
     PRAYER(7, Color(0xFF7B2D5B), Color.White, Color(0xFF7B2D5B), Color(0xFFF8DCEA), Color(0xFF4B1235), Color(0xFF5E2145), Color(0xFFF5B1D2), Color(0xFF4B2439)),
+    BOOKS(8, Color(0xFF6B4630), Color.White, Color(0xFF6B4630), Color(0xFFF3E1D2), Color(0xFF3F2616), Color(0xFF503322), Color(0xFFEBC3A3), Color(0xFF443023)),
     MORE(0, Sun, Ink, Ink, Color(0xFFFFEBB5), Color(0xFF4A3500), Color(0xFFF2B92E), Color(0xFFFFD978), Color(0xFF4A3808));
 
     companion object {
@@ -40,6 +41,7 @@ enum class Section(val dots: Int, val head: Color, val onHead: Color, val strong
             "learn", "subject", "note", "note-edit", "cards", "card-list", "card", "quiz", "quiz-edit", "packs", "daily", "lesson" -> LEARN
             "films", "film", "film-list", "film-search", "film-own", "film-settings" -> FILMS
             "reflect", "practice", "pray", "reflection" -> PRAYER
+            "books", "read", "marks", "book-edit" -> BOOKS
             else -> MORE
         }
     }
@@ -92,6 +94,8 @@ fun In(section: Section, content: @Composable () -> Unit) = CompositionLocalProv
 private fun face(weight: Int) = Font(R.font.bricolage, FontWeight(weight), variationSettings = FontVariation.Settings(FontVariation.weight(weight)))
 /** The book font, for quotations and prayers. */
 val Serif = FontFamily(Font(R.font.fraunces))
+/** For reading whole books: made for screens, and light enough for many pages. */
+val Reading = FontFamily(Font(R.font.literata), Font(R.font.literata_italic, style = FontStyle.Italic))
 val Display = FontFamily(face(500), face(600), face(700))
 
 private val type = Typography().run {
