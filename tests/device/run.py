@@ -324,7 +324,7 @@ def computer():
     if done.returncode: raise Failed(done.stdout + done.stderr[-400:])
     see("How to connect"); shot("102-after-computer"); scroll_tap("Bluetooth", exact=True); see("Personal Area Network"); shot("103-bluetooth")
     launch("diary"); see("Written with ten fingers"); shot("104-diary-from-computer"); launch("plan"); see("Typed on the computer"); launch("learn"); scroll_to("From the computer")
-    launch("read/free:meditations"); time.sleep(2); scroll_to("Noted on the computer"); shot("105-book-from-computer"); launch("films"); time.sleep(1); scroll_to("Casablanca"); shot("106-cinema-from-computer")
+    launch("read/free:meditations"); time.sleep(2); scroll_to("Noted on the computer"); shot("105-book-from-computer"); launch("film-list/seen"); see("Casablanca", 10); shot("106-cinema-from-computer")
     # Once the page is left, nobody can connect any more.
     again = subprocess.run(["curl", "-s", "-m", "5", f"http://127.0.0.1:{port}/hello"], capture_output=True, text=True).stdout
     if again: raise Failed("the phone still answers after the page was left: " + again[:100])
