@@ -281,3 +281,24 @@ ads. TMDB must be asked first (section 4). Accounts that earn money show their f
 
 - Google: does the money section need an organisation account? The owner asks before the public release (D).
 - Address of a public privacy page; languages after English; the testers; whether films need online updates.
+
+## 11. Where the project stands
+
+Version 1.5.0 (number 6) is finished: all 24 parts of the Pixel 7 test passed on commit `8a34df6`.
+
+**To go on:** work on `development`, raise `version.properties`, push, wait for the Pixel 7 test, look at its
+screenshots, build with `setup.sh` or `setup.bat`, then bring `main` up to the tested commit. The update test in
+`device.yml` and `tests/device/run.py` needs a "later version" number above the current one.
+
+**The signing key is not here, on purpose.** The owner keeps it. Without it no new version installs over the old one.
+
+**Only tried on an emulator, never confirmed on a real phone:** fingerprint and face, real camera, microphone and
+place, reminders overnight, with battery saver and after a restart, Google Drive as backup folder, typing an own TMDB
+key, big or scanned PDFs, drawing and zooming with fingers, sharing to other apps, Bluetooth and hotspot with a real
+computer, phones below Android 15 (no picking of words in PDFs there).
+
+**Before a public release:** the money question to Google (section 10), the terms of TMDB, quotes of living people, and
+the Christian and Islamic learning packs read by people of the faith.
+
+**Ideas not built:** "continue watching" for series; chat with people who like the same films, which would need
+accounts, a server and moderation.
