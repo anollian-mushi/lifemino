@@ -16,6 +16,8 @@ class Library(private val context: Context) {
     }
 
     val entries: List<Entry> by lazy { Json.decodeFromString(context.assets.open("books/index.json").use { it.readBytes().decodeToString() }) }
+    /** Which painting is on the cover, and which museum gave its picture away. */
+    val credits: Map<String, String> by lazy { Json.decodeFromString(context.assets.open("books/covers/credits.json").use { it.readBytes().decodeToString() }) }
     fun entry(bookId: String) = entries.firstOrNull { it.bookId == bookId }
 
     private var last: Pair<String, BookText>? = null

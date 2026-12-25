@@ -95,6 +95,8 @@ The phone hands out a page to a browser nearby (`core/.../Link.kt`, `LinkServer.
   "The Art of Public Speaking" (quotes many people) and Coué's book (translator unknown).
 - **A published book file is never changed**, because marks point to the number of a paragraph. A better version of a
   text gets a new id.
+- Covers (1.4.1): a painting for each free book from three museums that release their pictures under CC0
+  (`scripts/books/covers.tsv`). Cover services were not used: they mostly show modern covers, which are protected.
 - PDFs are shown with Android's `PdfRenderer`. Picking words and searching need Android 15; older ones have the
   marker for an area, notes and the pen. The PDF is a row in `media` with the owner `book`, so the media backup copies it.
 - Drawings are lines in parts of the page (0 to 10,000), so they fit every screen.

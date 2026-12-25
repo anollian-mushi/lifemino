@@ -27,7 +27,7 @@ class BooksTest {
     /** Every book in the app can be read from its first to its last line. */
     @Test fun allBooksAreThere() = runBlocking {
         val all = core.library.entries; assertEquals(35, all.size); assertEquals(35, all.map { it.id }.distinct().size); assertTrue(all.all { it.shelf == "philosophy" || it.shelf == "self" })
-        for (entry in all) { val text = core.library.text(entry)
+        for (entry in all) { val cover = app.assets.open("books/covers/${entry.id}.webp").use { android.graphics.BitmapFactory.decodeStream(it) }; assertEquals("${entry.id}: cover", 480, cover.width); assertTrue(entry.id, core.library.credits.getValue(entry.id).length > 10); val text = core.library.text(entry)
             assertTrue("${entry.id}: chapters", text.chapters.isNotEmpty() && text.chapters.first().block == 0); assertTrue("${entry.id}: length", text.blocks.sumOf { it.text.length } > 25_000)
             assertTrue("${entry.id}: headings", text.blocks.filter { it.isHeading }.all { it.text.length in 1..400 })
             val whole = text.blocks.joinToString("\n") { it.text }; for (bad in listOf("Project Gutenberg", "www.", "\u0002", "\u0003", "\uFFFD", "Ludovici", "Transcriber")) assertFalse("${entry.id}: $bad", bad in whole) }
@@ -48,7 +48,9 @@ class BooksTest {
         assertEquals("My book", db.books().book("b1")!!.title); assertTrue(core.media.file(media).exists())
         core.media.clean(db.diary().allMedia().map { it.fileName }.toSet(), -1000); assertTrue("cleaning up leaves it", core.media.file(media).exists())
         val backup = core.backup.prepare(core.backup.create(null)); assertEquals(1, backup.counts["books"])
-        core.store.deleteBook("b1"); assertTrue(db.diary().allMedia().isEmpty()); core.backup.restore(backup); assertEquals("pdf", db.diary().mediaOf(Media.BOOK, "b1").single().type)
+        val picture = File(app.cacheDir, "c.png").apply { outputStream().use { Bitmap.createBitmap(20, 30, Bitmap.Config.ARGB_8888).compress(Bitmap.CompressFormat.PNG, 100, it) } }
+        core.store.setCover("b1", core.media.add(picture, Media.PHOTO, Media.COVER, "b1")); assertEquals(2, db.diary().allMedia().size)
+        core.store.deleteBook("b1"); assertTrue("the cover goes with the book", db.diary().allMedia().isEmpty()); core.backup.restore(backup); assertEquals("pdf", db.diary().mediaOf(Media.BOOK, "b1").single().type)
     }
 
     @Test fun episodes() = runBlocking {

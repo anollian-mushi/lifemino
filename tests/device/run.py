@@ -44,14 +44,14 @@ adb("push", "tests/device/book.pdf", "/sdcard/Download/book.pdf")
 shell("content call --method scan_volume --uri content://media --arg external_primary >/dev/null 2>&1")
 shell("logcat -c; logcat -b crash -c")
 
-@step("Version 1.0.0 with data, then 1.3.0 and the new version over it")
+@step("Version 1.0.0 with data, then 1.4.0 and the new version over it")
 def old():
     if "Success" not in adb("install", "-r", "v1.apk", timeout=240): raise Failed("not installed")
     launch(); see("Welcome to Lifemino", 25); fill("What should I call you?", "Amani"); scroll_tap("Begin"); see("Amani")
     launch("task/new"); fill("What needs to be done?", "Old task"); tap("Save", exact=True); time.sleep(1)
     launch("practice/new"); fill("What would you like to do?", "Old practice"); tap("Save", exact=True); time.sleep(1)
     launch("write"); fill("One line is enough", "An old day"); tap("Keep it", exact=True); time.sleep(1); shot("00-version-1.0.0")
-    for file in ("v1-3.apk", "v2.apk"):
+    for file in ("v1-4.apk", "v2.apk"):
         if "Success" not in adb("install", "-r", file, timeout=240): raise Failed(f"the update was refused: {file}")
         launch("today"); see("Amani", 25); see("Old practice", 15)
     launch("today"); see("Amani", 25); see("Old practice"); shot("00-updated"); scroll_to("Old task"); launch("diary"); see("An old day"); launch("reflect"); see("Old practice")
@@ -200,7 +200,7 @@ def episodes():
 
 @step("Free book: read, highlight, note, draw, find, continue")
 def books():
-    launch("books"); see("Philosophy"); shot("68-books"); fill("Search titles and authors", "aurelius"); tap(lambda n: n.text == "Meditations" or n.desc == "Meditations"); see("Book I", 20); shot("69-read")
+    launch("books"); see("Philosophy"); shot("68-books"); fill("Search titles and authors", "aurelius"); tap(lambda n: n.text == "Meditations" or n.desc == "Meditations"); see("Book I", 20); time.sleep(1); shot("69-read"); shell("input swipe 540 1500 540 600 2500"); time.sleep(1); shot("69-read-2")
     drag(250, 900, 700, 960); see("Yellow"); shot("69-selected"); tap("Sentence", exact=True); tap("Green"); time.sleep(1); shot("69-highlight")
     drag(250, 1500, 600, 1500); tap("Write a note"); fill("Note", "Think about this"); tap("Save", exact=True); see("Think about this"); shot("69-note")
     drag(250, 700, 500, 700); tap("Draw", exact=True); see("Draw beside the text"); paper = see("Drawing paper").box; tap("Red", exact=True)
@@ -222,6 +222,10 @@ def pdf():
     if find("room for a drawing", 1): raise Failed("the empty place took words from beside it")
     tap("Find", exact=True); fill("Find in this book", "elephant"); see("Page 3", 20); shot("77-find"); tap("Page 3"); see("3 of 3"); launch("books"); launch("today"); launch("books"); tap("book", exact=True); see("3 of 3", 20)
     tap(lambda n: n.text == "3 of 3"); fill("Page, 1 to 3", "1"); tap("Save", exact=True); see("1 of 3"); time.sleep(1.5)
+    # The picture is the one that is in the diary already, so the media backup holds it only once.
+    tap("More", exact=True); tap("Title and cover"); tap("Choose a cover"); time.sleep(3)
+    photo = find(lambda n: "Photo taken" in n.desc or "Media" in n.desc and "item" in n.desc.lower(), 10) or see(lambda n: n.cls.endswith("View") and n.box[2] - n.box[0] in range(200, 420) and n.box[1] > 500, 5)
+    tap_at(*photo.middle); time.sleep(2); see("Use the first page", 15); shot("78-choose-cover"); tap("Save", exact=True); time.sleep(1); launch("books"); time.sleep(1); shot("78-shelf"); swipe(); shot("78-shelves")
 
 @step("Prayer times, own prayer, nine days, reminder with Done")
 def prayer():
@@ -307,7 +311,7 @@ def widgets():
 @step("Install the next version over it: nothing is lost")
 def update():
     if "Success" not in adb("install", "-r", "v3.apk", timeout=240): raise Failed("the update was refused")
-    if "versionCode=5" not in shell(f"dumpsys package {PKG} | grep versionCode"): raise Failed("not version 5")
+    if "versionCode=6" not in shell(f"dumpsys package {PKG} | grep versionCode"): raise Failed("not version 6")
     launch("today"); see("Prayer", 20, exact=True); shot("96-today-opened"); launch("diary"); see("A walk by the lake", 20); launch("money"); see("82,499.50"); launch("films"); see("Family wedding"); launch("today"); see("Neema"); shot("96-after-update")
 
 @step("A computer connects, reads and writes")

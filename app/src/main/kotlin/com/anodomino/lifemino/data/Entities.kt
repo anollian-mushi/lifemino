@@ -60,7 +60,7 @@ data class Media(
     val size: Long, val position: Int = 0, val durationMs: Long? = null, val description: String = "", val createdAt: Instant = Instant.now(),
 ) {
     val fileName get() = "$sha256.$extension"
-    companion object { const val DIARY = "diary"; const val FILM = "film"; const val BOOK = "book"; const val PHOTO = "photo"; const val VIDEO = "video"; const val AUDIO = "audio"; const val PDF = "pdf" }
+    companion object { const val DIARY = "diary"; const val FILM = "film"; const val BOOK = "book"; /** A picture the user chose for the cover of an own PDF. */ const val COVER = "cover"; const val PHOTO = "photo"; const val VIDEO = "video"; const val AUDIO = "audio"; const val PDF = "pdf" }
 }
 
 @Entity(tableName = "money_transaction", indices = [Index("day")])

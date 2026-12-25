@@ -252,7 +252,8 @@ class Store(private val core: Core) {
     suspend fun save(book: Book) = write { db.books().save(book.copy(title = validTitle(book.title), author = book.author.trim())) }
     /** Happens all the time while reading, so nothing else is woken up by it. */
     suspend fun moveTo(book: Book, place: Int) = db.books().moveTo(book.id, place.coerceAtLeast(0), Instant.now())
-    suspend fun deleteBook(id: String) = write { db.diary().deleteMedia(Media.BOOK, id); db.books().deleteBook(id) }
+    suspend fun deleteBook(id: String) = write { db.diary().deleteMedia(Media.BOOK, id); db.diary().deleteMedia(Media.COVER, id); db.books().deleteBook(id) }
+    suspend fun setCover(bookId: String, picture: Media?) = write { db.diary().deleteMedia(Media.COVER, bookId); if (picture != null) db.diary().save(listOf(picture)) }
     suspend fun save(mark: Mark) = write { if (mark.kind == Mark.DRAWING && mark.shape.isEmpty()) db.books().deleteMark(mark.id) else db.books().save(mark.copy(note = mark.note.trim(), updatedAt = Instant.now())) }
     suspend fun deleteMark(id: String) = write { db.books().deleteMark(id) }
 

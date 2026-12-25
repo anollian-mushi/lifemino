@@ -48,7 +48,7 @@ fun PdfReader(book: Book, file: File) {
     Frame(book.title, true, actions = {
         IconButton({ actions.run { if (bookmark == null) core.store.save(Mark(bookId = book.id, kind = Mark.BOOKMARK, place = page)) else core.store.deleteMark(bookmark.id) } }) { Icon(if (bookmark == null) Icons.Rounded.BookmarkBorder else Icons.Rounded.Bookmark, if (bookmark == null) "Add a bookmark" else "Remove the bookmark") }
         IconButton({ contents = !contents }) { Icon(Icons.AutoMirrored.Rounded.List, "Contents") }
-        Box { IconButton({ menu = true }) { Icon(Icons.Rounded.MoreVert, "More") }; DropdownMenu(menu, { menu = false }) { DropdownMenuItem({ Text("How it looks") }, { menu = false; look = true }); DropdownMenuItem({ Text("Title and author") }, { menu = false; naming = true }); DropdownMenuItem({ Text("Delete this book") }, { menu = false; deleting = true }) } }
+        Box { IconButton({ menu = true }) { Icon(Icons.Rounded.MoreVert, "More") }; DropdownMenu(menu, { menu = false }) { DropdownMenuItem({ Text("How it looks") }, { menu = false; look = true }); DropdownMenuItem({ Text("Title and cover") }, { menu = false; naming = true }); DropdownMenuItem({ Text("Delete this book") }, { menu = false; deleting = true }) } }
     }, bottom = { if (!contents) Surface(color = MaterialTheme.colorScheme.surfaceContainer) { Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 6.dp)) {
         val p = picked
         if (p != null) Row(Modifier.height(56.dp), verticalAlignment = Alignment.CenterVertically) { val context = LocalContext.current; val clip = LocalClipboardManager.current

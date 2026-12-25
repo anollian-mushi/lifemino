@@ -94,12 +94,14 @@ private fun TextReader(book: Book, text: BookText) {
             itemsIndexed(text.blocks, { i, _ -> i }) { i, block ->
                 val here = byBlock[i].orEmpty()
                 Column {
+                    // The cover belongs to the first line, so that the numbers of the paragraphs stay as they are.
+                    if (i == 0) BookCover(book.id, book.title, book.author, Modifier.align(Alignment.CenterHorizontally).padding(vertical = 14.dp).width(210.dp))
                     Paragraph(block, here, selection?.takeIf { it.block == i }?.range, paper, settings.readSize, { editing = it to false }) { range -> selection = range?.let { Selection(i, it) } }
                     here.filter { it.kind == Mark.HIGHLIGHT && it.note.isNotEmpty() }.forEach { m -> Surface({ editing = m to false }, Modifier.padding(bottom = 12.dp), shape = MaterialTheme.shapes.medium, color = MarkColors[m.color.coerceIn(0, 3)], contentColor = Ink) { Row(Modifier.fillMaxWidth().padding(12.dp, 10.dp), Arrangement.spacedBy(10.dp)) { Icon(Icons.Rounded.EditNote, "Your note"); Text(m.note, style = MaterialTheme.typography.bodyLarge) } } }
                     here.filter { it.kind == Mark.DRAWING }.forEach { m -> Drawing(remember(m.shape) { Stroke.read(m.shape) }, Modifier.padding(bottom = 14.dp).fillMaxWidth().aspectRatio(DRAWING_SHAPE).border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.small).clickable(onClickLabel = "Change the drawing") { drawing = m }) }
                 }
             }
-            core.library.entry(book.id)?.let { e -> item("end") { Text("The end.\n\n" + (if (e.translator.isEmpty()) "" else "Translated by ${e.translator}. ") + "In the public domain. The text comes from Project Gutenberg's volunteers (book ${e.gutenberg}).", Modifier.padding(top = 20.dp), color = paper.front.copy(alpha = .75f), style = MaterialTheme.typography.bodyMedium) } }
+            core.library.entry(book.id)?.let { e -> item("end") { Text("The end.\n\n" + (if (e.translator.isEmpty()) "" else "Translated by ${e.translator}. ") + "In the public domain. The text comes from Project Gutenberg's volunteers (book ${e.gutenberg})." + core.library.credits[e.id]?.let { "\n\nOn the cover: $it." }.orEmpty(), Modifier.padding(top = 20.dp), color = paper.front.copy(alpha = .75f), style = MaterialTheme.typography.bodyMedium) } }
         }
     }
     editing?.let { (m, isNew) -> MarkDialog(m, isNew && marks.none { it.id == m.id }, "${book.author}, ${book.title}") { editing = null } }

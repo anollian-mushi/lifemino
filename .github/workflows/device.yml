@@ -37,15 +37,15 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
 
-      - name: Build versions 1.0.0 and 1.3.0, this version and a later one, to test the updates
+      - name: Build versions 1.0.0 and 1.4.0, this version and a later one, to test the updates
         run: |
           mkdir -p out
           git worktree add ../first fdeb772
           (cd ../first && ./gradlew -q :app:assembleRelease -Plifemino.testKey && cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/v1.apk")
-          (cd ../first && git checkout -q b35b38a && ./gradlew -q :app:assembleRelease -Plifemino.testKey && cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/v1-3.apk")
+          (cd ../first && git checkout -q 8a8f413 && ./gradlew -q :app:assembleRelease -Plifemino.testKey && cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/v1-4.apk")
           ./gradlew -q :app:assembleRelease -Plifemino.testKey
           cp app/build/outputs/apk/release/app-release.apk v2.apk
-          ./gradlew -q :app:assembleRelease -Plifemino.testKey -Plifemino.versionCode=5
+          ./gradlew -q :app:assembleRelease -Plifemino.testKey -Plifemino.versionCode=6
           cp app/build/outputs/apk/release/app-release.apk v3.apk
           ls -la *.apk
           pip install -q pillow

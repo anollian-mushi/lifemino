@@ -3,6 +3,7 @@ package com.anodomino.lifemino.ui
 import android.content.Intent
 import android.provider.OpenableColumns
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
@@ -16,8 +17,9 @@ import androidx.compose.ui.*
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.*
 import androidx.compose.ui.semantics.*
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.*
 import com.anodomino.lifemino.core.*
@@ -28,20 +30,35 @@ import kotlinx.coroutines.*
 
 private val covers = listOf(Color(0xFF6B4630) to Color(0xFFFFD9A8), Color(0xFF1F5B5C) to Color(0xFFF1D7A0), Color(0xFF7A2E4D) to Color(0xFFFFC98A), Color(0xFF2C5E35) to Color(0xFFCBEFC9), Color(0xFF9C3D22) to Color(0xFFFFD9A8), Color(0xFF3B332C) to Color(0xFFFFC83D), Color(0xFF8A5A00) to Color(0xFFFFE9C4))
 
+/** The pictures of the last covers, so that a shelf does not flicker while it is moved. */
+private val kept = android.util.LruCache<String, ImageBitmap>(40)
+
+/** A free book has a painting above its title. An own PDF shows the picture its owner chose, or else its first page. */
 @Composable
 fun BookCover(id: String, title: String, author: String, modifier: Modifier = Modifier) {
-    val (back, accent) = covers[Math.floorMod(title.hashCode(), covers.size)]; val core = LocalCore.current
-    // The first page of an own PDF is its cover.
-    val picture by produceState<ImageBitmap?>(null, id) { if (!id.startsWith(Library.PREFIX)) value = runCatching { firstPage(core, id) }.getOrNull() }
-    Box(modifier.aspectRatio(2f / 3f).clip(MaterialTheme.shapes.small).background(back).clearAndSetSemantics { contentDescription = title }) {
-        Column(Modifier.fillMaxSize().padding(10.dp)) {
-            Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall.copy(fontFamily = Serif), color = Color.White, maxLines = 5, overflow = TextOverflow.Ellipsis)
+    val core = LocalCore.current; val free = id.startsWith(Library.PREFIX); val (back, accent) = covers[Math.floorMod(title.hashCode(), covers.size)]
+    val own = if (free) null else remember(id) { core.db.diary().media() }.seen()?.firstOrNull { it.owner == Media.COVER && it.ownerId == id }; val key = own?.sha256 ?: id
+    val picture by produceState(kept.get(key), key) { if (value == null) value = withContext(Dispatchers.IO) { runCatching { if (free) core.context.assets.open("books/covers/${id.removePrefix(Library.PREFIX)}.webp").use { android.graphics.BitmapFactory.decodeStream(it) }?.asImageBitmap()
+        else if (own != null) smallPicture(core.media.file(own)) else firstPage(core, id) }.getOrNull() }?.also { kept.put(key, it) } }
+    // The words on a cover belong to the picture. The same words stand below it in the size the user likes.
+    val density = LocalDensity.current; fun size(dp: Float) = with(density) { dp.dp.toSp() }
+    BoxWithConstraints(modifier.aspectRatio(2f / 3f).clip(MaterialTheme.shapes.small).background(back).clearAndSetSemantics { contentDescription = title }) { val unit = maxWidth.value / 118
+        if (free) Column(Modifier.fillMaxSize()) {
+            Box(Modifier.fillMaxWidth().aspectRatio(1f).background(back)) { picture?.let { Image(it, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) } }
             Box(Modifier.fillMaxWidth().height(2.dp).background(accent))
-            Text(author, Modifier.padding(top = 6.dp), style = MaterialTheme.typography.labelMedium, color = accent, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Column(Modifier.fillMaxSize().padding((8 * unit).dp, (5 * unit).dp), Arrangement.Center) {
+                Text(title, style = TextStyle(fontFamily = Serif, fontSize = size(12.5f * unit), lineHeight = size(14.5f * unit)), color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(author, Modifier.padding(top = (3 * unit).dp), style = TextStyle(fontFamily = Display, fontSize = size(9.5f * unit), lineHeight = size(11f * unit)), color = accent, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        } else {
+            Text(title, Modifier.padding((10 * unit).dp), style = TextStyle(fontFamily = Serif, fontSize = size(14f * unit), lineHeight = size(17f * unit)), color = Color.White, maxLines = 5, overflow = TextOverflow.Ellipsis)
+            picture?.let { Image(it, null, Modifier.fillMaxSize().background(Color.White), contentScale = ContentScale.Crop, alignment = Alignment.TopCenter) }
         }
-        picture?.let { Image(it, null, Modifier.fillMaxSize().background(Color.White), contentScale = ContentScale.Crop, alignment = Alignment.TopCenter) }
     }
 }
+
+private fun smallPicture(file: File): ImageBitmap = android.graphics.ImageDecoder.decodeBitmap(android.graphics.ImageDecoder.createSource(file)) { d, info, _ -> d.allocator = android.graphics.ImageDecoder.ALLOCATOR_SOFTWARE; val part = 600f / maxOf(info.size.width, info.size.height)
+    if (part < 1) d.setTargetSize((info.size.width * part).toInt().coerceAtLeast(1), (info.size.height * part).toInt().coerceAtLeast(1)) }.asImageBitmap()
 
 private suspend fun firstPage(core: com.anodomino.lifemino.Core, id: String): ImageBitmap? = withContext(Dispatchers.IO) {
     val file = core.media.file(core.db.diary().mediaOf(Media.BOOK, id).firstOrNull() ?: return@withContext null)
@@ -90,10 +107,15 @@ fun BooksPage() {
     editing?.let { BookDialog(it) { editing = null } }
 }
 
-/** Title and author of an own PDF. */
+/** Title, author and cover of an own PDF. */
 @Composable
 fun BookDialog(book: Book, close: () -> Unit) { val core = LocalCore.current; val actions = LocalActions.current; var title by rememberSaveable { mutableStateOf(book.title) }; var author by rememberSaveable { mutableStateOf(book.author) }
-    EditDialog("Your book", close, { actions.run(close) { core.store.save((core.db.books().book(book.id) ?: book).copy(title = title, author = author)) } }) { Input(title, { title = it }, "Title"); Input(author, { author = it }, "Author") } }
+    EditDialog("Your book", close, { actions.run(close) { core.store.save((core.db.books().book(book.id) ?: book).copy(title = title, author = author)) } }) { Input(title, { title = it }, "Title"); Input(author, { author = it }, "Author")
+        val own = remember(book.id) { core.db.diary().media() }.seen()?.any { it.owner == Media.COVER && it.ownerId == book.id } == true
+        val pick = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> if (uri != null) actions.run { core.store.setCover(book.id, core.media.add(uri, Media.COVER, book.id)) } }
+        Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) { BookCover(book.id, title, author, Modifier.width(72.dp))
+            Column { TextButton({ pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }) { Text("Choose a cover") }; if (own) TextButton({ actions.run { core.store.setCover(book.id, null) } }) { Text("Use the first page") } } }
+    } }
 
 fun shareText(context: android.content.Context, text: String) = context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), null))
 
@@ -120,6 +142,7 @@ fun MarkCard(mark: Mark, book: Book, onClick: () -> Unit) = Tile(onClick = onCli
         if (mark.text.isNotEmpty()) Text(mark.text, style = MaterialTheme.typography.bodyLarge.copy(fontFamily = Reading), maxLines = 8, overflow = TextOverflow.Ellipsis)
         if (mark.kind == Mark.DRAWING) if (book.isPdf) Text("Drawn on the page") else Drawing(remember(mark.shape) { Stroke.read(mark.shape) }, Modifier.fillMaxWidth().aspectRatio(DRAWING_SHAPE))
         if (mark.kind == Mark.BOOKMARK && mark.text.isEmpty()) Text("Bookmark")
+        if (mark.kind == Mark.HIGHLIGHT && mark.text.isEmpty()) Text("A marked place")
         if (mark.note.isNotEmpty()) Text(mark.note, Modifier.padding(top = 6.dp), style = MaterialTheme.typography.bodyLarge)
         Quiet((if (book.isPdf) "Page ${mark.place + 1}" else "${100L * mark.place / book.pages.coerceAtLeast(1)}% into the book") + ", " + mark.createdAt.local().toLocalDate().short().let { if (it in listOf("Today", "Yesterday")) it.lowercase() else it }, Modifier.padding(top = 6.dp))
     }
