@@ -300,5 +300,8 @@ computer, phones below Android 15 (no picking of words in PDFs there).
 **Before a public release:** the money question to Google (section 10), the terms of TMDB, quotes of living people, and
 the Christian and Islamic learning packs read by people of the faith.
 
+**Google Play:** everything for the store page is in `store/` (begin with `START-HERE.txt`); the privacy page is
+`docs/privacy.html`. New pictures: `StorePictures` with `LIFEMINO_STORE=1 LIFEMINO_SCREENSHOTS=<folder>`.
+
 **Ideas not built:** "continue watching" for series; chat with people who like the same films, which would need
 accounts, a server and moderation.

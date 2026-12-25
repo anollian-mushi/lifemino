@@ -1,0 +1,51 @@
+LIFEMINO ON GOOGLE PLAY: WHAT TO DO, IN ORDER
+
+WHAT IS IN THIS FOLDER
+  icon-512.png               the app icon
+  feature-graphic.png        the wide banner (1024 x 500)
+  screenshots-phone          8 pictures
+  screenshots-tablet-7       8 pictures
+  screenshots-tablet-10      8 pictures
+  extra-money                the Money page, for each size (see step 1)
+  picture-descriptions.txt   short descriptions for people who cannot see the pictures
+  listing.txt                name, short and full description
+  form-answers.txt           answers for Google's forms
+  privacy.html               the privacy page (in the zip; on GitHub it is docs/privacy.html)
+  Lifemino-1.5.0-6.aab       the app for Google Play (in the zip only)
+
+1. ASK GOOGLE ABOUT MONEY FIRST
+   Google wants an organisation account for "financial" apps. Your account is personal. The question to send is in
+   form-answers.txt. Until they answer, the Money pictures stay out. After a yes, swap one in if you like (8 at most).
+
+2. PUT THE PRIVACY PAGE ONLINE
+   It is already in your GitHub project as docs/privacy.html. On GitHub: Settings > Pages > Source "Deploy from a
+   branch" > Branch "main", folder "/docs" > Save. After a few minutes, open this address in a private window:
+   https://anollian-mushi.github.io/lifemino/privacy.html
+   The page says questions can go to your email address on Google Play, so give one there.
+
+3. CREATE THE APP
+   Play Console > Create app. Copy the texts from listing.txt and the answers from form-answers.txt.
+
+4. CHOOSE THE SIGNING KEY BEFORE ANYBODY INSTALLS FROM PLAY
+   By default Google makes a new key. Then the Play version cannot be installed over the app you have on your phone now.
+   To keep your data: Play app signing page > Change key > provide your own key, and follow the steps there with
+   lifemino.jks from Lifemino-key.zip. Google only allows this before an open test or production release.
+   In any case, make both backups in Lifemino first.
+
+5. UPLOAD THE APP
+   Upload Lifemino-1.5.0-6.aab (the .aab, not the .apk). Begin with "Internal testing" and try it yourself.
+
+6. TEST WITH PEOPLE
+   If your personal account was made after 13 November 2023, you need a closed test: at least 12 people who stay in it
+   for 14 days without a break. Ask 15 to 20, in case some leave. Write down what they say; Google asks about it.
+
+7. APPLY FOR PRODUCTION
+   Then "Apply for production" on the Dashboard.
+
+BEFORE EVERYBODY CAN INSTALL IT
+  - Have somebody of the faith read the Christian and the Islamic learning packs.
+  - The app has quotes of living people. Read TMDB's terms again before you ever charge money.
+  - Search properly whether the name "Lifemino" is free to use in your countries.
+  - The privacy text inside the app has no contact line yet. The web page has one. Add it with the next version.
+
+The people and entries in the pictures are invented. The painting is "Water Lilies" by Claude Monet (public domain).

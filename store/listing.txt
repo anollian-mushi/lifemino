@@ -1,0 +1,40 @@
+APP NAME (30 characters at most)
+Lifemino: Planner & Diary
+
+SHORT DESCRIPTION (80 characters at most)
+Plan your day, keep a diary, read, learn and pray. Private, without an account.
+
+FULL DESCRIPTION (4,000 characters at most)
+Lifemino brings the pieces of your day together: what you plan, what you remember, what you read and what you believe. It has no account, no advertising and no tracking. What you write stays on your phone.
+
+Today
+Open one page and see your prayers, tasks and plans for the day, with a thought to start it.
+
+Plan
+Write down tasks, set reminders and let them repeat. Plan your day by the hour and break a big goal into small steps. Use your own categories.
+
+Diary
+One line is enough. Add photos, videos, a voice note, your mood or the place. Lifemino brings back memories from earlier years. You can lock the diary with your fingerprint, face or PIN.
+
+Prayer and reflection
+Set your own prayer times and get a reminder. Pray for a number of days, keep your own prayers and write down what you are thankful for. Lifemino is for every faith or none: this section can be switched off.
+
+Books
+Read 35 classics of philosophy and self-help without internet, from Marcus Aurelius to Booker T. Washington. Highlight in four colours, write notes and draw beside the text. Add your own PDFs and mark them in the same way.
+
+Learn
+Five questions a day, short lessons, notes, flashcards and quizzes. Cards come back until you know them.
+
+Cinema
+Keep a list of films and series to watch, give stars, write what you thought and rate every episode.
+
+Money notebook
+Write down what comes in and goes out, set a budget and save for something. Lifemino is only a notebook. It does not connect to a bank, move money, lend or give financial advice.
+
+On a big screen
+Connect a computer nearby and write with a real keyboard in its browser. The connection goes straight from your phone to the computer.
+
+Yours
+Make a backup with a password and keep it where you like. Hide the sections you do not need. Light and dark mode, large text and home screen widgets are included.
+
+The internet is used for new questions in Learn, which you can switch off, and for film posters if you add your own TMDB key. This product uses the TMDB API but is not endorsed or certified by TMDB.

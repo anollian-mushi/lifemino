@@ -1,0 +1,12 @@
+DESCRIPTIONS OF THE PICTURES (alt text, 140 characters at most)
+icon                Two black dominoes with coloured dots, laid as the letter L on yellow.
+feature graphic     Coloured dominoes around the words "Your whole day, piece by piece" on yellow.
+1-today             The Today page with the date, three prayer times and the day's tasks.
+2-plan              The task list with tasks for today and the next seven days.
+3-diary             The diary with a memory from a year ago and an entry with a painting.
+4-prayer            The prayer page with three daily times, a prayer and a question to reflect on.
+5-books             The bookshelf with Walden and Meditations, each with a painted cover.
+6-reading           A page of Meditations with a yellow highlight and a note.
+7-learn             The learning page with five daily questions, a lesson and flashcards.
+8-series            A series with four stars, a short review and a rating for each episode.
+money               The money notebook with a balance and spending in three categories.

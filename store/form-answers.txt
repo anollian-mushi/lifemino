@@ -1,0 +1,65 @@
+ANSWERS FOR THE FORMS IN PLAY CONSOLE
+Checked against Google's help pages on 25 December 2026 and against version 1.5.0.
+These are my suggestions. You sign the forms, so read each one before you save it.
+Names of buttons in Play Console can change.
+
+STORE SETTINGS
+App or game: App        Free or paid: Free (a free app can never become a paid one)
+Category: Productivity  Package name: com.anodomino.lifemino (can never be changed)
+Contact email: an address you are happy for everybody to see. It is shown on Google Play.
+Privacy policy: https://anollian-mushi.github.io/lifemino/privacy.html (works after step 2 in START-HERE)
+
+APP ACCESS
+"All functionality is available without special access." There is no login.
+Optional note for the reviewer: "No account is needed. The TMDB key in the film settings is optional; everything else
+works without it."
+
+ADS
+No, the app contains no ads.
+
+TARGET AUDIENCE
+Choose 16-17 and 18 and over. Do not choose ages under 13: Google's rules for children's apps would then apply.
+Could it appeal to children without meaning to? No.
+
+CONTENT RATING
+Category: all other app types (not a game, not social, not a browser).
+Violence, sexuality, bad language, drugs, gambling made by the app: No. If the form asks about books or quotes:
+the app contains classic works of philosophy and quotations.
+Can users talk to or share with each other inside the app? No.
+Does it share the user's location with others? No. Can people buy digital goods? No.
+
+DATA SAFETY
+"Collected" means sent off the phone, even if it does not go to you.
+Does the app collect or share any of the listed data? Yes, one kind, and only with the user's own TMDB key:
+  App activity > In-app search history
+  Collected: yes.  Shared: no (the user adds the key and starts each search)
+  Kept only for a moment? No (what TMDB keeps is not in your hands)
+  Required or optional? Optional.  Purpose: App functionality
+Encrypted in transit? Yes.
+Way to ask for deletion? No. You hold no data; people delete their entries in the app.
+Diary, photos, voice, place, money, prayers and files: not collected. They stay on the phone.
+A backup, a shared card or a connected computer: the user sends these to a place of their own choice.
+
+FINANCIAL FEATURES  (*** WAIT FOR GOOGLE'S ANSWER ***)
+The list has banking, loans, payments, trading, credit and advice. Lifemino has none of them, so the honest answer
+seems to be "My app doesn't provide any financial features". It does have a notebook for income, budgets, savings,
+investments and what was lent or borrowed. Ask Google first; the text is below.
+
+HEALTH APPS
+"My app doesn't provide any health features." The mood is only a label in the diary, without scores or advice.
+
+GOVERNMENT APP: No.    NEWS APP: No.
+
+ADVERTISING ID: No, the app does not use it.
+
+THE QUESTION TO GOOGLE (Play Console > Help > Contact support)
+"My app Lifemino is a private planner and diary. One optional section is a notebook in which people type their own
+income, expenses, budgets, savings, investments, and money lent or borrowed. The app does not connect to any bank or
+payment service, moves no money, offers no loans, no trading and no financial advice, and sends none of this data off
+the phone. My developer account is a personal account. 1) May I publish this app from a personal account, or do I need
+an organisation account? 2) Is 'My app doesn't provide any financial features' the right answer in the declaration?"
+
+RELEASE NOTES FOR THE FIRST VERSION (500 characters at most)
+The first version of Lifemino: tasks, plans and goals, a diary with pictures and voice, prayer times and reflection,
+35 classic books, your own PDFs, lessons and flashcards, films and series, and a money notebook. You can also use it
+from a computer nearby.

@@ -20,12 +20,12 @@ abstract class Pages(private val route: String) {
     @get:Rule val rule = createAndroidComposeRule<MainActivity>()
     private val app get() = ApplicationProvider.getApplicationContext<App>()
 
-    protected fun open(theme: String) {
+    protected fun open(theme: String, name: String = theme, more: suspend (App) -> Unit = {}) {
         runBlocking {
             SampleData.fill(app.core.db)
             app.core.settings.set("theme", theme); app.core.settings.set("learnOnline", "0"); 
             if (route == "quotes" && theme == "dark") { app.core.settings.set("quoteTopics", "quran"); app.core.settings.set("quranLanguage", "both") }
-            Packs.first(app).let { app.core.store.install(it) }
+            Packs.first(app).let { app.core.store.install(it) }; more(app)
         }
         rule.waitUntil(10_000) { app.core.settings.values.value?.onboarded == true }
         rule.runOnUiThread { rule.activity.asked.value = route }
@@ -37,7 +37,7 @@ abstract class Pages(private val route: String) {
         rule.waitForIdle()
         rule.onAllNodes(isHeading()).onFirst().assertExists()
         val folder = System.getProperty("screenshots").orEmpty()
-        if (folder.isNotEmpty()) File(folder, "$theme-${route.replace('/', '_')}.png").apply { parentFile!!.mkdirs() }.outputStream().use {
+        if (folder.isNotEmpty()) File(folder, "$name-${route.replace('/', '_')}.png").apply { parentFile!!.mkdirs() }.outputStream().use {
             rule.onAllNodes(isRoot()).onFirst().captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, it)
         }
     }
